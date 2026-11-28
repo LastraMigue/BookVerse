@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                 <?php endif; ?>
 
-                <form class="formulario-libro row g-4" id="formulario-libro" action="book-form.php" method="post" enctype="multipart/form-data">
+                <form class="formulario-libro row g-4" id="formulario-libro" action="book-form.php" method="post" enctype="multipart/form-data" novalidate>
                     <div class="campos-formulario col-12 col-lg-7">
                         <h2>Datos del libro</h2>
                         <label class="etiqueta-formulario" for="titulo">Título</label>
@@ -131,6 +131,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </section>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="form-validations"></script>
+    <script src="../form-validations.js"></script>
 </body>
 </html>

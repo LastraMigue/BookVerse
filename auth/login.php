@@ -104,7 +104,7 @@ $urlRedirect = filter_input(INPUT_GET, 'redirect', FILTER_SANITIZE_URL);
                 </div>
             <?php endif; ?>
 
-            <form class="formulario-acceso" action="login.php" method="post">
+            <form class="formulario-acceso" action="login.php" method="post" novalidate>
                 <?php if (!empty($urlRedirect)): ?>
                     <input type="hidden" name="redirect" value="<?= htmlspecialchars($urlRedirect, ENT_QUOTES, 'UTF-8') ?>">
                 <?php endif; ?>
@@ -122,6 +122,6 @@ $urlRedirect = filter_input(INPUT_GET, 'redirect', FILTER_SANITIZE_URL);
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="form-validations"></script>
+    <script src="../form-validations.js"></script>
 </body>
 </html>
