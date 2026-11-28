@@ -61,6 +61,13 @@ function obtenerUsuarioAutenticado(): ?array
     return $_SESSION['usuario'] ?? null;
 }
 
+// Devuelve el ID numérico del usuario en sesión o null si es invitado
+function obtenerUsuarioIdSesion(): ?int
+{
+    $usuario = obtenerUsuarioAutenticado();
+    return $usuario ? (int)$usuario['id'] : null;
+}
+
 // Comprueba si hay una persona usuaria con sesión activa
 function estaAutenticado(): bool
 {
