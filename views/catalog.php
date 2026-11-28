@@ -1,8 +1,8 @@
 <?php
 // BookVerse — Catálogo de Libros
 
-require_once __DIR__ . '/includes/conexion.php';
-require_once __DIR__ . '/includes/resenas.php';
+require_once __DIR__ . '/../includes/conexion.php';
+require_once __DIR__ . '/../includes/resenas.php';
 
 // Mapeo entre slug del catálogo y el ID del libro en la BD
 $mapaLibrosCatalogo = [
@@ -35,12 +35,8 @@ foreach ($mapaLibrosCatalogo as $slug => $id) {
 
     <section class="marco-catalogo">
         <main class="panel-catalogo">
-            <header class="navegacion-catalogo">
-                <a class="titulo-catalogo" href="inicio.php" aria-label="Ir a BookVerse">
-                    <span>BV</span>
-                    <strong>BookVerse</strong>
-                </a>
-                <form class="busqueda-catalogo" role="search" action="catalogo.php" method="get">
+            <header class="navegacion-catalogo">            
+                <form class="busqueda-catalogo" role="search" action="catalog.php" method="get">
                     <input type="search" name="q" aria-label="Buscar libros por título o autor" placeholder="Buscar por título o autor">
                 </form>
             </header>
@@ -87,7 +83,7 @@ foreach ($mapaLibrosCatalogo as $slug => $id) {
                     <div class="cuadricula-libros">
                         <!-- El nombre del viento -->
                         <?php $s = $mediasLibros['el-nombre-del-viento']; ?>
-                        <a class="enlace-tarjeta-libro" href="libro.php#el-nombre-del-viento">
+                        <a class="enlace-tarjeta-libro" href="book.php#el-nombre-del-viento">
                             <article class="tarjeta-libro" id="libro-fantasia">
                                 <div class="portada-libro portada-viento" role="img" aria-label="Portada ilustrada de El nombre del viento">
                                     <span>BOOKVERSE</span>
@@ -109,7 +105,7 @@ foreach ($mapaLibrosCatalogo as $slug => $id) {
 
                         <!-- Drácula -->
                         <?php $s = $mediasLibros['dracula']; ?>
-                        <a class="enlace-tarjeta-libro" href="libro.php#dracula">
+                        <a class="enlace-tarjeta-libro" href="book.php#dracula">
                             <article class="tarjeta-libro" id="libro-terror">
                                 <img class="portada-libro" src="../assets/img/dracula.webp" alt="Portada clásica de Drácula">
                                 <div class="datos-libro">
@@ -127,7 +123,7 @@ foreach ($mapaLibrosCatalogo as $slug => $id) {
 
                         <!-- Orgullo y prejuicio -->
                         <?php $s = $mediasLibros['orgullo-y-prejuicio']; ?>
-                        <a class="enlace-tarjeta-libro" href="libro.php#orgullo-y-prejuicio">
+                        <a class="enlace-tarjeta-libro" href="book.php#orgullo-y-prejuicio">
                             <article class="tarjeta-libro" id="libro-romance">
                                 <img class="portada-libro" src="../assets/img/orgullo-y-prejuicio.webp" alt="Portada de Orgullo y prejuicio">
                                 <div class="datos-libro">

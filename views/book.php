@@ -2,9 +2,9 @@
 // BookVerse — Detalle del Libro y Gestión de Reseñas
 // Rol: Backend y Base de Datos (PDO, Sesiones y Seguridad ILERNA)
 
-require_once __DIR__ . '/includes/conexion.php';
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/resenas.php';
+require_once __DIR__ . '/../includes/conexion.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/resenas.php';
 
 // Mapeo entre slug de URL / ancla y el ID real del libro en la BD
 $mapaLibros = [
@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($accion === 'guardar_resena') {
         if (!$usuarioId) {
             $slugRetorno = filter_input(INPUT_POST, 'slug', FILTER_SANITIZE_SPECIAL_CHARS) ?? '';
-            header('Location: IniciarSesion.php?redirect=' . urlencode('libro.php#' . $slugRetorno));
+            header('Location: IniciarSesion.php?redirect=' . urlencode('book.php#' . $slugRetorno));
             exit;
         }
 
@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $res = guardarOActualizarResena($pdo, $libroIdForm, $usuarioId, (int)$valoracion, (string)$texto);
             if ($res['exito']) {
-                header("Location: libro.php?guardado=1#" . $slug);
+                header("Location: book.php?guardado=1#" . $slug);
                 exit;
             } else {
                 $mensajeError = $res['mensaje'];
@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($resenaId) {
             $res = eliminarResenaPropia($pdo, $resenaId, $usuarioId);
             if ($res['exito']) {
-                header("Location: libro.php?eliminado=1#" . $slug);
+                header("Location: book.php?eliminado=1#" . $slug);
                 exit;
             } else {
                 $mensajeError = $res['mensaje'];
@@ -109,7 +109,7 @@ foreach ($mapaLibros as $slug => $id) {
     <section class="marco-catalogo">
         <main class="panel-catalogo panel-detalle">
             <header class="navegacion-catalogo">
-                <a class="titulo-catalogo" href="inicio.php" aria-label="Ir a BookVerse">
+                <a class="titulo-catalogo" href="home.php" aria-label="Ir a BookVerse">
                     <span>BV</span>
                     <strong>BookVerse</strong>
                 </a>
@@ -159,7 +159,7 @@ foreach ($mapaLibros as $slug => $id) {
                                             <?= $d['mi_resena'] ? 'Editar mi reseña' : 'Añadir reseña' ?>
                                         </button>
                                     <?php else: ?>
-                                        <a href="IniciarSesion.php?redirect=<?= urlencode('libro.php#el-nombre-del-viento') ?>" class="boton-agregar-estanteria text-decoration-none d-inline-flex align-items-center justify-content-center">
+                                        <a href="IniciarSesion.php?redirect=<?= urlencode('book.php#el-nombre-del-viento') ?>" class="boton-agregar-estanteria text-decoration-none d-inline-flex align-items-center justify-content-center">
                                             Añadir reseña
                                         </a>
                                     <?php endif; ?>
@@ -190,7 +190,7 @@ foreach ($mapaLibros as $slug => $id) {
                             <section class="resenas">
                                 <div class="encabezado-resenas">
                                     <h2>Reseñas de la comunidad</h2>
-                                    <a href="catalogo.php">Volver</a>
+                                    <a href="catalog.php">Volver</a>
                                 </div>
                                 <?php if (empty($d['resenas'])): ?>
                                     <p class="text-muted small">Sé el primero en compartir tu opinión sobre este libro.</p>
@@ -203,7 +203,7 @@ foreach ($mapaLibros as $slug => $id) {
                                                 <div><span><?= renderizarEstrellasVisuales((float)$r['valoracion']) ?></span></div>
                                                 <p><?= $r['texto_formateado'] ?></p>
                                                 <?php if ($usuarioId && $r['usuario_id'] === $usuarioId): ?>
-                                                    <form method="POST" action="libro.php#el-nombre-del-viento" onsubmit="return confirm('¿Seguro que deseas eliminar tu reseña?');" class="mt-1">
+                                                    <form method="POST" action="book.php#el-nombre-del-viento" onsubmit="return confirm('¿Seguro que deseas eliminar tu reseña?');" class="mt-1">
                                                         <input type="hidden" name="accion" value="eliminar_resena">
                                                         <input type="hidden" name="resena_id" value="<?= $r['id'] ?>">
                                                         <input type="hidden" name="slug" value="el-nombre-del-viento">
@@ -227,7 +227,7 @@ foreach ($mapaLibros as $slug => $id) {
                                     <h5 class="modal-title" id="labelModal-el-nombre-del-viento"><?= $d['mi_resena'] ? 'Editar mi reseña' : 'Añadir reseña' ?></h5>
                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                                 </div>
-                                <form method="POST" action="libro.php#el-nombre-del-viento">
+                                <form method="POST" action="book.php#el-nombre-del-viento">
                                     <input type="hidden" name="accion" value="guardar_resena">
                                     <input type="hidden" name="libro_id" value="<?= $d['id'] ?>">
                                     <input type="hidden" name="slug" value="el-nombre-del-viento">
@@ -287,7 +287,7 @@ foreach ($mapaLibros as $slug => $id) {
                                             <?= $d['mi_resena'] ? 'Editar mi reseña' : 'Añadir reseña' ?>
                                         </button>
                                     <?php else: ?>
-                                        <a href="IniciarSesion.php?redirect=<?= urlencode('libro.php#dracula') ?>" class="boton-agregar-estanteria text-decoration-none d-inline-flex align-items-center justify-content-center">
+                                        <a href="IniciarSesion.php?redirect=<?= urlencode('book.php#dracula') ?>" class="boton-agregar-estanteria text-decoration-none d-inline-flex align-items-center justify-content-center">
                                             Añadir reseña
                                         </a>
                                     <?php endif; ?>
@@ -318,7 +318,7 @@ foreach ($mapaLibros as $slug => $id) {
                             <section class="resenas">
                                 <div class="encabezado-resenas">
                                     <h2>Reseñas de la comunidad</h2>
-                                    <a href="catalogo.php">Volver</a>
+                                    <a href="catalog.php">Volver</a>
                                 </div>
                                 <?php if (empty($d['resenas'])): ?>
                                     <p class="text-muted small">Sé el primero en compartir tu opinión sobre este libro.</p>
@@ -331,7 +331,7 @@ foreach ($mapaLibros as $slug => $id) {
                                                 <div><span><?= renderizarEstrellasVisuales((float)$r['valoracion']) ?></span></div>
                                                 <p><?= $r['texto_formateado'] ?></p>
                                                 <?php if ($usuarioId && $r['usuario_id'] === $usuarioId): ?>
-                                                    <form method="POST" action="libro.php#dracula" onsubmit="return confirm('¿Seguro que deseas eliminar tu reseña?');" class="mt-1">
+                                                    <form method="POST" action="book.php#dracula" onsubmit="return confirm('¿Seguro que deseas eliminar tu reseña?');" class="mt-1">
                                                         <input type="hidden" name="accion" value="eliminar_resena">
                                                         <input type="hidden" name="resena_id" value="<?= $r['id'] ?>">
                                                         <input type="hidden" name="slug" value="dracula">
@@ -355,7 +355,7 @@ foreach ($mapaLibros as $slug => $id) {
                                     <h5 class="modal-title" id="labelModal-dracula"><?= $d['mi_resena'] ? 'Editar mi reseña' : 'Añadir reseña' ?></h5>
                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                                 </div>
-                                <form method="POST" action="libro.php#dracula">
+                                <form method="POST" action="book.php#dracula">
                                     <input type="hidden" name="accion" value="guardar_resena">
                                     <input type="hidden" name="libro_id" value="<?= $d['id'] ?>">
                                     <input type="hidden" name="slug" value="dracula">
@@ -393,8 +393,8 @@ foreach ($mapaLibros as $slug => $id) {
                     <div class="cuerpo-detalle">
                         <div class="contenido-principal-detalle">
                             <nav class="migas-de-pan" aria-label="Ruta de navegación">
-                                <a href="catalogo.php">Catálogo</a><span></span>
-                                <a href="catalogo.php#libro-romance">Romance clásico</a><span></span>
+                                <a href="catalog.php">Catálogo</a><span></span>
+                                <a href="catalog.php#libro-romance">Romance clásico</a><span></span>
                                 <b>Orgullo y prejuicio</b>
                             </nav>
                             <div class="resumen-libro">
@@ -415,7 +415,7 @@ foreach ($mapaLibros as $slug => $id) {
                                             <?= $d['mi_resena'] ? 'Editar mi reseña' : 'Añadir reseña' ?>
                                         </button>
                                     <?php else: ?>
-                                        <a href="IniciarSesion.php?redirect=<?= urlencode('libro.php#orgullo-y-prejuicio') ?>" class="boton-agregar-estanteria text-decoration-none d-inline-flex align-items-center justify-content-center">
+                                        <a href="IniciarSesion.php?redirect=<?= urlencode('book.php#orgullo-y-prejuicio') ?>" class="boton-agregar-estanteria text-decoration-none d-inline-flex align-items-center justify-content-center">
                                             Añadir reseña
                                         </a>
                                     <?php endif; ?>
@@ -446,7 +446,7 @@ foreach ($mapaLibros as $slug => $id) {
                             <section class="resenas">
                                 <div class="encabezado-resenas">
                                     <h2>Reseñas de la comunidad</h2>
-                                    <a href="catalogo.php">Volver</a>
+                                    <a href="catalog.php">Volver</a>
                                 </div>
                                 <?php if (empty($d['resenas'])): ?>
                                     <p class="text-muted small">Sé el primero en compartir tu opinión sobre este libro.</p>
@@ -459,7 +459,7 @@ foreach ($mapaLibros as $slug => $id) {
                                                 <div><span><?= renderizarEstrellasVisuales((float)$r['valoracion']) ?></span></div>
                                                 <p><?= $r['texto_formateado'] ?></p>
                                                 <?php if ($usuarioId && $r['usuario_id'] === $usuarioId): ?>
-                                                    <form method="POST" action="libro.php#orgullo-y-prejuicio" onsubmit="return confirm('¿Seguro que deseas eliminar tu reseña?');" class="mt-1">
+                                                    <form method="POST" action="book.php#orgullo-y-prejuicio" onsubmit="return confirm('¿Seguro que deseas eliminar tu reseña?');" class="mt-1">
                                                         <input type="hidden" name="accion" value="eliminar_resena">
                                                         <input type="hidden" name="resena_id" value="<?= $r['id'] ?>">
                                                         <input type="hidden" name="slug" value="orgullo-y-prejuicio">
@@ -483,7 +483,7 @@ foreach ($mapaLibros as $slug => $id) {
                                     <h5 class="modal-title" id="labelModal-orgullo-y-prejuicio"><?= $d['mi_resena'] ? 'Editar mi reseña' : 'Añadir reseña' ?></h5>
                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                                 </div>
-                                <form method="POST" action="libro.php#orgullo-y-prejuicio">
+                                <form method="POST" action="book.php#orgullo-y-prejuicio">
                                     <input type="hidden" name="accion" value="guardar_resena">
                                     <input type="hidden" name="libro_id" value="<?= $d['id'] ?>">
                                     <input type="hidden" name="slug" value="orgullo-y-prejuicio">
@@ -543,7 +543,7 @@ foreach ($mapaLibros as $slug => $id) {
                                             <?= $d['mi_resena'] ? 'Editar mi reseña' : 'Añadir reseña' ?>
                                         </button>
                                     <?php else: ?>
-                                        <a href="IniciarSesion.php?redirect=<?= urlencode('libro.php#el-sabueso-de-los-baskerville') ?>" class="boton-agregar-estanteria text-decoration-none d-inline-flex align-items-center justify-content-center">
+                                        <a href="IniciarSesion.php?redirect=<?= urlencode('book.php#el-sabueso-de-los-baskerville') ?>" class="boton-agregar-estanteria text-decoration-none d-inline-flex align-items-center justify-content-center">
                                             Añadir reseña
                                         </a>
                                     <?php endif; ?>
@@ -574,7 +574,7 @@ foreach ($mapaLibros as $slug => $id) {
                             <section class="resenas">
                                 <div class="encabezado-resenas">
                                     <h2>Reseñas de la comunidad</h2>
-                                    <a href="catalogo.php">Volver</a>
+                                    <a href="catalog.php">Volver</a>
                                 </div>
                                 <?php if (empty($d['resenas'])): ?>
                                     <p class="text-muted small">Sé el primero en compartir tu opinión sobre este libro.</p>
@@ -587,7 +587,7 @@ foreach ($mapaLibros as $slug => $id) {
                                                 <div><span><?= renderizarEstrellasVisuales((float)$r['valoracion']) ?></span></div>
                                                 <p><?= $r['texto_formateado'] ?></p>
                                                 <?php if ($usuarioId && $r['usuario_id'] === $usuarioId): ?>
-                                                    <form method="POST" action="libro.php#el-sabueso-de-los-baskerville" onsubmit="return confirm('¿Seguro que deseas eliminar tu reseña?');" class="mt-1">
+                                                    <form method="POST" action="book.php#el-sabueso-de-los-baskerville" onsubmit="return confirm('¿Seguro que deseas eliminar tu reseña?');" class="mt-1">
                                                         <input type="hidden" name="accion" value="eliminar_resena">
                                                         <input type="hidden" name="resena_id" value="<?= $r['id'] ?>">
                                                         <input type="hidden" name="slug" value="el-sabueso-de-los-baskerville">
@@ -611,7 +611,7 @@ foreach ($mapaLibros as $slug => $id) {
                                     <h5 class="modal-title" id="labelModal-el-sabueso-de-los-baskerville"><?= $d['mi_resena'] ? 'Editar mi reseña' : 'Añadir reseña' ?></h5>
                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                                 </div>
-                                <form method="POST" action="libro.php#el-sabueso-de-los-baskerville">
+                                <form method="POST" action="book.php#el-sabueso-de-los-baskerville">
                                     <input type="hidden" name="accion" value="guardar_resena">
                                     <input type="hidden" name="libro_id" value="<?= $d['id'] ?>">
                                     <input type="hidden" name="slug" value="el-sabueso-de-los-baskerville">
@@ -671,7 +671,7 @@ foreach ($mapaLibros as $slug => $id) {
                                             <?= $d['mi_resena'] ? 'Editar mi reseña' : 'Añadir reseña' ?>
                                         </button>
                                     <?php else: ?>
-                                        <a href="IniciarSesion.php?redirect=<?= urlencode('libro.php#cien-anos-de-soledad') ?>" class="boton-agregar-estanteria text-decoration-none d-inline-flex align-items-center justify-content-center">
+                                        <a href="IniciarSesion.php?redirect=<?= urlencode('book.php#cien-anos-de-soledad') ?>" class="boton-agregar-estanteria text-decoration-none d-inline-flex align-items-center justify-content-center">
                                             Añadir reseña
                                         </a>
                                     <?php endif; ?>
@@ -702,7 +702,7 @@ foreach ($mapaLibros as $slug => $id) {
                             <section class="resenas">
                                 <div class="encabezado-resenas">
                                     <h2>Reseñas de la comunidad</h2>
-                                    <a href="catalogo.php">Volver</a>
+                                    <a href="catalog.php">Volver</a>
                                 </div>
                                 <?php if (empty($d['resenas'])): ?>
                                     <p class="text-muted small">Sé el primero en compartir tu opinión sobre este libro.</p>
@@ -715,7 +715,7 @@ foreach ($mapaLibros as $slug => $id) {
                                                 <div><span><?= renderizarEstrellasVisuales((float)$r['valoracion']) ?></span></div>
                                                 <p><?= $r['texto_formateado'] ?></p>
                                                 <?php if ($usuarioId && $r['usuario_id'] === $usuarioId): ?>
-                                                    <form method="POST" action="libro.php#cien-anos-de-soledad" onsubmit="return confirm('¿Seguro que deseas eliminar tu reseña?');" class="mt-1">
+                                                    <form method="POST" action="book.php#cien-anos-de-soledad" onsubmit="return confirm('¿Seguro que deseas eliminar tu reseña?');" class="mt-1">
                                                         <input type="hidden" name="accion" value="eliminar_resena">
                                                         <input type="hidden" name="resena_id" value="<?= $r['id'] ?>">
                                                         <input type="hidden" name="slug" value="cien-anos-de-soledad">
@@ -739,7 +739,7 @@ foreach ($mapaLibros as $slug => $id) {
                                     <h5 class="modal-title" id="labelModal-cien-anos-de-soledad"><?= $d['mi_resena'] ? 'Editar mi reseña' : 'Añadir reseña' ?></h5>
                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                                 </div>
-                                <form method="POST" action="libro.php#cien-anos-de-soledad">
+                                <form method="POST" action="book.php#cien-anos-de-soledad">
                                     <input type="hidden" name="accion" value="guardar_resena">
                                     <input type="hidden" name="libro_id" value="<?= $d['id'] ?>">
                                     <input type="hidden" name="slug" value="cien-anos-de-soledad">
