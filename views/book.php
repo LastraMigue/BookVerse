@@ -100,9 +100,11 @@ foreach ($mapaLibros as $slug => $id) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Consulta portadas, sinopsis y detalles de libros seleccionados por BookVerse.">
     <title>Detalles del libro | BookVerse</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/base.css">
 </head>
 <body class="pagina-catalogo pagina-detalle">
-    <?php include 'navbar.php'; ?>
+    <?php include '../includes/navbar.php'; ?>
 
     <section class="marco-catalogo">
         <main class="panel-catalogo panel-detalle">
@@ -132,13 +134,13 @@ foreach ($mapaLibros as $slug => $id) {
                     <div class="cuerpo-detalle">
                         <div class="contenido-principal-detalle">
                             <nav class="migas-de-pan" aria-label="Ruta de navegación">
-                                <a href="catalogo.php">Catálogo</a><span></span>
-                                <a href="catalogo.php#libro-fantasia">Fantasía épica</a><span></span>
+                                <a href="catalog.php">Catálogo</a><span></span>
+                                <a href="catalog.php#libro-fantasia">Fantasía épica</a><span></span>
                                 <b>El nombre del viento</b>
                             </nav>
                             <div class="resumen-libro">
                                 <div class="portada-detalle">
-                                    <img class="portada-ilustrada" src="assets/img/bv_1_libro_cerrado.svg" alt="Ilustración de un libro cerrado para El nombre del viento">
+                                    <img class="portada-ilustrada" src="../assets/img/bv_1_libro_cerrado.svg" alt="Ilustración de un libro cerrado para El nombre del viento">
                                 </div>
                                 <div class="informacion-resumen">
                                     <p class="etiqueta-genero">Fantasía épica</p>
@@ -263,12 +265,12 @@ foreach ($mapaLibros as $slug => $id) {
                     <div class="cuerpo-detalle">
                         <div class="contenido-principal-detalle">
                             <nav class="migas-de-pan" aria-label="Ruta de navegación">
-                                <a href="catalogo.php">Catálogo</a><span></span>
-                                <a href="catalogo.php#libro-terror">Terror gótico</a><span></span>
+                                <a href="catalog.php">Catálogo</a><span></span>
+                                <a href="catalog.php#libro-terror">Terror gótico</a><span></span>
                                 <b>Drácula</b>
                             </nav>
                             <div class="resumen-libro">
-                                <div class="portada-detalle"><img src="assets/img/dracula.webp" alt="Portada clásica de Drácula, de Bram Stoker"></div>
+                                <div class="portada-detalle"><img src="../assets/img/dracula.webp" alt="Portada clásica de Drácula, de Bram Stoker"></div>
                                 <div class="informacion-resumen">
                                     <p class="etiqueta-genero">Terror gótico</p>
                                     <h1>Drácula</h1>
@@ -396,7 +398,7 @@ foreach ($mapaLibros as $slug => $id) {
                                 <b>Orgullo y prejuicio</b>
                             </nav>
                             <div class="resumen-libro">
-                                <div class="portada-detalle"><img src="assets/img/orgullo-y-prejuicio.webp" alt="Portada de Orgullo y prejuicio, de Jane Austen"></div>
+                                <div class="portada-detalle"><img src="../assets/img/orgullo-y-prejuicio.webp" alt="Portada de Orgullo y prejuicio, de Jane Austen"></div>
                                 <div class="informacion-resumen">
                                     <p class="etiqueta-genero">Romance clásico</p>
                                     <h1>Orgullo y prejuicio</h1>
@@ -519,12 +521,12 @@ foreach ($mapaLibros as $slug => $id) {
                     <div class="cuerpo-detalle">
                         <div class="contenido-principal-detalle">
                             <nav class="migas-de-pan" aria-label="Ruta de navegación">
-                                <a href="catalogo.php">Catálogo</a><span></span>
-                                <a href="catalogo.php#libro-misterio">Misterio victoriano</a><span></span>
+                                <a href="catalog.php">Catálogo</a><span></span>
+                                <a href="catalog.php#libro-misterio">Misterio</a><span></span>
                                 <b>El sabueso de los Baskerville</b>
                             </nav>
                             <div class="resumen-libro">
-                                <div class="portada-detalle"><img src="assets/img/el-sabueso-de-los-baskerville.webp" alt="Ilustración para El sabueso de los Baskerville, de Arthur Conan Doyle"></div>
+                                <div class="portada-detalle"><img src="../assets/img/el-sabueso-de-los-baskerville.webp" alt="Ilustración de El sabueso de los Baskerville, de Arthur Conan Doyle"></div>
                                 <div class="informacion-resumen">
                                     <p class="etiqueta-genero">Misterio victoriano</p>
                                     <h1>El sabueso de los Baskerville</h1>
@@ -647,12 +649,12 @@ foreach ($mapaLibros as $slug => $id) {
                     <div class="cuerpo-detalle">
                         <div class="contenido-principal-detalle">
                             <nav class="migas-de-pan" aria-label="Ruta de navegación">
-                                <a href="catalogo.php">Catálogo</a><span></span>
-                                <a href="catalogo.php#libro-realismo">Realismo mágico</a><span></span>
+                                <a href="catalog.php">Catálogo</a><span></span>
+                                <a href="catalog.php#libro-realismo">Realismo mágico</a><span></span>
                                 <b>Cien años de soledad</b>
                             </nav>
                             <div class="resumen-libro">
-                                <div class="portada-detalle"><img src="assets/img/cien-anos-de-soledad.webp" alt="Portada de Cien años de soledad, de Gabriel García Márquez"></div>
+                                <div class="portada-detalle"><img src="../assets/img/cien-anos-de-soledad.webp" alt="Portada de Cien años de soledad, de Gabriel García Márquez"></div>
                                 <div class="informacion-resumen">
                                     <p class="etiqueta-genero">Realismo mágico</p>
                                     <h1>Cien años de soledad</h1>
@@ -771,5 +773,7 @@ foreach ($mapaLibros as $slug => $id) {
             </div>
         </main>
     </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
