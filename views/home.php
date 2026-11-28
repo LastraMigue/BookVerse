@@ -84,7 +84,7 @@
     </main>
 
     <footer class="pie-inicio">
-        <a class="marca-inicio" href="home.php"><span class="icono-marca" aria-hidden="true">B</span><span>Book<span class="marca-resaltada">Verse</span></span></a>
+        <a class="marca-inicio" href="home.php"><span class="icono-marca" aria-hidden="true"></span><span>Book<span class="marca-resaltada">Verse</span></span></a>
         <p>Un universo de historias, a un libro de distancia.</p>
         <a href="catalog.php">Encuentra tu próxima lectura <span aria-hidden="true">→</span></a>
     </footer>
