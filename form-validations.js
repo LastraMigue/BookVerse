@@ -111,9 +111,9 @@ function initValidadorLibro() {
 
   const campoTitulo = document.getElementById('titulo');
   const campoAutor = document.getElementById('autor');
-  const campoGenero = document.getElementById('genero');
-  const campoPublicacion = document.getElementById('publicacion');
-  const campoSinopsis = document.getElementById('sinopsis');
+  const campoGenero = document.getElementById('genero_id');
+  const campoIsbn = document.getElementById('isbn');
+  const campoDescripcion = document.getElementById('descripcion');
   const campoPortada = document.getElementById('portada');
 
   let cajaErrores = null;
@@ -167,23 +167,21 @@ function initValidadorLibro() {
       }
     }
 
-    if (campoPublicacion) {
-      const anioTexto = campoPublicacion.value.trim();
-      if (anioTexto !== '') {
-        const anio = Number(anioTexto);
-        const anioActual = new Date().getFullYear();
-        if (!Number.isInteger(anio) || anio < 1 || anio > anioActual) {
-          errores.push(`El año de publicación debe estar entre 1 y ${anioActual}.`);
-        }
+    if (campoIsbn) {
+      const isbn = typeof campoIsbn.value === 'string' ? campoIsbn.value.trim() : '';
+      if (isbn === '') {
+        errores.push('El ISBN es obligatorio.');
+      } else if (isbn.length > 20) {
+        errores.push('El ISBN no puede superar los 20 caracteres.');
       }
     }
 
-    if (campoSinopsis) {
-      const sinopsis = typeof campoSinopsis.value === 'string' ? campoSinopsis.value.trim() : '';
-      if (sinopsis === '') {
-        errores.push('La sinopsis es obligatoria.');
-      } else if (sinopsis.length < 20 || sinopsis.length > 1500) {
-        errores.push('La sinopsis debe tener entre 20 y 1500 caracteres.');
+    if (campoDescripcion) {
+      const descripcion = typeof campoDescripcion.value === 'string' ? campoDescripcion.value.trim() : '';
+      if (descripcion === '') {
+        errores.push('La descripción del libro es obligatoria.');
+      } else if (descripcion.length > 1500) {
+        errores.push('La descripción no puede superar los 1500 caracteres.');
       }
     }
 

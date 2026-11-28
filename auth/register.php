@@ -120,7 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             <?php endif; ?>
 
-            <form class="formulario-acceso" action="register.php" method="post">
+            <form class="formulario-acceso" action="register.php" method="post" novalidate>
                 <label class="etiqueta-acceso" for="nombre">Nombre</label>
                 <input class="form-control" id="nombre" name="nombre" type="text" autocomplete="name" placeholder="¿Cómo te llamas?" value="<?= htmlspecialchars($nombre, ENT_QUOTES, 'UTF-8') ?>" required>
 
@@ -144,6 +144,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="form-validations"></script>
+    <script src="../form-validations.js"></script>
 </body>
 </html>
