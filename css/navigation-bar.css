@@ -27,9 +27,6 @@
     padding: 0 5px;
     font-size: 7px;
     white-space: nowrap;
-}
-
-.enlaces-superiores a {
     text-decoration: none;
 }
 
@@ -62,16 +59,12 @@
     background: transparent;
     color: #efe2cf;
     padding: 6px 18px;
-    font-size: 16px;
+    font-size: 14.5px;
     font-weight: 600;
     transition: background-color .18s ease, color .18s ease, transform .18s ease;
 }
 
-.barra-inicio .enlaces-superiores a:hover {
-    background: #c98e34;
-    color: #1d1b18;
-}
-
+.barra-inicio .enlaces-superiores a:hover,
 .barra-inicio .enlaces-superiores a[aria-current="page"] {
     border-color: #c98e34;
     background: #c98e34;
@@ -90,28 +83,49 @@
 .barra-inicio .navbar-bookverse {
     width: 100%;
     padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
 .barra-inicio .navbar-marca {
-    padding-top: 0;
-    padding-bottom: 0;
-    margin-right: 12px;
+    padding: 0;
+    margin: 0 12px 0 0;
     display: inline-flex;
     align-items: center;
+    gap: 4px;
+    text-decoration: none;
 }
 
 .barra-inicio .navbar-marca:hover {
     color: #d7b16e;
 }
 
-.barra-inicio .navbar-marca img {
+.barra-inicio .navbar-marca img,
+.barra-inicio .navbar-marca img.logo-abierto {
     display: block;
     width: auto;
-    height: 100px;
+    height: 54px;
 }
 
-.barra-inicio .navbar-marca img.logo-abierto {
-    height: 100px;
+.barra-inicio .marca-texto {
+    font-family: 'Palatino Linotype', 'Book Antiqua', Baskerville, Didot, Georgia, serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: -0.9px;
+    color: #efe2cf;
+    line-height: 1;
+    white-space: nowrap;
+    transition: color .18s ease;
+}
+
+.barra-inicio .marca-acento {
+    color: #c98e34;
+}
+
+.barra-inicio .navbar-marca:hover .marca-texto {
+    color: #ffffff;
 }
 
 .barra-inicio .navbar-toggler {
@@ -143,7 +157,7 @@
         justify-items: start;
         border-radius: 6px;
         padding: 8px 14px;
-        font-size: 15px;
+        font-size: 14px;
     }
 
     .barra-inicio .enlaces-superiores .nav-link:hover,
@@ -157,6 +171,20 @@
         padding: 4px 12px;
     }
 
+    .barra-inicio .navbar-marca {
+        gap: 3px;
+    }
+
+    .barra-inicio .navbar-marca img,
+    .barra-inicio .navbar-marca img.logo-abierto {
+        height: 46px;
+    }
+
+    .barra-inicio .marca-texto {
+        font-size: 21px;
+        letter-spacing: -0.7px;
+    }
+
     .barra-inicio .enlaces-superiores {
         justify-content: center;
     }
@@ -164,6 +192,6 @@
     .barra-inicio .enlaces-superiores a {
         min-height: 36px;
         padding: 6px 12px;
-        font-size: 13.5px;
+        font-size: 12.5px;
     }
 }
