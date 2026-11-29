@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const frames = [
         frameCerrado,
         `${rutaBase}bv_2_libro_entreabierto.svg`,
-        `${rutaBase}gemini-svg.svg`
+        `${rutaBase}bv_3_libro_abie.svg`
     ];
 
     frames.slice(1).forEach((src) => {
