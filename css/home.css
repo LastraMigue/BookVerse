@@ -376,3 +376,53 @@
         padding: 22px 18px;
     }
 }
+.hero-inicio {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+}
+
+.imagen-fondo-hero {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+}
+
+.contenido-hero {
+    position: relative;
+    z-index: 2;
+    flex: 1 1 45%;
+    min-width: 0;
+}
+
+.video-hero {
+    position: relative;
+    z-index: 2;
+    flex: 1 1 45%;
+    max-width: 560px;
+    margin: 0;
+}
+
+.video-hero .video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+}
+
+@media (max-width: 991.98px) {
+    .hero-inicio {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .video-hero {
+        max-width: 100%;
+    }
+}

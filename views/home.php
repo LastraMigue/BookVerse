@@ -33,7 +33,7 @@
             </div>
              <div  class="video-hero" aria-hidden="true"> 
                     <video class="video" class="w-100" controls autoplay muted loop playsinline>
-                        <source src="assets/video/Videopresentacion.mp4" type="video/mp4">
+                        <source src="../assets/video/Videopresentacion.mp4" type="video/mp4">
                     </video>
                 </div>  
 
@@ -81,11 +81,11 @@
         <p>Un universo de historias, a un libro de distancia.</p>
         <a href="catalog.php">Encuentra tu próxima lectura <span aria-hidden="true">→</span></a>
     </footer>
+    
 
-<<<<<<< HEAD:inicio.php
-    <script src="js.js"></script>
-=======
->>>>>>> origin/develop:views/home.php
+
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/navbar-logo.js"></script>
 </body>
 </html>
