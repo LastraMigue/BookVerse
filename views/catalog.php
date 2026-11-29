@@ -1,14 +1,24 @@
+
 <?php
 // BookVerse — Catálogo público (solo libros publicados)
 
 require_once __DIR__ . '/../includes/libros.php';
 require_once __DIR__ . '/../includes/resenas.php';
 
+// Recoge los filtros enviados mediante GET
 $busqueda = trim($_GET['q'] ?? '');
 $generoIdFiltro = filter_input(INPUT_GET, 'genero', FILTER_VALIDATE_INT) ?: null;
+$autorFiltro = trim($_GET['autor'] ?? '');
 
 $generos = obtenerGeneros($pdo);
-$librosPublicados = obtenerLibrosPublicados($pdo, $busqueda !== '' ? $busqueda : null, $generoIdFiltro);
+
+// Obtiene los libros aplicando únicamente los filtros rellenados
+$librosPublicados = obtenerLibrosPublicados(
+    $pdo,
+    $busqueda !== '' ? $busqueda : null,
+    $generoIdFiltro,
+    $autorFiltro !== '' ? $autorFiltro : null
+);
 
 $mensajeExito = '';
 if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
@@ -31,8 +41,41 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
     <section class="marco-catalogo">
         <main class="panel-catalogo">
             <header class="navegacion-catalogo">
-                <form class="busqueda-catalogo" role="search" action="catalog.php" method="get">
-                    <input type="search" name="q" value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>" aria-label="Buscar libros por título o autor" placeholder="Buscar por título o autor">
+                <form class="busqueda-catalogo" role="search" action="catalog.php" method="GET">
+
+                    <!-- Búsqueda por título -->
+                    <input
+                        type="search"
+                        name="q"
+                        value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>"
+                        aria-label="Buscar libros por título"
+                        placeholder="Buscar por título"
+                    >
+
+                    <!-- Filtro por género -->
+                    <select name="genero" aria-label="Filtrar por género">
+                        <option value="">Todos los géneros</option>
+
+                        <?php foreach ($generos as $genero): ?>
+                            <option
+                                value="<?= (int)$genero['id'] ?>"
+                                <?= $generoIdFiltro === (int)$genero['id'] ? 'selected' : '' ?>
+                            >
+                                <?= htmlspecialchars($genero['nombre'], ENT_QUOTES, 'UTF-8') ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+
+                    <!-- Filtro por autor -->
+                    <input
+                        type="text"
+                        name="autor"
+                        value="<?= htmlspecialchars($autorFiltro, ENT_QUOTES, 'UTF-8') ?>"
+                        aria-label="Buscar por autor"
+                        placeholder="Buscar por autor"
+                    >
+
+                    <button type="submit">Buscar</button>
                 </form>
             </header>
 
@@ -83,7 +126,7 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
 
                     <?php if (empty($librosPublicados)): ?>
                         <div class="alert alert-info" role="alert">
-                            No se encontraron libros publicados con los criterios seleccionados.
+                            No se encontraron libros
                         </div>
                     <?php else: ?>
                         <div class="cuadricula-libros">

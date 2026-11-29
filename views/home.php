@@ -19,7 +19,7 @@
                 <p class="rotulo-inicio"><span aria-hidden="true"></span> Tu próxima aventura empieza aquí</p>
                 <h1 id="titulo-inicio">Hay historias que te encuentran. <em>Encuentra la tuya.</em></h1>
                 <p class="descripcion-hero">Explora nuevos mundos, descubre libros que te emocionen y crea un rincón para cada lectura. Tu próxima historia favorita te está esperando.</p>
-                <form class="formulario-busqueda-inicio" role="search" action="catalog.php" method="post">
+                <form class="formulario-busqueda-inicio" role="search" action="catalog.php" method="GET">
                     <label class="visually-hidden" for="busqueda-inicio">Buscar libros por título o autor</label>
                     <input class="form-control" id="busqueda-inicio" name="q" type="search" placeholder="¿Qué historia te apetece hoy?">
                     <button class="btn boton-busqueda-inicio" type="submit" aria-label="Buscar en el catálogo">⌕</button>

@@ -1,3 +1,4 @@
+
 <?php
 // BookVerse — Lógica de gestión de libros (consulta y propuesta de nuevos títulos)
 
@@ -140,7 +141,7 @@ function proponerLibro(PDO $pdo, array $datos, int $usuarioId): array
 }
 
 // 6. Obtiene únicamente los libros publicados para el catálogo público
-function obtenerLibrosPublicados(PDO $pdo, ?string $busqueda = null, ?int $generoId = null): array
+function obtenerLibrosPublicados(PDO $pdo, ?string $busqueda = null, ?int $generoId = null, ?string $autor = null): array
 {
     try {
         $sql = "SELECT l.id, l.titulo, l.autor, l.isbn, l.descripcion, l.genero_id, l.fecha_envio,
@@ -151,20 +152,29 @@ function obtenerLibrosPublicados(PDO $pdo, ?string $busqueda = null, ?int $gener
 
         $params = [];
 
+        // Filtro por título
         if ($busqueda !== null && trim($busqueda) !== '') {
-            $sql .= " AND (l.titulo LIKE :busqueda OR l.autor LIKE :busqueda)";
+            $sql .= " AND l.titulo LIKE :busqueda";
             $params[':busqueda'] = '%' . trim($busqueda) . '%';
         }
 
+        // Filtro por género
         if ($generoId !== null && $generoId > 0) {
             $sql .= " AND l.genero_id = :genero_id";
             $params[':genero_id'] = $generoId;
+        }
+
+        // Filtro por autor
+        if ($autor !== null && trim($autor) !== '') {
+            $sql .= " AND l.autor LIKE :autor";
+            $params[':autor'] = '%' . trim($autor) . '%';
         }
 
         $sql .= " ORDER BY l.fecha_envio DESC, l.id DESC";
 
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
+
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {
         error_log("Error al obtener libros publicados: " . $e->getMessage());
@@ -193,3 +203,4 @@ function obtenerLibroPublicadoPorId(PDO $pdo, int $libroId): ?array
         return null;
     }
 }
+
