@@ -4,6 +4,7 @@
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/libros.php';
 require_once __DIR__ . '/../includes/resenas.php';
+require_once __DIR__ . '/../includes/lista.php';
 
 $usuarioActual = obtenerUsuarioAutenticado();
 $usuarioId = $usuarioActual ? (int)$usuarioActual['id'] : null;
@@ -14,13 +15,32 @@ if (!$libroId && $_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $mensajeExito = '';
+$mensajeInfo = '';
 $mensajeError = '';
 
-// Procesar acciones POST (guardar/actualizar o eliminar reseña)
+// Procesar acciones POST (reseñas y lista de lectura)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $accion = filter_input(INPUT_POST, 'accion', FILTER_DEFAULT);
 
-    if ($accion === 'guardar_resena') {
+    if ($accion === 'anadir_lista') {
+        if (!$usuarioId) {
+            $destino = obtenerBaseUrl() . '/views/book.php' . ($libroId ? '?id=' . $libroId : '');
+            header('Location: ' . obtenerBaseUrl() . '/auth/login.php?redirect=' . urlencode($destino));
+            exit;
+        }
+
+        $estadoElegido = trim((string)($_POST['estado'] ?? 'quiero_leer'));
+        if (!$libroId || obtenerLibroPublicadoPorId($pdo, (int)$libroId) === null) {
+            $mensajeError = "No se puede añadir un libro que no está publicado.";
+        } else {
+            $resLista = anadirLibroLista($pdo, $usuarioId, (int)$libroId, $estadoElegido);
+            if ($resLista['exito']) {
+                header("Location: book.php?id={$libroId}&lista=anadido");
+                exit;
+            }
+            $mensajeInfo = $resLista['mensaje'];
+        }
+    } elseif ($accion === 'guardar_resena') {
         if (!$usuarioId) {
             $destino = obtenerBaseUrl() . '/views/book.php' . ($libroId ? '?id=' . $libroId : '');
             header('Location: ' . obtenerBaseUrl() . '/auth/login.php?redirect=' . urlencode($destino));
@@ -62,6 +82,8 @@ if (isset($_GET['guardado'])) {
     $mensajeExito = "¡Tu reseña ha sido procesada con éxito!";
 } elseif (isset($_GET['eliminado'])) {
     $mensajeExito = "Tu reseña ha sido eliminada.";
+} elseif (isset($_GET['lista']) && $_GET['lista'] === 'anadido') {
+    $mensajeExito = "Libro añadido correctamente a tu lista de lecturas.";
 }
 
 // Cargar el libro únicamente si está publicado
@@ -95,6 +117,12 @@ if ($libro !== null) {
             <?php if (!empty($mensajeExito)): ?>
                 <div class="alert alert-success m-3" role="alert">
                     <?= htmlspecialchars($mensajeExito, ENT_QUOTES, 'UTF-8') ?>
+                </div>
+            <?php endif; ?>
+
+            <?php if (!empty($mensajeInfo)): ?>
+                <div class="alert alert-info m-3" role="alert">
+                    <?= htmlspecialchars($mensajeInfo, ENT_QUOTES, 'UTF-8') ?>
                 </div>
             <?php endif; ?>
 
@@ -135,7 +163,23 @@ if ($libro !== null) {
                                         <p class="dato-valoraciones">
                                             <?= htmlspecialchars(renderizarTextoMedia($valoracion['media'], $valoracion['total']), ENT_QUOTES, 'UTF-8') ?>
                                         </p>
-                                        <button class="boton-agregar-lista" type="button">Añadir a mi lista</button>
+                                        <?php if ($usuarioId && !esAdmin()): ?>
+                                            <form method="post" action="book.php?id=<?= (int)$libro['id'] ?>" class="d-flex flex-wrap gap-2 align-items-center mb-2">
+                                                <input type="hidden" name="accion" value="anadir_lista">
+                                                <input type="hidden" name="libro_id" value="<?= (int)$libro['id'] ?>">
+                                                <label class="visually-hidden" for="estado-lista">Estado de lectura</label>
+                                                <select name="estado" id="estado-lista" class="form-select form-select-sm" style="max-width: 170px;">
+                                                    <option value="quiero_leer">Por leer</option>
+                                                    <option value="leyendo">Leyendo ahora</option>
+                                                    <option value="leido">Leído</option>
+                                                </select>
+                                                <button class="boton-agregar-lista" type="submit">Añadir a mi lista</button>
+                                            </form>
+                                        <?php elseif (!$usuarioId): ?>
+                                            <a href="<?= htmlspecialchars(obtenerBaseUrl(), ENT_QUOTES, 'UTF-8') ?>/auth/login.php?redirect=<?= urlencode(obtenerBaseUrl() . '/views/book.php?id=' . (int)$libro['id']) ?>" class="boton-agregar-lista text-decoration-none d-inline-flex align-items-center justify-content-center mb-2">
+                                                Añadir a mi lista
+                                            </a>
+                                        <?php endif; ?>
                                         <?php if ($usuarioId): ?>
                                             <button class="boton-agregar-estanteria" type="button" data-bs-toggle="modal" data-bs-target="#modalResena">
                                                 <?= $miResena ? 'Editar mi reseña' : 'Añadir reseña' ?>

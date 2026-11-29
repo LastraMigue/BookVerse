@@ -2,8 +2,91 @@
 // BookVerse — Mis listas de lectura (requiere sesión)
 
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/lista.php';
 
 exigirSesion(obtenerBaseUrl() . '/views/my-lists.php');
+
+$usuarioActual = obtenerUsuarioAutenticado();
+$usuarioId = (int)$usuarioActual['id'];
+
+$mensajeExito = '';
+$mensajeError = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Asegurar sesión activa y operar siempre sobre la lista del usuario autenticado
+    exigirSesion(obtenerBaseUrl() . '/views/my-lists.php');
+
+    $accion = $_POST['accion'] ?? '';
+    $libroId = filter_input(INPUT_POST, 'libro_id', FILTER_VALIDATE_INT);
+
+    if (!$libroId || $libroId <= 0) {
+        $mensajeError = "Libro no válido.";
+    } elseif ($accion === 'cambiar_estado') {
+        $nuevoEstado = trim((string)($_POST['estado'] ?? ''));
+        $res = editarEstadoLibro($pdo, $usuarioId, (int)$libroId, $nuevoEstado);
+        if ($res['exito']) {
+            header('Location: my-lists.php?mensaje=estado_actualizado');
+            exit;
+        }
+        $mensajeError = $res['mensaje'];
+    } elseif ($accion === 'eliminar_lista') {
+        $res = eliminarLibroLista($pdo, $usuarioId, (int)$libroId);
+        if ($res['exito']) {
+            header('Location: my-lists.php?mensaje=libro_eliminado');
+            exit;
+        }
+        $mensajeError = $res['mensaje'];
+    }
+}
+
+if (isset($_GET['mensaje'])) {
+    if ($_GET['mensaje'] === 'estado_actualizado') {
+        $mensajeExito = "Estado de lectura actualizado correctamente.";
+    } elseif ($_GET['mensaje'] === 'libro_eliminado') {
+        $mensajeExito = "Libro eliminado de tu lista.";
+    }
+}
+
+$listaUsuario = obtenerListaUsuario($pdo, $usuarioId);
+
+$listasAgrupadas = [
+    'quiero_leer' => [],
+    'leyendo'     => [],
+    'leido'       => []
+];
+
+foreach ($listaUsuario as $item) {
+    $estado = $item['estado'] ?? '';
+    if (isset($listasAgrupadas[$estado])) {
+        $listasAgrupadas[$estado][] = $item;
+    }
+}
+
+$gruposConfig = [
+    'quiero_leer' => [
+        'id'          => 'lista-por-leer',
+        'etiqueta'    => 'Tu próxima aventura',
+        'clase_etiq'  => '',
+        'titulo'      => 'Por leer',
+        'descripcion' => 'Historias esperando su turno.'
+    ],
+    'leyendo' => [
+        'id'          => 'lista-leyendo',
+        'etiqueta'    => 'Entre páginas',
+        'clase_etiq'  => 'etiqueta-leyendo',
+        'titulo'      => 'Leyendo ahora',
+        'descripcion' => 'Una historia para acompañar tus días.'
+    ],
+    'leido' => [
+        'id'          => 'lista-leido',
+        'etiqueta'    => 'Historias completadas',
+        'clase_etiq'  => 'etiqueta-favoritos',
+        'titulo'      => 'Leídos',
+        'descripcion' => 'Libros que ya forman parte de tu recorrido.'
+    ]
+];
+
+$totalGuardados = count($listaUsuario);
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -36,10 +119,18 @@ exigirSesion(obtenerBaseUrl() . '/views/my-lists.php');
                     <h2>Tu biblioteca</h2>
                     <p class="descripcion-biblioteca">Un lugar para cada historia.</p>
                     <nav aria-label="Navegar por mis listas">
-                        <a class="seleccionado" href="#todas-las-listas"><span class="simbolo-menu" aria-hidden="true"></span><span>Todas mis listas</span><b>3</b></a>
-                        <a href="#lista-por-leer"><span class="simbolo-menu-cuadrado" aria-hidden="true"></span><span>Por leer</span><b>3</b></a>
-                        <a href="#lista-leyendo"><span class="simbolo-menu-cuadrado" aria-hidden="true"></span><span>Leyendo ahora</span><b>2</b></a>
-                        <a href="#lista-favoritos"><span class="simbolo-menu-cuadrado" aria-hidden="true"></span><span>Favoritos</span><b>3</b></a>
+                        <a class="seleccionado" href="#todas-las-listas">
+                            <span class="simbolo-menu" aria-hidden="true"></span>
+                            <span>Todas mis listas</span>
+                            <b><?= $totalGuardados ?></b>
+                        </a>
+                        <?php foreach ($gruposConfig as $clave => $cfg): ?>
+                            <a href="#<?= htmlspecialchars($cfg['id'], ENT_QUOTES, 'UTF-8') ?>">
+                                <span class="simbolo-menu-cuadrado" aria-hidden="true"></span>
+                                <span><?= htmlspecialchars($cfg['titulo'], ENT_QUOTES, 'UTF-8') ?></span>
+                                <b><?= count($listasAgrupadas[$clave]) ?></b>
+                            </a>
+                        <?php endforeach; ?>
                     </nav>
                     <div class="invitacion-listas">
                         <span aria-hidden="true"></span>
@@ -53,97 +144,82 @@ exigirSesion(obtenerBaseUrl() . '/views/my-lists.php');
                         <div>
                             <p class="rotulo-listas">Tu espacio lector</p>
                             <h1 id="titulo-listas">Mis listas</h1>
-                            <small>Organiza tus lecturas y guarda los libros que quieres descubrir.</small>
+                            <small>Organiza tus lecturas por estado: por leer, leyendo ahora o leídos.</small>
                         </div>
                         <a class="boton-descubrir-listas" href="catalog.php"><span aria-hidden="true"></span> Encontrar libros</a>
                     </div>
 
-                    <div class="resumen-listas" aria-label="Resumen de ejemplo">
-                        <div><strong>3</strong><span>listas creadas</span></div>
-                        <div><strong>8</strong><span>libros guardados</span></div>
-                        <div><strong>2</strong><span>lecturas en curso</span></div>
-                        <p>Contenido de ejemplo</p>
+                    <?php if ($mensajeExito !== ''): ?>
+                        <div class="alert alert-success" role="alert">
+                            <?= htmlspecialchars($mensajeExito, ENT_QUOTES, 'UTF-8') ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if ($mensajeError !== ''): ?>
+                        <div class="alert alert-danger" role="alert">
+                            <?= htmlspecialchars($mensajeError, ENT_QUOTES, 'UTF-8') ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <div class="resumen-listas" aria-label="Resumen de tus listas">
+                        <div><strong><?= count($listasAgrupadas['quiero_leer']) ?></strong><span>por leer</span></div>
+                        <div><strong><?= count($listasAgrupadas['leyendo']) ?></strong><span>leyendo ahora</span></div>
+                        <div><strong><?= count($listasAgrupadas['leido']) ?></strong><span>leídos</span></div>
+                        <p><?= $totalGuardados ?> libros en total</p>
                     </div>
 
                     <div class="cuadricula-listas">
-                        <article class="tarjeta-lista" id="lista-por-leer">
-                            <header class="encabezado-tarjeta-lista">
-                                <div>
-                                    <span class="etiqueta-lista">Tu próxima aventura</span>
-                                    <h2>Por leer</h2>
-                                    <p>Historias esperando su turno.</p>
-                                </div>
-                                <span class="cantidad-lista">3 libros</span>
-                            </header>
-                            <div class="libros-lista">
-                                <a class="libro-lista" href="book.php#el-nombre-del-viento">
-                                    <img class="portada-miniatura" src="../assets/img/bv_1_libro_cerrado.svg" alt="">
-                                    <span class="datos-miniatura"><strong>El nombre del viento</strong><small>Patrick Rothfuss</small></span>
-                                    <span class="flecha-libro-lista" aria-hidden="true">↗</span>
-                                </a>
-                                <a class="libro-lista" href="book.php#dracula">
-                                    <img class="portada-miniatura" src="../assets/img/dracula.webp" alt="">
-                                    <span class="datos-miniatura"><strong>Drácula</strong><small>Bram Stoker</small></span>
-                                    <span class="flecha-libro-lista" aria-hidden="true">↗</span>
-                                </a>
-                                <a class="libro-lista" href="book.php#orgullo-y-prejuicio">
-                                    <img class="portada-miniatura" src="../assets/img/orgullo-y-prejuicio.webp" alt="">
-                                    <span class="datos-miniatura"><strong>Orgullo y prejuicio</strong><small>Jane Austen</small></span>
-                                    <span class="flecha-libro-lista" aria-hidden="true">↗</span>
-                                </a>
-                            </div>
-                        </article>
+                        <?php foreach ($gruposConfig as $claveEstado => $cfg): ?>
+                            <?php $librosGrupo = $listasAgrupadas[$claveEstado]; ?>
+                            <article class="tarjeta-lista" id="<?= htmlspecialchars($cfg['id'], ENT_QUOTES, 'UTF-8') ?>">
+                                <header class="encabezado-tarjeta-lista">
+                                    <div>
+                                        <span class="etiqueta-lista <?= htmlspecialchars($cfg['clase_etiq'], ENT_QUOTES, 'UTF-8') ?>">
+                                            <?= htmlspecialchars($cfg['etiqueta'], ENT_QUOTES, 'UTF-8') ?>
+                                        </span>
+                                        <h2><?= htmlspecialchars($cfg['titulo'], ENT_QUOTES, 'UTF-8') ?></h2>
+                                        <p><?= htmlspecialchars($cfg['descripcion'], ENT_QUOTES, 'UTF-8') ?></p>
+                                    </div>
+                                    <span class="cantidad-lista"><?= count($librosGrupo) ?> <?= count($librosGrupo) === 1 ? 'libro' : 'libros' ?></span>
+                                </header>
 
-                        <article class="tarjeta-lista" id="lista-leyendo">
-                            <header class="encabezado-tarjeta-lista">
-                                <div>
-                                    <span class="etiqueta-lista etiqueta-leyendo">Entre páginas</span>
-                                    <h2>Leyendo ahora</h2>
-                                    <p>Una historia para acompañar tus días.</p>
+                                <div class="libros-lista">
+                                    <?php if (empty($librosGrupo)): ?>
+                                        <p class="text-muted small mb-0">No tienes libros en esta lista todavía.</p>
+                                    <?php else: ?>
+                                        <?php foreach ($librosGrupo as $item): ?>
+                                            <div class="border rounded p-2 mb-2 bg-white">
+                                                <a class="libro-lista mb-2" href="book.php?id=<?= (int)$item['libro_id'] ?>">
+                                                    <img class="portada-miniatura" src="../assets/img/bv_1_libro_cerrado.svg" alt="">
+                                                    <span class="datos-miniatura">
+                                                        <strong><?= htmlspecialchars($item['titulo'], ENT_QUOTES, 'UTF-8') ?></strong>
+                                                        <small><?= htmlspecialchars($item['autor'], ENT_QUOTES, 'UTF-8') ?></small>
+                                                    </span>
+                                                    <span class="flecha-libro-lista" aria-hidden="true">↗</span>
+                                                </a>
+                                                <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between pt-1">
+                                                    <form method="post" action="my-lists.php" class="d-flex gap-1 align-items-center">
+                                                        <input type="hidden" name="accion" value="cambiar_estado">
+                                                        <input type="hidden" name="libro_id" value="<?= (int)$item['libro_id'] ?>">
+                                                        <select name="estado" class="form-select form-select-sm" aria-label="Cambiar estado de <?= htmlspecialchars($item['titulo'], ENT_QUOTES, 'UTF-8') ?>">
+                                                            <option value="quiero_leer" <?= $item['estado'] === 'quiero_leer' ? 'selected' : '' ?>>Por leer</option>
+                                                            <option value="leyendo" <?= $item['estado'] === 'leyendo' ? 'selected' : '' ?>>Leyendo ahora</option>
+                                                            <option value="leido" <?= $item['estado'] === 'leido' ? 'selected' : '' ?>>Leído</option>
+                                                        </select>
+                                                        <button type="submit" class="btn btn-sm btn-outline-primary">Guardar</button>
+                                                    </form>
+                                                    <form method="post" action="my-lists.php" onsubmit="return confirm('¿Quitar este libro de tu lista?');">
+                                                        <input type="hidden" name="accion" value="eliminar_lista">
+                                                        <input type="hidden" name="libro_id" value="<?= (int)$item['libro_id'] ?>">
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger">Quitar</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
                                 </div>
-                                <span class="cantidad-lista">2 libros</span>
-                            </header>
-                            <div class="libros-lista">
-                                <a class="libro-lista" href="book.php#cien-anos-de-soledad">
-                                    <img class="portada-miniatura" src="../assets/img/cien-anos-de-soledad.webp" alt="">
-                                    <span class="datos-miniatura"><strong>Cien años de soledad</strong><small>Gabriel García Márquez</small></span>
-                                    <span class="flecha-libro-lista" aria-hidden="true">↗</span>
-                                </a>
-                                <a class="libro-lista" href="book.php#el-sabueso-de-los-baskerville">
-                                    <img class="portada-miniatura" src="../assets/img/el-sabueso-de-los-baskerville.webp" alt="">
-                                    <span class="datos-miniatura"><strong>El sabueso de los Baskerville</strong><small>Arthur Conan Doyle</small></span>
-                                    <span class="flecha-libro-lista" aria-hidden="true">↗</span>
-                                </a>
-                            </div>
-                        </article>
-
-                        <article class="tarjeta-lista" id="lista-favoritos">
-                            <header class="encabezado-tarjeta-lista">
-                                <div>
-                                    <span class="etiqueta-lista etiqueta-favoritos">Para volver siempre</span>
-                                    <h2>Favoritos</h2>
-                                    <p>Libros que merecen un lugar especial.</p>
-                                </div>
-                                <span class="cantidad-lista">3 libros</span>
-                            </header>
-                            <div class="libros-lista">
-                                <a class="libro-lista" href="book.php#orgullo-y-prejuicio">
-                                    <img class="portada-miniatura" src="../assets/img/orgullo-y-prejuicio.webp" alt="">
-                                    <span class="datos-miniatura"><strong>Orgullo y prejuicio</strong><small>Jane Austen</small></span>
-                                    <span class="flecha-libro-lista" aria-hidden="true">↗</span>
-                                </a>
-                                <a class="libro-lista" href="book.php#el-sabueso-de-los-baskerville">
-                                    <img class="portada-miniatura" src="../assets/img/el-sabueso-de-los-baskerville.webp" alt="">
-                                    <span class="datos-miniatura"><strong>El sabueso de los Baskerville</strong><small>Arthur Conan Doyle</small></span>
-                                    <span class="flecha-libro-lista" aria-hidden="true">↗</span>
-                                </a>
-                                <a class="libro-lista" href="book.php#dracula">
-                                    <img class="portada-miniatura" src="../assets/img/dracula.webp" alt="">
-                                    <span class="datos-miniatura"><strong>Drácula</strong><small>Bram Stoker</small></span>
-                                    <span class="flecha-libro-lista" aria-hidden="true">↗</span>
-                                </a>
-                            </div>
-                        </article>
+                            </article>
+                        <?php endforeach; ?>
 
                         <aside class="aviso-listas">
                             <span class="icono-aviso-listas" aria-hidden="true"></span>

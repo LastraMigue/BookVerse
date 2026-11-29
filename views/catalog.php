@@ -1,6 +1,7 @@
 <?php
 // BookVerse — Catálogo público (solo libros publicados)
 
+require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/libros.php';
 require_once __DIR__ . '/../includes/resenas.php';
 
