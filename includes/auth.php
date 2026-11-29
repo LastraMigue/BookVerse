@@ -1,7 +1,5 @@
 <?php
-// BookVerse — Sistema de Autenticación y Control de Acceso
-// Archivo: includes/auth.php
-// Rol: Integrante 1 (Backend núcleo, base de datos y Git)
+// BookVerse — Sistema de autenticación y control de acceso
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -9,11 +7,22 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/conexion.php';
 
+// Devuelve la ruta base del proyecto respecto al DocumentRoot (ej. /Act_servidor/BookVerse)
+function obtenerBaseUrl(): string
+{
+    $docRoot = str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT'] ?? ''));
+    $projectRoot = str_replace('\\', '/', realpath(dirname(__DIR__)));
+
+    if ($docRoot !== '' && strpos($projectRoot, $docRoot) === 0) {
+        return rtrim(substr($projectRoot, strlen($docRoot)), '/');
+    }
+
+    return '';
+}
+
 // Inicia la sesión para un usuario autenticado y regenera el ID de sesión
-// para mitigar ataques de fijación de sesión (Session Fixation).
 function iniciarSesionUsuario(array $usuario): void
 {
-    // Regenerar el ID de sesión de forma segura
     session_regenerate_id(true);
 
     $_SESSION['usuario'] = [
@@ -52,6 +61,13 @@ function obtenerUsuarioAutenticado(): ?array
     return $_SESSION['usuario'] ?? null;
 }
 
+// Devuelve el ID numérico del usuario en sesión o null si es invitado
+function obtenerUsuarioIdSesion(): ?int
+{
+    $usuario = obtenerUsuarioAutenticado();
+    return $usuario ? (int)$usuario['id'] : null;
+}
+
 // Comprueba si hay una persona usuaria con sesión activa
 function estaAutenticado(): bool
 {
@@ -64,61 +80,61 @@ function esAdmin(): bool
     return estaAutenticado() && !empty($_SESSION['usuario']['es_admin']);
 }
 
-// Exige que la persona usuaria haya iniciado sesión.
-// Si no tiene sesión, la redirige a IniciarSesion.php.
-// Si es administrador, lo redirige a administracion.php según las reglas del proyecto.
+// Exige que la persona usuaria haya iniciado sesión
 function exigirSesion(?string $urlRetorno = null): void
 {
+    $base = obtenerBaseUrl();
+
     if (!estaAutenticado()) {
         $param = $urlRetorno ? '?redirect=' . urlencode($urlRetorno) : '';
-        header('Location: IniciarSesion.php' . $param);
+        header('Location: ' . $base . '/auth/login.php' . $param);
         exit;
     }
 
-    // Regla del proyecto: el administrador solo ve moderación
     if (esAdmin()) {
-        header('Location: administracion.php');
+        header('Location: ' . $base . '/views/administration.php');
         exit;
     }
 }
 
-// Exige privilegios de administrador.
-// Si no está autenticado, redirige a IniciarSesion.php.
-// Si es usuario estándar sin permisos de administración, lo redirige al catálogo.
+// Exige privilegios de administrador
 function exigirAdmin(): void
 {
+    $base = obtenerBaseUrl();
+
     if (!estaAutenticado()) {
-        header('Location: IniciarSesion.php');
+        header('Location: ' . $base . '/auth/login.php');
         exit;
     }
 
     if (!esAdmin()) {
-        header('Location: catalogo.php');
+        header('Location: ' . $base . '/views/catalog.php');
         exit;
     }
 }
 
-// Redirige a los usuarios que ya tienen una sesión activa.
-// Se utiliza en las páginas de acceso (IniciarSesion.php y CrearCuenta.php).
+// Redirige a usuarios que ya tienen sesión activa (para login/register)
 function redirigirSiAutenticado(): void
 {
+    $base = obtenerBaseUrl();
+
     if (estaAutenticado()) {
         if (esAdmin()) {
-            header('Location: administracion.php');
+            header('Location: ' . $base . '/views/administration.php');
         } else {
-            header('Location: catalogo.php');
+            header('Location: ' . $base . '/views/catalog.php');
         }
         exit;
     }
 }
 
-// Control de acceso para páginas públicas (inicio, catálogo, detalle de libro).
-// Regla técnica del proyecto: Si el administrador intenta abrir cualquier otra
-// página de la aplicación que no sea moderación, el servidor lo redirige a moderación.
+// Control de acceso para páginas públicas
 function verificarAccesoPaginaPublica(): void
 {
+    $base = obtenerBaseUrl();
+
     if (esAdmin()) {
-        header('Location: administracion.php');
+        header('Location: ' . $base . '/views/administration.php');
         exit;
     }
 }
