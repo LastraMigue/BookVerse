@@ -1,3 +1,8 @@
+<?php
+// BookVerse — Página de inicio
+
+require_once __DIR__ . '/../includes/auth.php';
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
