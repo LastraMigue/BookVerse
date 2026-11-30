@@ -84,9 +84,9 @@ $urlRedirect = filter_input(INPUT_GET, 'redirect', FILTER_SANITIZE_URL);
             </div>
         </aside>
 
-        <section class="auth-card" aria-labelledby="titulo-acceso">
+        <section class="auth-card" aria-labelledby="login-title">
             <a class="auth-back-link" href="../views/home.php">Volver al inicio</a>
-            <h2 class="page-title" id="titulo-acceso">Inicia sesión</h2>
+            <h2 class="page-title" id="login-title">Inicia sesión</h2>
             <p class="lead-text">Usa el correo con el que te registraste.</p>
 
             <?php if (!empty($mensajeExito)): ?>

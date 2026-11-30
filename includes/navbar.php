@@ -4,7 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 $haySesion = isset($_SESSION['usuario']);
 $esAdmin = $haySesion && !empty($_SESSION['usuario']['es_admin']);
-$baseUrl = htmlspecialchars(defined('BASE_URL') ? rtrim(BASE_URL, '/') : '', ENT_QUOTES, 'UTF-8');
+$baseUrl = htmlspecialchars(obtenerBaseUrl(), ENT_QUOTES, 'UTF-8');
 $paginaActual = basename($_SERVER['SCRIPT_NAME']);
 
 // El moderador solo usa el panel; el lector y el visitante ven el resto de secciones.
@@ -18,10 +18,10 @@ $enlaces = $esAdmin
             <img src="../assets/img/bv_1_libro_cerra.svg" alt="" width="64" height="64">
             <span class="brand-text">Book<span class="brand-accent">Verse</span></span>
         </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal" aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menú de navegación">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-menu" aria-controls="main-menu" aria-expanded="false" aria-label="Abrir menú de navegación">
             <span class="navbar-toggler-icon"></span>
         </button>
-        <div class="collapse navbar-collapse" id="menu-principal">
+        <div class="collapse navbar-collapse" id="main-menu">
             <ul class="navbar-nav top-links main-links">
                 <?php foreach ($enlaces as $archivo => $texto): ?>
                     <li class="nav-item">

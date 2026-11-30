@@ -26,13 +26,13 @@ $descripcion = '';
 
 if ($hayEditParam) {
     if (!$editId || $editId <= 0) {
-        header('Location: administration.php?error=libro_no_encontrado#publicados');
+        header('Location: administration.php?error=libro_no_encontrado#published');
         exit;
     }
 
     $libroEditar = obtenerLibroPublicadoPorId($pdo, (int)$editId);
     if ($libroEditar === null) {
-        header('Location: administration.php?error=libro_no_encontrado#publicados');
+        header('Location: administration.php?error=libro_no_encontrado#published');
         exit;
     }
 
@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($hayEditParam) {
         $resultado = actualizarLibroPublicado($pdo, (int)$editId, $datosFormulario);
         if ($resultado['exito']) {
-            header('Location: administration.php?mensaje=libro_actualizado#publicados');
+            header('Location: administration.php?mensaje=libro_actualizado#published');
             exit;
         }
     } else {
@@ -99,7 +99,7 @@ $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
         <main class="panel">
             <?php
             $banner = [
-                'id'     => 'titulo-formulario',
+                'id'     => 'form-title',
                 'rotulo' => $hayEditParam ? 'Panel de administración' : 'Un moderador revisa cada propuesta',
                 'titulo' => $tituloPagina,
                 'texto'  => $hayEditParam ? 'Modifica los datos del libro publicado en el catálogo.' : 'Comparte los datos del libro que te gustaría ver en BookVerse.',
@@ -118,23 +118,23 @@ $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
                     </div>
                 <?php endif; ?>
 
-                <form class="book-form row g-4" id="formulario-libro" action="book-form.php<?= $hayEditParam ? '?edit_id=' . (int)$editId : '' ?>" method="post" novalidate>
+                <form class="book-form row g-4" id="proposal-form" action="book-form.php<?= $hayEditParam ? '?edit_id=' . (int)$editId : '' ?>" method="post" novalidate>
                     <?php if ($hayEditParam): ?>
                         <input type="hidden" name="edit_id" value="<?= (int)$editId ?>">
                     <?php endif; ?>
 
                     <div class="form-fields col-12 col-lg-7">
                         <h2>Datos del libro</h2>
-                        <label class="form-label" for="titulo">Título</label>
-                        <input class="form-control" id="titulo" name="titulo" type="text" autocomplete="off" placeholder="Ej.: El nombre del viento" value="<?= htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8') ?>" required>
+                        <label class="form-label" for="title">Título</label>
+                        <input class="form-control" id="title" name="titulo" type="text" autocomplete="off" placeholder="Ej.: El nombre del viento" value="<?= htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8') ?>" required>
 
-                        <label class="form-label" for="autor">Autor o autora</label>
-                        <input class="form-control" id="autor" name="autor" type="text" autocomplete="off" placeholder="Ej.: Patrick Rothfuss" value="<?= htmlspecialchars($autor, ENT_QUOTES, 'UTF-8') ?>" required>
+                        <label class="form-label" for="author">Autor o autora</label>
+                        <input class="form-control" id="author" name="autor" type="text" autocomplete="off" placeholder="Ej.: Patrick Rothfuss" value="<?= htmlspecialchars($autor, ENT_QUOTES, 'UTF-8') ?>" required>
 
                         <div class="field-row row g-3">
                             <div class="col-12 col-md-6">
-                                <label class="form-label" for="genero_id">Género</label>
-                                <select class="form-select" id="genero_id" name="genero_id" required>
+                                <label class="form-label" for="genre">Género</label>
+                                <select class="form-select" id="genre" name="genero_id" required>
                                     <option value="" disabled <?= $generoId === '' ? 'selected' : '' ?>>Elige un género</option>
                                     <?php foreach ($generos as $genero): ?>
                                         <option value="<?= (int)$genero['id'] ?>" <?= (string)$genero['id'] === (string)$generoId ? 'selected' : '' ?>>
@@ -149,8 +149,8 @@ $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
                             </div>
                         </div>
 
-                        <label class="form-label" for="descripcion">Descripción</label>
-                        <textarea class="form-control" id="descripcion" name="descripcion" rows="5" maxlength="1500" placeholder="Cuéntales a otros lectores de qué trata..." required><?= htmlspecialchars($descripcion, ENT_QUOTES, 'UTF-8') ?></textarea>
+                        <label class="form-label" for="description">Descripción</label>
+                        <textarea class="form-control" id="description" name="descripcion" rows="5" maxlength="1500" placeholder="Cuéntales a otros lectores de qué trata..." required><?= htmlspecialchars($descripcion, ENT_QUOTES, 'UTF-8') ?></textarea>
                         <small class="char-counter">Hasta 1.500 caracteres. Evita incluir el final de la historia.</small>
                     </div>
                     <div class="cover-column col-12 col-lg-5">
@@ -158,9 +158,9 @@ $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
                         <div class="cover-upload">
                             <span class="upload-icon" aria-hidden="true">↑</span>
                             <strong>Añade una imagen de portada</strong>
-                            <small id="ayuda-portada">Formatos admitidos: JPG, PNG o WebP.</small>
-                            <input class="cover-input visually-hidden" id="portada" name="portada" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="ayuda-portada">
-                            <label class="btn btn-line btn-sm" for="portada">Seleccionar imagen</label>
+                            <small id="cover-help">Formatos admitidos: JPG, PNG o WebP.</small>
+                            <input class="cover-input visually-hidden" id="cover" name="portada" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="cover-help">
+                            <label class="btn btn-line btn-sm" for="cover">Seleccionar imagen</label>
                             <em>No es necesario adjuntar una portada para guardar el libro.</em>
                         </div>
                         <div class="box box-soft">
@@ -170,7 +170,7 @@ $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
                     </div>
                 </form>
                 <div class="form-actions d-flex justify-content-end mt-4 pt-3">
-                    <button class="btn btn-gold" type="submit" form="formulario-libro">
+                    <button class="btn btn-gold" type="submit" form="proposal-form">
                         <?= $hayEditParam ? 'Guardar cambios' : 'Enviar propuesta' ?>
                     </button>
                 </div>

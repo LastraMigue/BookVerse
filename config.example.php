@@ -11,4 +11,4 @@ define('DB_USER', 'root');
 define('DB_PASS', '');
 define('DB_CHARSET', 'utf8mb4');
 
-define('BASE_URL', '/Act_servidor/BookVerse');
+// La ruta web del proyecto (BASE_URL) ya no se configura: se calcula sola en includes/auth.php.

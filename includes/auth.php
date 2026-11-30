@@ -12,9 +12,24 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/conexion.php';
 
+// Ruta web de la raíz del proyecto (por ejemplo "/BookVerse"), calculada a partir de la página que se
+// está ejecutando. No depende de config.php, así funciona en cualquier carpeta de cada compañero.
 function obtenerBaseUrl(): string
 {
-    return defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
+    static $base = null;
+
+    if ($base === null) {
+        $raizProyecto = str_replace('\\', '/', realpath(__DIR__ . '/..'));
+        $carpetaPagina = str_replace('\\', '/', realpath(dirname($_SERVER['SCRIPT_FILENAME'])));
+
+        // Niveles entre la página y la raíz: 0 para index.php, 1 para views/ y auth/
+        $relativa = trim(substr($carpetaPagina, strlen($raizProyecto)), '/');
+        $niveles = $relativa === '' ? 0 : substr_count($relativa, '/') + 1;
+
+        $base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'], $niveles + 1)), '/');
+    }
+
+    return $base;
 }
 
 // Solo rutas de este proyecto: "//otra-web.com" o "/\otra-web.com" saldrían fuera.

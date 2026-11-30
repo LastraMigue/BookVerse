@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!enlaceMarca || !imgLogo) return;
 
-    const frameCerrado = imgLogo.getAttribute('src') || '../assets/img/bv_1_libro_cerrado.svg';
+    const frameCerrado = imgLogo.getAttribute('src') || '../assets/img/bv_1_libro_cerra.svg';
     const tieneBarra = frameCerrado.includes('/');
     const rutaBase = tieneBarra ? frameCerrado.replace(/[^/]+$/, '') : '';
 

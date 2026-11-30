@@ -106,9 +106,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
         </aside>
 
-        <section class="auth-card" aria-labelledby="titulo-registro">
+        <section class="auth-card" aria-labelledby="register-title">
             <a class="auth-back-link" href="../views/home.php">Volver al inicio</a>
-            <h2 class="page-title" id="titulo-registro">Crea tu cuenta</h2>
+            <h2 class="page-title" id="register-title">Crea tu cuenta</h2>
             <p class="lead-text">Solo necesitas tu nombre, un correo y una contraseña de al menos 8 caracteres.</p>
 
             <?php if (!empty($errores)): ?>
@@ -122,8 +122,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
 
             <form class="auth-form d-grid gap-2" action="register.php" method="post" novalidate>
-                <label class="form-label" for="nombre">Nombre</label>
-                <input class="form-control" id="nombre" name="nombre" type="text" autocomplete="name" placeholder="Tu nombre" value="<?= htmlspecialchars($nombre, ENT_QUOTES, 'UTF-8') ?>" required>
+                <label class="form-label" for="name">Nombre</label>
+                <input class="form-control" id="name" name="nombre" type="text" autocomplete="name" placeholder="Tu nombre" value="<?= htmlspecialchars($nombre, ENT_QUOTES, 'UTF-8') ?>" required>
 
                 <label class="form-label" for="email">Correo electrónico</label>
                 <input class="form-control" id="email" name="email" type="email" autocomplete="email" placeholder="tu@correo.com" value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>" required>
@@ -131,8 +131,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <label class="form-label" for="password">Contraseña</label>
                 <input class="form-control" id="password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Al menos 8 caracteres" required>
 
-                <label class="form-label" for="confirmacion-contrasena">Confirma tu contraseña</label>
-                <input class="form-control" id="confirmacion-contrasena" name="confirm_password" type="password" autocomplete="new-password" minlength="8" placeholder="Repite tu contraseña" required>
+                <label class="form-label" for="password-confirm">Confirma tu contraseña</label>
+                <input class="form-control" id="password-confirm" name="confirm_password" type="password" autocomplete="new-password" minlength="8" placeholder="Repite tu contraseña" required>
 
                 <label class="consent-option" for="terms">
                     <input class="form-check-input" id="terms" type="checkbox" name="terms" required>

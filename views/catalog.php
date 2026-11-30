@@ -34,7 +34,7 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
         <main class="panel">
             <?php
             $banner = [
-                'id'     => 'titulo-catalogo',
+                'id'     => 'catalog-title',
                 'rotulo' => 'Catálogo',
                 'titulo' => 'Libros publicados',
                 'texto'  => 'Cada libro de esta lista lo propuso un lector y lo aprobó un moderador. Filtra por género o busca por título o autor.',
@@ -71,9 +71,9 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
                     </div>
                 </aside>
 
-                <section class="panel-main" aria-labelledby="titulo-seleccion">
+                <section class="panel-main" aria-labelledby="results-title">
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-                        <h2 class="section-title" id="titulo-seleccion"><?= $busqueda !== '' ? 'Resultados para «' . htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') . '»' : 'Todos los libros' ?></h2>
+                        <h2 class="section-title" id="results-title"><?= $busqueda !== '' ? 'Resultados para «' . htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') . '»' : 'Todos los libros' ?></h2>
                         <form class="catalog-search" role="search" action="catalog.php" method="get">
                             <input class="form-control" type="search" name="q" value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>" aria-label="Buscar libros por título o autor" placeholder="Buscar por título o autor">
                         </form>

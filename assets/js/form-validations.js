@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // En "Mis listas", cambiar el estado en el desplegable guarda el formulario sin pulsar ningún botón
 function initAutoguardado() {
-  document.querySelectorAll('form[data-autoguardar] select').forEach(desplegable => {
+  document.querySelectorAll('form[data-autosave] select').forEach(desplegable => {
     desplegable.addEventListener('change', () => desplegable.form.submit());
   });
 }
@@ -43,10 +43,10 @@ function initValidadorAcceso() {
   const formulario = document.querySelector('.auth-page .auth-form');
   if (!formulario) return;
 
-  const campoNombre = document.getElementById('nombre');
+  const campoNombre = document.getElementById('name');
   const campoEmail = document.getElementById('email');
   const campoPassword = document.getElementById('password');
-  const campoConfirmacion = document.getElementById('confirmacion-contrasena');
+  const campoConfirmacion = document.getElementById('password-confirm');
   const campoTerminos = document.getElementById('terms');
 
   const esRegistro = campoConfirmacion !== null;
@@ -141,15 +141,15 @@ function initValidadorAcceso() {
 }
 
 function initValidadorLibro() {
-  const formulario = document.querySelector('.form-page #formulario-libro');
+  const formulario = document.querySelector('.form-page #proposal-form');
   if (!formulario) return;
 
-  const campoTitulo = document.getElementById('titulo');
-  const campoAutor = document.getElementById('autor');
-  const campoGenero = document.getElementById('genero_id');
+  const campoTitulo = document.getElementById('title');
+  const campoAutor = document.getElementById('author');
+  const campoGenero = document.getElementById('genre');
   const campoIsbn = document.getElementById('isbn');
-  const campoDescripcion = document.getElementById('descripcion');
-  const campoPortada = document.getElementById('portada');
+  const campoDescripcion = document.getElementById('description');
+  const campoPortada = document.getElementById('cover');
 
   let cajaErrores = null;
 

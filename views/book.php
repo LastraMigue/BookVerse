@@ -160,8 +160,8 @@ if ($libro !== null) {
                                             <form method="post" action="book.php?id=<?= (int)$libro['id'] ?>" class="d-flex flex-wrap gap-2 align-items-center mb-2">
                                                 <input type="hidden" name="accion" value="anadir_lista">
                                                 <input type="hidden" name="libro_id" value="<?= (int)$libro['id'] ?>">
-                                                <label class="visually-hidden" for="estado-lista">Estado de lectura</label>
-                                                <select name="estado" id="estado-lista" class="form-select form-select-sm w-auto">
+                                                <label class="visually-hidden" for="list-status">Estado de lectura</label>
+                                                <select name="estado" id="list-status" class="form-select form-select-sm w-auto">
                                                     <option value="quiero_leer">Por leer</option>
                                                     <option value="leyendo">Leyendo ahora</option>
                                                     <option value="leido">Leído</option>
@@ -174,7 +174,7 @@ if ($libro !== null) {
                                             </a>
                                         <?php endif; ?>
                                         <?php if ($usuarioId): ?>
-                                            <button class="btn btn-line" type="button" data-bs-toggle="modal" data-bs-target="#modalResena">
+                                            <button class="btn btn-line" type="button" data-bs-toggle="modal" data-bs-target="#review-modal">
                                                 <?= $miResena ? 'Editar mi reseña' : 'Añadir reseña' ?>
                                             </button>
                                         <?php else: ?>
@@ -234,11 +234,11 @@ if ($libro !== null) {
                         </div>
 
                         <?php if ($usuarioId): ?>
-                            <div class="modal fade" id="modalResena" tabindex="-1" aria-labelledby="labelModalResena" aria-hidden="true">
+                            <div class="modal fade" id="review-modal" tabindex="-1" aria-labelledby="review-modal-label" aria-hidden="true">
                                 <div class="modal-dialog modal-dialog-centered">
                                     <div class="modal-content">
                                         <div class="modal-header">
-                                            <h5 class="modal-title" id="labelModalResena"><?= $miResena ? 'Editar mi reseña' : 'Añadir reseña' ?></h5>
+                                            <h5 class="modal-title" id="review-modal-label"><?= $miResena ? 'Editar mi reseña' : 'Añadir reseña' ?></h5>
                                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                                         </div>
                                         <form method="POST" action="book.php?id=<?= (int)$libro['id'] ?>">
@@ -246,8 +246,8 @@ if ($libro !== null) {
                                             <input type="hidden" name="libro_id" value="<?= (int)$libro['id'] ?>">
                                             <div class="modal-body">
                                                 <div class="mb-3">
-                                                    <label for="val-resena" class="form-label">Puntuación</label>
-                                                    <select name="valoracion" id="val-resena" class="form-select" required>
+                                                    <label for="review-rating" class="form-label">Puntuación</label>
+                                                    <select name="valoracion" id="review-rating" class="form-select" required>
                                                         <?php $miVal = $miResena['valoracion'] ?? 5; ?>
                                                         <option value="5" <?= $miVal == 5 ? 'selected' : '' ?>>★★★★★ (5 estrellas - Obra maestra)</option>
                                                         <option value="4" <?= $miVal == 4 ? 'selected' : '' ?>>★★★★☆ (4 estrellas - Muy bueno)</option>
@@ -257,8 +257,8 @@ if ($libro !== null) {
                                                     </select>
                                                 </div>
                                                 <div class="mb-3">
-                                                    <label for="txt-resena" class="form-label">Tu opinión</label>
-                                                    <textarea name="texto" id="txt-resena" class="form-control" rows="4" placeholder="Escribe al menos 5 caracteres sobre lo que te ha parecido..." minlength="5" required><?= htmlspecialchars($miResena['texto'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+                                                    <label for="review-text" class="form-label">Tu opinión</label>
+                                                    <textarea name="texto" id="review-text" class="form-control" rows="4" placeholder="Escribe al menos 5 caracteres sobre lo que te ha parecido..." minlength="5" required><?= htmlspecialchars($miResena['texto'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
                                                 </div>
                                             </div>
                                             <div class="modal-footer">

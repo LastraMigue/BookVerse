@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $res = eliminarLibroCompleto($pdo, (int)$libroId);
             if ($res['exito']) {
-                header('Location: administration.php?mensaje=libro_eliminado#publicados');
+                header('Location: administration.php?mensaje=libro_eliminado#published');
                 exit;
             }
             $mensajeError = $res['mensaje'];
@@ -62,7 +62,7 @@ $librosPublicados = obtenerLibrosPublicados($pdo);
         <main class="panel">
             <?php
             $banner = [
-                'id'     => 'titulo-moderacion',
+                'id'     => 'moderation-title',
                 'rotulo' => 'Revisión de contenido',
                 'titulo' => 'Panel de moderación',
                 'texto'  => 'Revisa las propuestas nuevas y mantén al día el catálogo.',
@@ -79,11 +79,11 @@ $librosPublicados = obtenerLibrosPublicados($pdo);
                     <h2>Administración</h2>
                     <p class="sidebar-text">Gestiona las propuestas de la comunidad.</p>
                     <nav aria-label="Secciones de administración">
-                        <a class="is-selected" href="#pendientes">
+                        <a class="is-selected" href="#pending">
                             <span>Por revisar</span>
                             <b>3</b>
                         </a>
-                        <a href="#publicados">
+                        <a href="#published">
                             <span>Libros publicados</span>
                             <b><?= count($librosPublicados) ?></b>
                         </a>
@@ -102,10 +102,10 @@ $librosPublicados = obtenerLibrosPublicados($pdo);
                             <?= htmlspecialchars($mensajeError, ENT_QUOTES, 'UTF-8') ?>
                         </div>
                     <?php endif; ?>
-                    <section id="pendientes" aria-labelledby="titulo-pendientes">
+                    <section id="pending" aria-labelledby="pending-title">
                         <div class="moderation-list-header d-flex align-items-start align-items-sm-center justify-content-between gap-3 mb-3">
                             <div>
-                                <h2 class="section-title" id="titulo-pendientes">Propuestas pendientes</h2>
+                                <h2 class="section-title" id="pending-title">Propuestas pendientes</h2>
                                 <p>Comprueba los datos antes de aprobar, editar o rechazar cada libro.</p>
                             </div>
                             <span class="tag tag-warning">Pendiente de revisión</span>
@@ -166,10 +166,10 @@ $librosPublicados = obtenerLibrosPublicados($pdo);
                         </article>
                     </section>
 
-                    <section class="mt-5" id="publicados" aria-labelledby="titulo-publicados">
+                    <section class="mt-5" id="published" aria-labelledby="published-title">
                         <div class="moderation-list-header d-flex align-items-start align-items-sm-center justify-content-between gap-3 mb-3">
                             <div>
-                                <h2 class="section-title" id="titulo-publicados">Libros publicados</h2>
+                                <h2 class="section-title" id="published-title">Libros publicados</h2>
                                 <p>Elimina un libro si ya no debe estar en el catálogo.</p>
                             </div>
                             <span class="tag tag-success">En catálogo</span>

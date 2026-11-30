@@ -61,17 +61,17 @@ foreach ($listaUsuario as $item) {
 
 $gruposConfig = [
     'quiero_leer' => [
-        'id'          => 'lista-por-leer',
+        'id'          => 'list-to-read',
         'titulo'      => 'Por leer',
         'descripcion' => 'Libros que quieres empezar.'
     ],
     'leyendo' => [
-        'id'          => 'lista-leyendo',
+        'id'          => 'list-reading',
         'titulo'      => 'Leyendo ahora',
         'descripcion' => 'Libros que tienes a medias.'
     ],
     'leido' => [
-        'id'          => 'lista-leido',
+        'id'          => 'list-read',
         'titulo'      => 'Leídos',
         'descripcion' => 'Libros que ya terminaste.'
     ]
@@ -100,7 +100,7 @@ $totalGuardados = count($listaUsuario);
         <main class="panel">
             <?php
             $banner = [
-                'id'     => 'titulo-listas',
+                'id'     => 'lists-title',
                 'rotulo' => 'Tu espacio lector',
                 'titulo' => 'Mis listas',
                 'texto'  => 'Organiza tus lecturas por estado: por leer, leyendo ahora o leídos.',
@@ -118,7 +118,7 @@ $totalGuardados = count($listaUsuario);
                 <aside class="sidebar">
                     <h2>Tu biblioteca</h2>
                     <nav aria-label="Navegar por mis listas">
-                        <a class="is-selected" href="#todas-las-listas">
+                        <a class="is-selected" href="#all-lists">
                             <span>Todas mis listas</span>
                             <b><?= $totalGuardados ?></b>
                         </a>
@@ -131,7 +131,7 @@ $totalGuardados = count($listaUsuario);
                     </nav>
                 </aside>
 
-                <section class="panel-main" id="todas-las-listas" aria-label="Tus listas de lectura">
+                <section class="panel-main" id="all-lists" aria-label="Tus listas de lectura">
                     <?php if ($mensajeExito !== ''): ?>
                         <div class="alert alert-success" role="alert">
                             <?= htmlspecialchars($mensajeExito, ENT_QUOTES, 'UTF-8') ?>
@@ -170,7 +170,7 @@ $totalGuardados = count($listaUsuario);
                                                     </span>
                                                 </a>
                                                 <div class="list-actions d-flex align-items-center gap-2">
-                                                    <form method="post" action="my-lists.php" class="d-flex gap-1 align-items-center" data-autoguardar>
+                                                    <form method="post" action="my-lists.php" class="d-flex gap-1 align-items-center" data-autosave>
                                                         <input type="hidden" name="accion" value="cambiar_estado">
                                                         <input type="hidden" name="libro_id" value="<?= (int)$item['libro_id'] ?>">
                                                         <select name="estado" class="form-select form-select-sm" aria-label="Cambiar estado de <?= htmlspecialchars($item['titulo'], ENT_QUOTES, 'UTF-8') ?>">
