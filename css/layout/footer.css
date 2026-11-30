@@ -4,7 +4,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: clamp(80px, 12vw, 180px); /* Mucho más hueco entre el logo y el párrafo */
+    gap: 24px; /* Logo y texto juntos, y el conjunto centrado */
     background: var(--bg-dark);
     padding: 24px clamp(20px, 7vw, 100px);
 }

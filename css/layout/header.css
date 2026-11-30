@@ -141,6 +141,11 @@
         gap: 16px;
     }
 
+    /* Sin esto, el enlace del logo se estira a toda la primera columna y es clicable en todo ese hueco */
+    .site-header .navbar-brand-link {
+        justify-self: start;
+    }
+
     .site-header .navbar-collapse {
         display: contents !important;
     }
