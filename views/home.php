@@ -35,7 +35,16 @@ require_once __DIR__ . '/../includes/auth.php';
                     <a class="boton-hero-secundario" href="../auth/register.php">Únete a BookVerse</a>
                 </div>
                 <p class="sello-lectura"><span aria-hidden="true"></span> Un lugar para quienes siempre quieren leer una página más</p>
+                
             </div>
+             <div  class="video-hero" aria-hidden="true"> 
+                    <video class="video" class="w-100" controls autoplay muted loop playsinline>
+                        <source src="../assets/video/Videopresentacion.mp4" type="video/mp4">
+                    </video>
+                </div>  
+
+           
+           
         </section>
 
         <section class="seccion-descubre container" aria-labelledby="titulo-descubre">
@@ -70,7 +79,22 @@ require_once __DIR__ . '/../includes/auth.php';
                     </article>
                 </div>
             </div>
+           
         </section>
+         
+
+        <section style="padding: 34px 20px 40px;">
+
+            <div class="encabezado-seccion-inicio">
+                
+                <h2 id="titulo-descubre">Ambiente de lectura<br> <em>a tu manera.</em></h2>
+                <br>
+                <audio src="../assets/audio/sonidoambiente.mp3" controls loop preload="metadata"
+                    style="display: block; width: 100%;"></audio>
+            </div>
+        </section>
+        
+
     </main>
 
     <footer class="pie-inicio">

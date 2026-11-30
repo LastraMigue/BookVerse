@@ -45,14 +45,20 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
             <?php endif; ?>
 
             <section class="presentacion-catalogo" aria-labelledby="titulo-catalogo">
-                <p class="rotulo-catalogo">La biblioteca de BookVerse</p>
-                <h1 id="titulo-catalogo">Una buena historia siempre te encuentra.</h1>
-                <p class="descripcion-presentacion-catalogo">Explora los libros publicados de nuestra comunidad. Elige un género, déjate llevar y descubre qué leer después.</p>
-                <div class="resumen-catalogo">
-                    <span><strong><?= count($librosPublicados) ?></strong> libros publicados</span>
-                    <span><strong><?= count($generos) ?></strong> géneros disponibles</span>
-                </div>
-            </section>
+    <div class="contenido-presentacion-catalogo">
+        <p class="rotulo-catalogo">La biblioteca de BookVerse</p>
+        <h1 id="titulo-catalogo">Una buena historia siempre te encuentra.</h1>
+        <p class="descripcion-presentacion-catalogo">Explora los libros publicados de nuestra comunidad. Elige un género, déjate llevar y descubre qué leer después.</p>
+        <div class="resumen-catalogo">
+            <span><strong><?= count($librosPublicados) ?></strong> libros publicados</span>
+            <span><strong><?= count($generos) ?></strong> géneros disponibles</span>
+        </div>
+    </div>
+
+    <aside class="multimedia-presentacion-catalogo" aria-label="Animación destacada de la biblioteca">
+        <img src="../assets/media/bookverse.gif" alt="Animación de lectura en BookVerse" class="gif-presentacion-catalogo">
+    </aside>
+</section>
 
             <div class="cuerpo-catalogo">
                 <aside class="barra-lateral-catalogo">

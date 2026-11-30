@@ -8,7 +8,10 @@ $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
 ?>
 <header class="barra-superior barra-inicio">
     <nav class="navbar navbar-expand-lg navbar-dark navbar-bookverse" aria-label="Navegación principal">
-        <a class="navbar-brand navbar-marca" href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?><?= $esAdmin ? '/views/administration.php' : '/views/home.php' ?>">BookVerse</a>
+        <a class="navbar-brand navbar-marca" href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?><?= $esAdmin ? '/views/administration.php' : '/views/home.php' ?>">
+            <img src="../assets/img/bv_1_libro_cerra.svg" alt="Libro cerrado" width="64" height="64">
+            <span class="marca-texto">Book<span class="marca-acento">Verse</span></span>
+        </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal" aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menú de navegación">
             <span class="navbar-toggler-icon"></span>
         </button>
