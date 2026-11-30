@@ -23,3 +23,5 @@
 @import url("pages/book-form.css");
 @import url("pages/lists.css");
 @import url("pages/admin.css");
+
+/* El modo oscuro (base/dark.css) se enlaza aparte en cada página, después de esta hoja. */
