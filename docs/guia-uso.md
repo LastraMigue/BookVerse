@@ -1,301 +1,297 @@
-# Guía de uso
+# BookVerse — Guía del usuario y registro de pruebas (borrador)
+---
 
-Manual de **Club de lectura** para quien va a usar la aplicación: primero el recorrido de un usuario
-normal y después el de la cuenta de administrador. No hace falta saber nada de programación para
-seguirla.
+## 1. Qué es BookVerse
+
+BookVerse es una web para descubrir libros, guardarlos en listas de lectura y proponer títulos nuevos al catálogo.
+
+Hay dos perfiles:
+
+| Perfil | Cómo se obtiene | Qué puede hacer |
+| --- | --- | --- |
+| Lector | Registrándose en la web (`es_admin` se fuerza a 0) | Navegar el catálogo, ver fichas, usar sus listas, proponer libros |
+| Administrador | Marcando `es_admin` = 1 en la tabla `usuarios` | Todo lo anterior más el panel de moderación |
+
+No se puede crear un administrador desde el formulario de registro: el `INSERT` de `CrearCuenta.php` escribe `es_admin = 0` de forma explícita.
+
+**Estado del prototipo.** Lo único conectado a base de datos es el registro, el inicio de sesión y el cierre de sesión. El catálogo, las fichas de libro, Mis listas, el formulario de propuesta y el panel de administración son maquetas con datos de ejemplo: sus botones no guardan nada. Cada apartado lo indica.
 
 ---
 
-## Índice
+## 2. Primeros pasos
 
-1. [Entrar en la aplicación](#1-entrar-en-la-aplicación)
-2. [Crear una cuenta y acceder](#2-crear-una-cuenta-y-acceder)
-3. [Buscar libros en el catálogo](#3-buscar-libros-en-el-catálogo)
-4. [Ver el detalle de un libro](#4-ver-el-detalle-de-un-libro)
-5. [Escribir, editar y borrar reseñas](#5-escribir-editar-y-borrar-reseñas)
-6. [Tu lista de lecturas](#6-tu-lista-de-lecturas)
-7. [Proponer un libro nuevo](#7-proponer-un-libro-nuevo)
-8. [Mis libros: el estado de tus envíos](#8-mis-libros-el-estado-de-tus-envíos)
-9. [Tu perfil](#9-tu-perfil)
-10. [Cambiar el tema claro u oscuro](#10-cambiar-el-tema-claro-u-oscuro)
-11. [Moderación (administrador)](#11-moderación-administrador)
-12. [Preguntas frecuentes](#12-preguntas-frecuentes)
+1. Arranca Apache y MySQL en XAMPP y copia el proyecto en `htdocs`.
+2. Copia `config.example.php` como `config.php` y pon las credenciales de tu MySQL local. `config.php` está ignorado por Git.
+3. Importa la base de datos `bookverse_db` con la tabla `usuarios`.
+4. Abre `http://localhost/<carpeta>/inicio.php`.
+
+La barra superior (`navbar.php`) aparece en todas las páginas:
+
+- **Inicio**, **Catálogo** y **Proponer un libro** llevan a esas secciones.
+- El último menú se llama *Ajustes* cuando no hay sesión y muestra tu nombre cuando sí la hay. Dentro están Mis listas y, según el caso, Iniciar sesión y Crear cuenta, o Cerrar sesión.
 
 ---
 
-## 1. Entrar en la aplicación
+## 3. Diagrama de uso
 
-Abre en el navegador:
+```mermaid
+flowchart LR
+    subgraph visitante[Visitante sin cuenta]
+        V((Visitante))
+    end
+    subgraph lector[Lector registrado]
+        L((Lector))
+    end
+    subgraph admin[Administrador]
+        A((Administrador))
+    end
 
+    V --> CU1[Ver inicio]
+    V --> CU2[Explorar catalogo]
+    V --> CU3[Ver ficha de libro]
+    V --> CU4[Crear cuenta]
+    V --> CU5[Iniciar sesion]
+
+    L --> CU2
+    L --> CU3
+    L --> CU6[Gestionar Mis listas]
+    L --> CU7[Proponer un libro]
+    L --> CU8[Cerrar sesion]
+
+    A --> CU9[Revisar propuestas pendientes]
+    A --> CU10[Aprobar o rechazar propuesta]
+    A --> CU11[Editar libro publicado]
+    A --> CU12[Eliminar libro publicado]
+
+    CU4 -.-> CU5
+    CU9 --> CU10
 ```
-http://localhost/club-de-lectura/
+
+### Secuencia de inicio de sesión
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Usuario
+    participant N as Navegador
+    participant L as IniciarSesion.php
+    participant A as includes/auth.php
+    participant BD as MySQL (usuarios)
+
+    U->>N: Abre IniciarSesion.php
+    N->>L: GET IniciarSesion.php
+    L->>A: redirigirSiAutenticado()
+    A-->>L: Sin sesión activa
+    L-->>N: Formulario de acceso
+    U->>N: Escribe correo y contraseña
+    N->>L: POST email + password
+
+    alt Campos vacíos o email mal formado
+        L-->>N: Lista de errores de validación
+    else Validación correcta
+        L->>BD: SELECT por email (consulta preparada)
+        BD-->>L: Fila del usuario o nada
+
+        alt Usuario no existe o password_verify falla
+            L-->>N: Error genérico de credenciales
+        else Credenciales correctas
+            L->>A: iniciarSesionUsuario()
+            A->>A: Regenera el session_id
+            A-->>L: Sesión abierta
+
+            alt es_admin = 1
+                L-->>N: Redirige a administracion.php
+            else Lector
+                L-->>N: Redirige a catalogo.php o al redirect válido
+            end
+        end
+    end
+
+    U->>N: Pulsa Cerrar sesión
+    N->>A: GET logout.php
+    A->>A: cerrarSesionUsuario()
+    A-->>N: Redirige al login con aviso
 ```
 
-Lo primero que verás es el **catálogo**: los libros publicados, cada uno en una tarjeta con su
-portada, título, autor, género y la media de estrellas.
+### Flujo de autenticación
 
-Sin cuenta puedes mirar el catálogo, buscar y leer el detalle y las reseñas de cualquier libro. Para
-escribir reseñas, llevar tu lista o proponer libros necesitas registrarte.
-
-> Captura: `docs/img/listado.png`
-
----
-
-## 2. Crear una cuenta y acceder
-
-### Registro
-
-1. Pulsa **Registrarse** en el menú.
-2. Rellena nombre, correo, contraseña y confirmación.
-3. Envía el formulario.
-
-El correo no puede estar repetido: si ya existe una cuenta con él, aparece un aviso debajo del
-campo. Los errores se señalan junto al campo que los provoca, sin perder lo que ya habías escrito.
-
-### Iniciar sesión
-
-Pulsa **Entrar**, escribe tu correo y tu contraseña. Si los datos no coinciden, el mensaje no dice
-cuál de los dos falla, que es lo correcto para no dar pistas a quien intente adivinar cuentas.
-
-Al entrar, el menú cambia y aparecen tus secciones: Mi lista de lecturas, Mis libros, Añadir libro
-y Perfil.
-
-### Cerrar sesión
-
-**Cerrar sesión** en el menú. Conviene hacerlo si estás en un ordenador compartido, como el del
-aula.
-
-> Capturas: `docs/img/registro.png`, `docs/img/login.png`
+```mermaid
+flowchart TD
+    I[inicio.php] --> LOGIN[IniciarSesion.php]
+    REG[CrearCuenta.php] -->|registro=exito| LOGIN
+    LOGIN --> VAL{Credenciales correctas?}
+    VAL -->|No| ERR[Mensaje genérico de error]
+    ERR --> LOGIN
+    VAL -->|Si| ROL{es_admin = 1?}
+    ROL -->|Si| PANEL[administracion.php]
+    ROL -->|No| RED{Hay parametro redirect?}
+    RED -->|Si y no es admin| DEST[Pagina solicitada]
+    RED -->|No| CAT[catalogo.php]
+    PANEL --> OUT[logout.php]
+    CAT --> OUT
+    DEST --> OUT
+    OUT -->|mensaje=sesion_cerrada| LOGIN
+```
 
 ---
 
-## 3. Buscar libros en el catálogo
+## 4. Crear una cuenta
 
-En la parte superior del catálogo tienes el buscador y los filtros:
+En `CrearCuenta.php` rellenas cuatro campos y marcas la casilla final. Si ya tienes sesión abierta, la página te redirige y no te deja registrarte otra vez.
 
-| Herramienta | Qué hace |
-|---|---|
-| Buscador | Busca por **título o autor**; basta con una parte de la palabra |
-| Filtro de género | Muestra solo los libros de un género |
-| Filtro de autor | Muestra solo los libros de un autor |
+| Campo | Obligatorio | Regla |
+| --- | --- | --- |
+| Nombre | Sí | Entre 2 y 100 caracteres |
+| Correo electrónico | Sí | Formato válido, máximo 150 caracteres, sin repetir uno ya registrado |
+| Contraseña | Sí | Mínimo 8 caracteres |
+| Confirma tu contraseña | Sí | Debe coincidir con la anterior |
+| Casilla de términos | Sí | Hay que marcarla |
 
-Los filtros se pueden combinar con la búsqueda. La dirección del navegador guarda lo que has
-buscado, así que puedes **copiar la URL del resultado** y recuperarlo más tarde o pasárselo a
-alguien.
+Si algo falla, la página se recarga con la lista de errores sobre el formulario y conserva el nombre y el correo; las contraseñas se vacían siempre.
 
-Para volver al catálogo completo, vacía el buscador y envía, o pulsa de nuevo **Catálogo** en el
-menú.
+Cuando el registro sale bien vas a `IniciarSesion.php` con el aviso «¡Tu cuenta ha sido creada con éxito!». La contraseña se guarda cifrada con BCRYPT.
 
-> Si un libro no aparece aunque sepas que alguien lo ha enviado, es que todavía está pendiente de
-> aprobación. Solo se ven los libros publicados.
-
----
-
-## 4. Ver el detalle de un libro
-
-Pulsa sobre una tarjeta. En el detalle encontrarás:
-
-- Portada, título, autor, ISBN, género y descripción.
-- **Media de estrellas** y el número de reseñas en las que se basa. Una media de 5 con una sola
-  reseña no significa lo mismo que una media de 4,2 con veinte: por eso se muestran los dos datos.
-- Las **reseñas** de otros usuarios, con quién las escribió y cuándo.
-- Si tienes la sesión abierta: el botón para **añadir el libro a tu lista** y el formulario para
-  **escribir tu reseña**.
-
-> Captura: `docs/img/detalle.png`
-
----
-
-## 5. Escribir, editar y borrar reseñas
-
-### Escribir
-
-En el detalle del libro, en el formulario de reseña:
-
-1. Elige una **valoración de 1 a 5 estrellas**.
-2. Escribe tu **texto**.
-3. Pulsa enviar.
-
-La página se recarga y tu reseña aparece ya en la lista, con la media recalculada.
-
-**Puedes escribir una sola reseña por libro.** Si ya tienes una, en vez del formulario verás tu
-reseña con las opciones de editarla o borrarla.
-
-### Editar
-
-Pulsa **Editar** en tu reseña, cambia la valoración o el texto y guarda. La media se vuelve a
-calcular con el nuevo valor.
-
-### Borrar
-
-Pulsa **Borrar** y confirma. La reseña desaparece y la media se ajusta.
 
 
 ---
 
-## 6. Tu lista de lecturas
+## 5. Iniciar y cerrar sesión
 
-Tu lista personal lleva la cuenta de lo que quieres leer, lo que estás leyendo y lo que ya has
-leído.
+En `IniciarSesion.php` escribes tu correo y tu contraseña y pulsas **Entrar en mi cuenta**.
 
-### Añadir un libro
+Según quién entra, el destino cambia:
 
-Desde el detalle de cualquier libro publicado, pulsa **Añadir a mi lista**. Entra con el estado
-*quiero leer*.
+- **Administrador**: directamente a `administracion.php`.
+- **Lector**: al catálogo, o a la página que intentabas abrir si llegaste con un parámetro `redirect`. Ese parámetro nunca puede apuntar al panel de administración.
 
-### Gestionar la lista
+Si los datos no son correctos verás un solo mensaje, «El correo electrónico o la contraseña no son correctos». Es intencionado: no distingue entre correo inexistente y contraseña errónea, para que nadie pueda averiguar qué cuentas existen.
 
-En **Mi lista de lecturas** los libros aparecen agrupados por estado. En cada uno puedes:
-
-| Acción | Resultado |
-|---|---|
-| Cambiar estado | Pasa a *quiero leer*, *leyendo* o *leído* |
-| Quitar | Sale de tu lista (no borra el libro del catálogo ni tu reseña) |
-
-**Un libro no puede estar dos veces en tu lista.** Si ya lo tienes, el botón de añadir te lo indica
-en vez de duplicarlo.
-
-> Captura: `docs/img/lista-lecturas.png`
+Para salir, abre el menú con tu nombre y pulsa **Cerrar sesión**. Vuelves a la pantalla de acceso con el aviso «Has cerrado sesión correctamente».
 
 ---
 
-## 7. Proponer un libro nuevo
+## 6. Navegar por el catálogo
 
-Cualquier usuario con sesión puede proponer un libro, pero **no se publica directamente**: queda
-pendiente hasta que el administrador lo revisa. Así el catálogo mantiene una calidad mínima.
+`catalogo.php` reúne la selección de libros. No hace falta cuenta para mirarlo.
 
-1. Pulsa **Añadir libro** en el menú.
-2. Rellena el formulario:
+- **Buscador** arriba a la derecha: título o autor. *(El formulario existe, pero todavía no filtra resultados.)*
+- **Explora por género** en la columna izquierda: Fantasía, Terror, Romance, Misterio y Realismo mágico. Cada enlace baja hasta la tarjeta de ese género.
+- **Cuadrícula de libros**: cinco tarjetas con portada, género, autor, una frase de resumen y la valoración de ejemplo.
 
-| Campo | Qué poner |
-|---|---|
-| Título | Obligatorio |
-| Autor | Obligatorio |
-| ISBN | Obligatorio y único: no puede estar ya en el catálogo |
-| Género | Elígelo de la lista |
-| Descripción | Breve resumen del libro |
-
-3. Envía. Verás un mensaje confirmando que el libro ha quedado **pendiente de revisión**.
-
-No hay que subir ninguna portada: se genera automáticamente a partir del género, con el título y el
-autor.
-
-> Captura: `docs/img/formulario-libro.png`
+Al pulsar una tarjeta se abre la ficha del libro. Debajo de los géneros hay un atajo a **Propón un título**.
 
 ---
 
-## 8. Mis libros: el estado de tus envíos
+## 7. Ver la ficha de un libro
 
-En **Mis libros** están todos los libros que has propuesto, con su estado:
+`libro.php` muestra la ficha completa. Cada libro tiene su propio ancla, así que los enlaces del catálogo y de las listas dejan al lector en el libro correcto (por ejemplo `libro.php#dracula`).
 
-| Estado | Qué significa |
-|---|---|
-| **Pendiente** | El administrador todavía no lo ha revisado. No aparece en el catálogo |
-| **Publicado** | Aprobado: ya está en el catálogo y puede recibir reseñas |
-| **Rechazado** | El administrador no lo ha aceptado. No aparece en el catálogo |
+En la ficha encuentras:
 
-Es la página donde comprobar qué ha pasado con una propuesta, sin tener que preguntar a nadie.
+- Migas de pan para volver al catálogo o al género.
+- Portada, género, autor y nota media.
+- **Sinopsis** en dos párrafos, sin destripar el final.
+- **Detalles del libro**: año de publicación, origen, idioma original y género.
+- **Valoraciones** con el reparto de estrellas y dos reseñas de ejemplo.
 
-> Captura: `docs/img/mis-libros.png`
 
----
-
-## 9. Tu perfil
-
-En **Perfil** se ven tus datos de cuenta y la lista de todas las reseñas que has escrito, con el
-libro al que pertenecen y su valoración. Desde ahí puedes llegar a cualquiera de ellas para
-editarla o borrarla.
-
-> Captura: `docs/img/perfil.png`
 
 ---
 
-## 10. Cambiar el tema claro u oscuro
+## 8. Mis listas
 
-En la cabecera hay un **conmutador de tema**. Al pulsarlo, toda la aplicación cambia entre claro y
-oscuro.
+`MisListas.php` es la biblioteca personal del lector. Se abre desde el menú de la barra superior.
 
-La preferencia se guarda en una cookie del navegador, así que se mantiene al cambiar de página y al
-volver otro día desde el mismo navegador. Si borras las cookies, vuelve al tema por defecto.
+| Lista | Para qué sirve | Libros de ejemplo |
+| --- | --- | --- |
+| Por leer | Títulos que esperan su turno | 3 |
+| Leyendo ahora | Lo que tienes entre manos | 2 |
+| Favoritos | Libros a los que quieres volver | 3 |
 
-Esa cookie solo guarda la preferencia de aspecto: no contiene datos de tu cuenta.
-
----
-
-## 11. Moderación (administrador)
-
-El administrador es **una única cuenta**, con un correo concreto, y su trabajo es revisar los libros
-que envían los usuarios. Sus credenciales de prueba están en
-[instalacion.md](instalacion.md#7-credenciales-de-prueba).
-
-### Qué ve el administrador
-
-Al iniciar sesión, va **directamente a la página de moderación**. Su menú solo tiene Moderación y
-Cerrar sesión: no navega por el catálogo ni escribe reseñas. Si intenta abrir cualquier otra página
-de la aplicación, vuelve a moderación.
-
-No es un usuario con permisos añadidos: es una cuenta con una sola función.
-
-### La página de moderación
-
-Tiene dos listas.
-
-**Lista de pendientes** — libros enviados por usuarios, con todos sus datos para poder juzgarlos:
-
-| Acción | Resultado |
-|---|---|
-| **Aprobar** | El libro pasa a *publicado*: aparece en el catálogo y admite reseñas y listas |
-| **Rechazar** | El libro pasa a *rechazado*: no aparece en el catálogo |
-
-En ambos casos, el usuario que lo envió ve el cambio en su página «Mis libros».
-
-**Lista de publicados** — los libros que ya están en el catálogo:
-
-| Acción | Resultado |
-|---|---|
-| **Editar** | Abre el mismo formulario del alta, con los datos cargados, para corregir erratas |
-| **Borrar** | Elimina el libro del catálogo. **Pide confirmación antes** |
-
-> Borrar un libro es definitivo y arrastra lo que cuelga de él. Antes de borrar, valora si basta con
-> editarlo.
-
-### Rutina recomendada
-
-1. Entrar y revisar la lista de pendientes.
-2. Aprobar los libros con los datos completos y correctos.
-3. Rechazar los duplicados, los que vengan vacíos o los que no sean libros.
-4. Repasar la lista de publicados y corregir erratas con **Editar**.
-5. Cerrar sesión.
-
-> Captura: `docs/img/moderacion.png`
+Arriba hay un resumen con el número de listas, de libros guardados y de lecturas en curso. La columna izquierda sirve para saltar a cada lista y cada libro enlaza con su ficha. El aviso del final y el botón **Encontrar libros** devuelven al catálogo.
 
 ---
 
-## 12. Preguntas frecuentes
+## 9. Proponer un libro
 
-**He enviado un libro y no sale en el catálogo.**
-Está pendiente de revisión. Compruébalo en «Mis libros»: aparecerá en el catálogo cuando el
-administrador lo apruebe.
+`FormularioLibro.php` sirve para sugerir un título que no está en el catálogo. Se llega desde la barra superior o desde el aviso lateral del catálogo.
 
-**No puedo escribir una segunda reseña del mismo libro.**
-Es el comportamiento previsto: una reseña por usuario y libro. Edita la que ya tienes.
+| Campo | Obligatorio | Detalle |
+| --- | --- | --- |
+| Título | Sí | Texto libre |
+| Autor o autora | Sí | Texto libre |
+| Género | Sí | Lista cerrada: fantasía, ciencia ficción, misterio, romance, aventura, novela histórica u otro |
+| Año de publicación | No | Número entre 1 y 2026 |
+| Sinopsis | Sí | Hasta 1.500 caracteres |
+| Portada | No | Imagen JPG, PNG o WebP |
 
-**No me deja registrarme con mi correo.**
-Ya existe una cuenta con ese correo. Prueba a iniciar sesión.
+Al terminar se pulsa **Enviar propuesta**. **Cancelar** o la «×» de la esquina vuelven al catálogo sin guardar.
 
-**Me dice que el ISBN ya existe.**
-Ese libro ya está en el catálogo, publicado o pendiente. Búscalo en el buscador.
+Conviene comprobar el título y el nombre del autor antes de enviar: así el administrador puede aprobar la propuesta sin corregirla.
 
-**He añadido un libro a mi lista y quiero quitarlo.**
-En «Mi lista de lecturas», pulsa **Quitar**. No borra el libro del catálogo ni tu reseña.
+---
 
-**¿Puedo subir la portada de un libro?**
-No. Las portadas se generan automáticamente según el género, con el título y el autor.
+## 10. Guía del administrador
 
-**El tema oscuro no se mantiene.**
-Se guarda en una cookie: si el navegador las bloquea o las borras al cerrar, vuelve al tema por
-defecto.
+El administrador tiene una página propia, `administracion.php`, y llega a ella en cuanto inicia sesión.
 
-**Soy administrador y no veo el catálogo.**
-Es así por diseño. La cuenta de administrador solo accede a la página de moderación. Para ver la
-aplicación como un lector, entra con una cuenta de usuario normal.
+El panel se divide en dos listas, con un contador de pendientes arriba a la derecha.
+
+### 10.1 Propuestas pendientes
+
+Cada tarjeta muestra título, autor, ISBN, descripción, quién la propuso y la fecha. Dos acciones:
+
+- **Aprobar**: el libro pasa al catálogo público.
+- **Rechazar**: la propuesta se descarta.
+
+Antes de decidir, revisa que título, autor e ISBN sean correctos y que la descripción no destripe la historia.
+
+### 10.2 Libros publicados
+
+La segunda lista recoge los libros que ya están en el catálogo:
+
+- **Editar**: corregir los datos de la ficha.
+- **Eliminar**: quitar el libro del catálogo.
+
+---
+
+## 11. Registro de pruebas
+
+Estado deducido **leyendo el código**, no ejecutando la aplicación: sirve como predicción y como
+guía de qué mirar. Confirma cada fila al pasar las pruebas de verdad y añade la captura.
+
+Nombres de archivo actualizados a los del proyecto (`auth/`, `views/`).
+
+| ID | Flujo probado | Resultado esperado | Resultado real | Estado |
+| --- | --- | --- | --- | --- | 
+| P-01 | Registro con datos válidos | Cuenta creada, redirige a `login.php?registro=exito` | `register.php:74` redirige exactamente ahí tras el `INSERT` | OK | |
+| P-02 | Registro con contraseña de 7 caracteres | Error «La contraseña debe tener al menos 8 caracteres» | Validado en servidor; además `minlength="8"` en el campo | OK | |
+| P-03 | Registro con contraseñas que no coinciden | Error «Las contraseñas no coinciden» | Comparación en servidor antes del `INSERT` | OK | |
+| P-04 | Registro con email ya existente | Error «Ya existe una cuenta registrada con este correo electrónico» | `SELECT` previo por email más clave única `uq_usuario_email` | OK | |
+| P-05 | Registro con email mal formado | Error «El formato del correo electrónico no es válido» | `FILTER_VALIDATE_EMAIL` en servidor | OK | |
+| P-06 | Registro sin marcar los términos | Error «Debes aceptar los términos para crear tu cuenta» | Comprobado en servidor; el campo es `required` | OK | |
+| P-07 | Registro con nombre de 1 carácter | Error «El nombre debe tener entre 2 y 100 caracteres» | Validado con `mb_strlen` en servidor | OK | |
+| P-08 | Login de lector con datos correctos | Sesión abierta, redirige a `views/catalog.php`, el navbar muestra su nombre | `login.php:46` redirige al catálogo; `navbar.php` imprime el nombre escapado | OK | |
+| P-09 | Login con contraseña incorrecta | Error genérico de credenciales | `password_verify()` falla y se muestra el mensaje único | OK | |
+| P-10 | Login con email inexistente | Mismo error genérico que P-09 | Mismo mensaje en ambas ramas: no revela si la cuenta existe | OK | |
+| P-11 | Login de administrador (`es_admin` = 1) | Redirige a `views/administration.php` | `login.php:39` comprueba el rol antes que el `redirect` | OK | |
+| P-12 | Login con `?redirect=administration.php` | Ignora el redirect y lleva al catálogo | `login.php:43` descarta cualquier `redirect` que contenga `administration.php` | OK | |
+| P-13 | Cerrar sesión | Sesión destruida, vuelve a `login.php?mensaje=sesion_cerrada` | `logout.php` llama a `cerrarSesionUsuario()` (vacía sesión, caduca cookie, destruye) y redirige ahí | OK | |
+| P-14 | Abrir `login.php` con sesión activa | Redirige según el rol, no muestra el formulario | `redirigirSiAutenticado()` al principio del archivo | OK | |
+| P-15 | Abrir `views/administration.php` sin sesión | Redirige al login | `exigirAdmin()` en la línea 8 — **INC-01 resuelta** | OK | |
+| P-16 | Abrir `views/administration.php` como lector | Deniega el acceso | `exigirAdmin()` redirige al catálogo — **INC-01 resuelta** | OK | |
+| P-17 | Abrir `views/my-lists.php` sin sesión | Redirige al login con `?redirect=` | `exigirSesion()` al cargar y dentro del POST — **INC-02 resuelta** | OK | |
+| P-18 | Buscar «Dune» desde el catálogo | Resultados filtrados por título | `catalog.php` lee `$_GET['q']` y `obtenerLibrosPublicados()` filtra con `LIKE` sobre título y autor — **INC-04 resuelta** | OK | |
+| P-19 | Buscar desde el hero de inicio | Lleva al catálogo con el término aplicado | **Falla**: `home.php:27` envía por POST y `catalog.php` lee GET. El término se pierde — **INC-05 abierta** | KO | |
+| P-20 | Pulsar un género en el catálogo | Filtra el catálogo por ese género | Cambiado respecto al borrador: ya no es un ancla, es `catalog.php?genero=<id>` y filtra en la consulta | OK | |
+| P-21 | Pulsar una tarjeta del catálogo | Abre la ficha del libro correcto | `book.php?id=<id>`, ya no por ancla. Suena el pasar de página y navega 1,1 s después | OK | |
+| P-22 | Enviar el formulario de propuesta completo | Propuesta guardada y visible en el panel | El `INSERT` funciona con estado `pendiente` (**INC-03 resuelta**), pero **no aparece en el panel**: la lista de pendientes es HTML fijo. Compruébalo en phpMyAdmin | Parcial | |
+| P-23 | Enviar la propuesta sin título | El navegador bloquea el envío | El campo es `required`, pero el formulario lleva `novalidate`: lo bloquea `form-validations.js`, y si falla el JS lo rechaza el servidor | OK | |
+| P-24 | Subir una portada en PDF | El selector solo admite JPG, PNG y WebP | `accept="image/jpeg,image/png,image/webp"` filtra el diálogo, pero **la imagen no se guarda**: no se procesa `$_FILES` ni hay columna para ella | Parcial | |
+| P-25 | Pulsar Cancelar en el formulario | Vuelve atrás sin guardar | Enlace a `$urlVolver`, sin enviar el formulario | OK | |
+| P-26 | Pulsar Aprobar en una propuesta | La propuesta pasa a publicados | **Falla**: botón `type="button"` sin formulario ni acción — **INC-06 abierta** | KO | |
+| P-27 | Pulsar Rechazar en una propuesta | La propuesta desaparece de pendientes | **Falla**: mismo caso que P-26 — **INC-06 abierta** | KO | |
+| P-28 | Pulsar Editar / Eliminar en un publicado | Abre la edición / borra el libro | Editar es un enlace a `book-form.php?edit_id=` (exige admin); Eliminar es un POST con confirmación que borra libro, reseñas y entradas en listas — **INC-06 resuelta en esta parte** | OK | |
+| P-29 | Añadir un libro a una lista desde la ficha | El libro aparece en Mis listas | `book.php` procesa la acción `anadir_lista` y `lista.php` hace el `INSERT` — **INC-07 resuelta** | OK | |
+| P-30 | Navbar con sesión y sin sesión | Menú correcto según el perfil | Cambiado respecto al borrador: **ya no hay menú «Ajustes»**. Sin sesión: Inicio · Catálogo · Proponer un libro · Mis listas · Iniciar sesión. Con sesión: lo mismo más «Hola, *nombre*» y Cerrar sesión. Administrador: Inicio · Moderación · Cerrar sesión | OK | |
+

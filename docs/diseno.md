@@ -1,204 +1,237 @@
 # Diseño e interfaz
 
-Documento de diseño de **Club de lectura**: a quién va dirigida la aplicación, cómo se navega por
-ella, qué decisiones de presentación se han tomado y la guía de estilo (paleta, tipografías y
-componentes) que después se traduce a CSS.
-
-Responsable: **Integrante 3 — Interfaz y diseño (DIW)**.
-Los wireframes y la maqueta de alta fidelidad viven en Figma; las exportaciones y capturas están en
-[`docs/img/`](img/).
-
-- Enlace de solo lectura al Figma del equipo: *(pendiente — issue I3-3)*
+Documento de diseño de **BookVerse**: a quién va dirigida la aplicación, cómo se navega por ella y
+qué decisiones de aspecto se han tomado.
 
 ---
 
 ## 1. Público objetivo
 
 Personas aficionadas a la lectura que quieren llevar la cuenta de lo que leen y ver qué opinan
-otras de un libro antes de empezarlo. No se presupone ningún conocimiento técnico.
+<<<<<<< HEAD
+otras antes de empezar un libro. No se presupone ningún conocimiento técnico.
+=======
+otras personas de un libro antes de empezarlo. No se presupone ningún conocimiento técnico.
+>>>>>>> 67b7356e9108c85e75e24c556348865238f91c9c
 
 | Perfil | Qué busca | Qué implica para el diseño |
 |---|---|---|
-| Lector habitual | Añadir libros a su lista, cambiar estados y escribir reseñas rápido | Acciones a un clic desde el detalle; estados visibles sin entrar en menús |
-| Lector ocasional | Descubrir qué leer: buscar, filtrar y mirar valoraciones | Buscador visible en el listado; estrellas y media legibles de un vistazo |
-| Usuario que propone libros | Enviar un libro y saber en qué estado está su envío | Formulario de alta claro y página «Mis libros» con el estado de cada envío |
-| Administrador | Revisar lo pendiente y publicarlo o rechazarlo | Página de moderación sin distracciones: dos listas y acciones explícitas |
+| Lector habitual | Guardar libros y escribir reseñas rápido | Acciones a un clic desde la ficha; el estado de cada libro visible sin abrir menús |
+| Lector ocasional | Descubrir qué leer | Buscador en la portada y en el catálogo; estrellas legibles de un vistazo |
+| Quien propone libros | Sugerir un título que falta | Formulario corto y mensaje claro al enviarlo |
+| Administrador | Revisar y publicar propuestas | Panel sin distracciones: listas y acciones explícitas |
 
-**Contexto de uso:** sobre todo móvil para consultar y escritorio para escribir reseñas o moderar.
-El diseño se trabaja en las dos anchuras desde el principio, no solo al final.
+**Contexto de uso:** sobre todo móvil para consultar, escritorio para escribir reseñas o moderar.
+Por eso cada vista tiene wireframe en las dos anchuras.
 
 ---
 
 ## 2. Navegación
 
-La navegación es tradicional: enlaces y formularios GET/POST, con las páginas generadas por el
-servidor. No hay SPA ni carga parcial con `fetch()`.
+<<<<<<< HEAD
+Navegación tradicional: enlaces y formularios GET/POST, con las páginas generadas por el servidor.
+`index.php` redirige a la portada, así que la entrada es siempre la misma.
+=======
+La navegación es tradicional: enlaces y formularios GET/POST, con las páginas generadas por el servidor. No hay SPA ni carga parcial con `fetch()`.
+>>>>>>> 67b7356e9108c85e75e24c556348865238f91c9c
 
-### Menú según el tipo de cuenta
+`includes/navbar.php` se incluye en todas las páginas y cambia según quién tenga la sesión abierta:
 
-El `nav.php` cambia según quién tenga la sesión abierta:
-
-| Sin sesión | Usuario con sesión | Administrador |
+| Sin sesión | Lector | Administrador |
 |---|---|---|
+| Inicio | Inicio | Inicio |
 | Catálogo | Catálogo | Moderación |
-| Entrar | Mi lista de lecturas | Cerrar sesión |
-| Registrarse | Mis libros | |
-| | Añadir libro | |
-| | Perfil | |
-| | Cerrar sesión | |
+| Proponer un libro | Proponer un libro | Cerrar sesión |
+| Mis listas | Mis listas | |
+| Iniciar sesión | Hola, *nombre* · Cerrar sesión | |
 
+<<<<<<< HEAD
+El administrador no ve el catálogo ni las listas: es una cuenta con una única función. Ocultar
+enlaces no protege nada, el servidor lo comprueba en cada página.
+=======
 El administrador **solo** ve Moderación y Cerrar sesión: no es un usuario con permisos añadidos,
-es una cuenta con una única función. Ocultar enlaces no es la protección: el servidor comprueba la
-sesión y el tipo de cuenta en cada página y redirige cuando no corresponde.
+es una cuenta con una única función. Ocultar enlaces no es la protección: el servidor comprueba la sesión y el tipo de cuenta en cada página y redirige cuando no corresponde.
+>>>>>>> 67b7356e9108c85e75e24c556348865238f91c9c
 
-### Recorridos principales
+**Recorrido habitual:** Inicio → Catálogo → Ficha del libro → reseña o añadir a una lista. En
+paralelo: Proponer un libro → queda pendiente → el administrador lo publica.
 
-```
-Catálogo ──▶ Detalle del libro ──▶ Escribir reseña ──▶ Detalle (con la reseña publicada)
-    │              │
-    │              └──▶ Añadir a mi lista ──▶ Mi lista de lecturas (cambiar estado / quitar)
-    │
-    └──▶ Buscador y filtros ──▶ Catálogo filtrado
-
-Añadir libro ──▶ Mis libros (pendiente) ──▶ [el administrador aprueba] ──▶ Catálogo
-
-Login del administrador ──▶ Moderación ──▶ Aprobar / Rechazar / Editar / Borrar
-```
-
-Tras cada formulario que guarda algo hay una redirección, para que al recargar no se repita el
-envío, y un mensaje de confirmación o de error en la página de destino.
+Tras cada formulario que guarda algo hay una redirección y un mensaje en la página de destino, para
+que al recargar no se repita el envío.
 
 ---
 
-## 3. Vistas y wireframes
+## 3. Vistas
 
-Las vistas principales se bocetan primero en baja fidelidad (issue I3-1) y después se maquetan en
-alta fidelidad (issue I3-3), siempre en móvil y escritorio.
+<<<<<<< HEAD
+| Vista | Archivo | Hoja de estilo |
+=======
+Las vistas principales se bocetan primero en baja fidelidad (issue I3-1) y después se maquetan en alta fidelidad (issue I3-3), siempre en móvil y escritorio.
 
 | Vista | Contenido | Captura |
+>>>>>>> 67b7356e9108c85e75e24c556348865238f91c9c
 |---|---|---|
-| Listado / catálogo | Buscador, filtros por género y autor, rejilla de tarjetas de libro | `docs/img/listado.png` |
-| Detalle del libro | Portada, datos, media de estrellas, botón de lista, reseñas y formulario | `docs/img/detalle.png` |
-| Login | Correo, contraseña y enlace a registro | `docs/img/login.png` |
-| Registro | Nombre, correo, contraseña y confirmación | `docs/img/registro.png` |
-| Formulario de libro | Título, autor, ISBN, género y descripción | `docs/img/formulario-libro.png` |
-| Mis libros | Envíos del usuario con su estado (pendiente, publicado, rechazado) | `docs/img/mis-libros.png` |
-| Mi lista de lecturas | Libros agrupados por estado, con cambiar estado y quitar | `docs/img/lista-lecturas.png` |
-| Perfil | Datos del usuario y sus reseñas | `docs/img/perfil.png` |
-| Moderación | Lista de pendientes (aprobar / rechazar) y lista de publicados (editar / borrar) | `docs/img/moderacion.png` |
+| Inicio | `views/home.php` | `css/home.css`, `video-hero.css` |
+| Catálogo | `views/catalog.php` | `css/catalog.css`, `gif.css` |
+| Ficha del libro | `views/book.php` | `css/book.css` |
+| Proponer un libro | `views/book-form.php` | `css/book-form.css` |
+| Mis listas | `views/my-lists.php` | `css/my-lists.css` |
+| Moderación | `views/administration.php` | `css/administration.css` |
+| Acceso y registro | `auth/login.php`, `auth/register.php` | `css/create-account.css` |
 
-*(Las capturas se exportan a `docs/img/` conforme se cierran las issues de maquetación.)*
+Las vistas enlazan **una sola hoja**, `css/base.css`, que importa todas las demás y fija el fondo,
+el color de texto y el `box-sizing`. Las transversales son `layout.css` (marco y rejilla),
+`navigation-bar.css`, `logo-nav.css` y `library-navigation.css`.
 
-### Plantilla reutilizable
-
-Todas las vistas se montan sobre la misma plantilla, con includes de PHP coordinados con el
-Integrante 1:
-
-- `header.php` — `<head>`, hojas de estilo, conmutador de tema.
-- `nav.php` — menú según el tipo de cuenta.
-- `footer.php` — créditos y enlaces.
+Bootstrap 5.3.3 se carga desde CDN para la rejilla, la barra plegable y el modal de reseña; el CSS
+propio pone encima la identidad del proyecto.
 
 ---
 
-## 4. Decisiones de presentación de la información
+## 4. Decisiones de aspecto
 
-- **Portadas generadas con CSS.** No se suben imágenes de portada: cada tarjeta dibuja un
-  rectángulo con un color asignado por género y encima el título y el autor. Así no hay que
-  gestionar archivos de usuarios ni licencias de portadas, y el catálogo se ve uniforme.
-- **Tarjetas en rejilla** para el listado: una columna en móvil, varias en escritorio. Cada tarjeta
-  muestra portada, título, autor, género y media de estrellas.
-- **Valoración con estrellas** de 1 a 5. En el detalle se muestra la media (calculada con `AVG`)
-  junto al número de reseñas, para que una sola reseña de 5 no se lea como un consenso.
-- **Estados con etiquetas de color** y, además, con texto: pendiente, publicado, rechazado; quiero
-  leer, leyendo, leído. El color nunca es el único portador del significado.
-- **Mensajes claros** de confirmación y de error, en la misma página de destino tras la
-  redirección, con un estilo propio y diferenciado entre éxito y error.
-- **Todo el texto que escriben los usuarios se escapa al mostrarlo.** Las decisiones de diseño no
-  pueden dar por bueno un contenido sin escapar.
-- **Jerarquía tipográfica** sencilla: un solo `h1` por página, `h2` para las secciones y texto base
-  con una medida de línea cómoda (alrededor de 65 caracteres).
+- **Papel sobre fondo oscuro.** El fondo general es azul muy oscuro y el contenido vive dentro de
+  un panel color papel con borde fino: parece una hoja apoyada sobre una mesa y separa bien el
+  contenido del marco.
+- **Portadas dibujadas con CSS.** Cada tarjeta pinta un rectángulo con el color de su género y
+  encima el título y el autor. Así no hay que gestionar archivos subidos por los usuarios ni
+  licencias de portadas, y el catálogo se ve uniforme.
+- **Estrellas y número de reseñas juntos.** Se muestra la media junto al total, para que una sola
+  reseña de 5 no se lea como un consenso.
+- **Estados con color y texto.** Pendiente, publicado, rechazado; por leer, leyendo, leído. El
+  color nunca es el único portador del significado.
+- **Mensajes claros** de confirmación y error, con alertas de Bootstrap en la página de destino.
+- **Jerarquía tipográfica sencilla:** un solo `h1` por página, `h2` para las secciones y una medida
+  de línea cómoda.
 
 ---
 
 ## 5. Guía de estilo
 
-### Paleta cromática
+### Colores
 
-*(Pendiente de decidir en el equipo — sección 12 del documento de organización, issue I3-2.
-Requisito: contraste suficiente, comprobado con un medidor de contraste, mínimo AA.)*
+<<<<<<< HEAD
+Paleta cálida de biblioteca —papeles claros y un dorado de acento— sobre fondo oscuro azulado.
 
-| Uso | Variable CSS | Tema claro | Tema oscuro |
-|---|---|---|---|
-| Fondo | `--color-fondo` | *(pendiente)* | *(pendiente)* |
-| Superficie / tarjeta | `--color-superficie` | *(pendiente)* | *(pendiente)* |
-| Texto principal | `--color-texto` | *(pendiente)* | *(pendiente)* |
-| Texto secundario | `--color-texto-suave` | *(pendiente)* | *(pendiente)* |
-| Color de marca | `--color-principal` | *(pendiente)* | *(pendiente)* |
-| Acento / foco | `--color-acento` | *(pendiente)* | *(pendiente)* |
-| Éxito | `--color-exito` | *(pendiente)* | *(pendiente)* |
-| Error | `--color-error` | *(pendiente)* | *(pendiente)* |
-| Estrellas | `--color-estrella` | *(pendiente)* | *(pendiente)* |
+| Uso | Color |
+|---|---|
+| Fondo general | `#151a27` |
+| Barra de navegación | `#252b2e` |
+| Papel / tarjetas | `#fffdf8` · `#fff8eb` |
+| Fondo de página | `#eddfc7` · `#f5efe3` |
+| Bordes y separadores | `#e8dfd0` · `#ddd3bf` |
+| Texto principal | `#1d1b18` |
+| Texto secundario | `#777267` |
+| Acento y estrellas | `#c98e34` |
+| Acento al pasar el ratón | `#a47121` |
+| Peligro (borrar, rechazar) | `#914d42` |
 
-Además, un color por género para las portadas generadas, elegido dentro de la misma paleta y con
-contraste suficiente frente al texto del título.
+El color de cada género se elige dentro de esta gama, comprobando el contraste frente al título.
 
 ### Tipografías
 
-*(Pendiente — dos tipografías con licencia abierta, por ejemplo de Google Fonts: una para títulos y
-otra para texto corrido.)*
+No se carga ninguna fuente externa: se usan pilas del sistema, que evitan una petición más y el
+parpadeo al cargar.
 
-| Uso | Familia | Pesos |
+| Uso | Familia |
+|---|---|
+| Titulares y marca | Palatino Linotype, Book Antiqua, Georgia, serif |
+| Texto editorial | Georgia, Times New Roman, serif |
+| Interfaz y formularios | Segoe UI, Arial, sans-serif |
+=======
+Paleta elegida y comprobada calculando el contraste de los colores de texto, acento y estrellas
+frente a los fondos de cada tema.
+
+| Uso | Variable CSS | Tema claro | Tema oscuro |
+|---|---|---|---|
+| Fondo | `--color-fondo` | `#f5efe3` | `#1b1714` |
+| Superficie / tarjeta | `--color-superficie` | `#fffdf8` | `#29211b` |
+| Texto principal | `--color-texto` | `#1d1b19` | `#f3e9dc` |
+| Texto secundario | `--color-texto-suave` | `#6f6a60` | `#c2b19e` |
+| Color de marca | `--color-principal` | `#26343a` | `#d6a34d` |
+| Acento / foco | `--color-acento` | `#8e611e` | `#d6a34d` |
+| Éxito | `--color-exito` | `#376244` | `#b6d9bb` |
+| Error | `--color-error` | `#a83232` | `#ff9696` |
+| Estrellas | `--color-estrella` | `#8e611e` | `#f2c230` |
+
+El contraste mínimo de estos pares es **4,69:1 en el tema claro** y **6,93:1 en el tema oscuro**.
+Ambos superan el mínimo AA de 4,5:1 para texto normal y el mínimo de 3:1 para elementos no textuales
+([WCAG 2.2, criterios 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+y [1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)).
+
+Cada género tiene un color de portada en ambos temas. Los títulos usan `#1d1b19` sobre las cubiertas
+claras y `#f3e9dc` sobre las oscuras.
+
+| Género | Portada clara | Portada oscura |
 |---|---|---|
-| Títulos | *(pendiente)* | *(pendiente)* |
-| Texto | *(pendiente)* | *(pendiente)* |
+| Ficción contemporánea | `#d8c5a2` | `#493b2c` |
+| Ciencia ficción | `#b3ccd9` | `#263c49` |
+| Fantasía | `#c7b4db` | `#3d2e4b` |
+| Novela negra y policiaca | `#b9c0c2` | `#30383b` |
+| Clásicos universales | `#e0c1a2` | `#4a3528` |
+| Terror y suspense | `#d7aaa5` | `#4b2528` |
+| Ensayo y divulgación | `#c3d4aa` | `#34422a` |
+| Aventuras y juvenil | `#efd18a` | `#4c391c` |
 
-### Espaciado y escala
+El contraste mínimo entre cada portada y su texto es **8,33:1 en claro** y **8,93:1 en oscuro**,
+superior al mínimo AA de 4,5:1 para texto normal.
 
-Escala de espaciado basada en múltiplos de `0.25rem` (4, 8, 16, 24, 32, 48 px) en variables CSS,
-para que los márgenes sean coherentes entre vistas.
+### Tipografías
+
+BookVerse utiliza una familia para los títulos y otra para el texto de lectura y la interfaz:
+
+| Familia | Uso | Fuente | Licencia | Atribución | Carga |
+|---|---|---|---|---|---|
+| PT Serif | Títulos (h1–h3), texto de los logos SVG y citas | [Google Fonts: PT Serif](https://fonts.google.com/specimen/PT+Serif) | SIL Open Font License 1.1 (ParaType) | No necesita atribución visible; se conserva `OFL.txt` junto a las fuentes | Archivos locales en `assets/fonts/`, declarados con `@font-face` |
+| PT Sans | Texto corrido, interfaz, formularios y botones | [Google Fonts: PT Sans](https://fonts.google.com/specimen/PT+Sans) | SIL Open Font License 1.1 (ParaType) | No necesita atribución visible; se conserva `OFL.txt` junto a las fuentes | Archivos locales en `assets/fonts/`, declarados con `@font-face` |
+>>>>>>> 67b7356e9108c85e75e24c556348865238f91c9c
+
+### Espaciado
+
+Múltiplos de 4 px (4, 8, 12, 16, 24, 32, 48). El contenido se limita a 1200 px de ancho dentro del
+marco.
 
 ### Componentes
 
-- **Botones:** primario, secundario y de peligro (borrar). Estados de reposo, `:hover`, `:focus-visible`
-  y activo, con transiciones sutiles.
-- **Campos de formulario:** etiqueta siempre visible, estado de foco marcado y estado de error con
-  mensaje debajo del campo.
-- **Tarjeta de libro:** portada CSS, título, autor, género y estrellas.
-- **Estrellas:** versión de solo lectura (media) y versión interactiva (formulario de reseña).
-- **Etiqueta de estado:** fondo suave y texto.
-- **Mensajes:** confirmación y error.
+Botón primario (dorado), secundario (contorno) y de peligro · Campos con etiqueta visible, foco
+marcado y error debajo · Tarjeta de libro con portada, título, autor, género y estrellas ·
+Estrellas de solo lectura y de formulario · Etiqueta de estado · Alertas de confirmación y error.
 
 ---
 
 ## 6. Responsive
 
-Enfoque *mobile first*: los estilos base son los de móvil y los puntos de ruptura añaden columnas.
+Los paneles se montan con CSS Grid y Flexbox. Puntos de ruptura del proyecto:
 
-| Punto de ruptura | Anchura | Cambios |
-|---|---|---|
-| Móvil | hasta 575 px | Una columna; menú plegado; tarjetas a ancho completo |
-| Tablet | 576–991 px | Dos columnas en el catálogo; filtros en línea |
-| Escritorio | 992 px en adelante | Tres o cuatro columnas; menú desplegado; detalle a dos columnas |
+| Anchura | Cambios |
+|---|---|
+| Hasta 992 px | La barra de navegación se pliega en menú |
+| Hasta 980 px | El panel pierde la anchura mínima y se reducen los márgenes |
+| Hasta 680 px | La cabecera del catálogo pasa de tres columnas a una |
+| Hasta 520 px | Una sola columna y botones a ancho completo |
 
-Se usa **Bootstrap** para la rejilla y los componentes base, más un CSS propio externo con las
-clases reutilizables del proyecto. SCSS es opcional: si se entrega, va junto con el CSS compilado.
+En escritorio el cuerpo es de dos columnas (barra lateral de unos 200 px más contenido); por debajo
+de 680 px todo se apila.
 
-Comprobación obligatoria en dos navegadores y en móvil, con capturas en `docs/img/` (issue del
-Sprint 3).
-
----
-
-## 7. Tema claro y oscuro
-
-Hay un conmutador de tema en la cabecera. La preferencia se guarda en una **cookie** (una
-preferencia no sensible; nunca credenciales) y se aplica al cargar la página.
-
-- Implementación: las variables CSS de color se redefinen bajo un atributo en `<html>`
-  (por ejemplo `data-tema="oscuro"`), y el JavaScript solo cambia ese atributo y escribe la cookie.
-- Los dos temas deben cumplir el contraste mínimo, no solo el claro.
+Comprobación obligatoria en dos navegadores y en móvil, contrastando con los wireframes.
 
 ---
 
+## 7. Accesibilidad
+
+- Contraste mínimo AA entre texto y fondo.
+- HTML semántico (`header`, `nav`, `main`, `section`) y un único `h1` por página.
+- `aria-label` en la navegación y los buscadores, `role="search"` en los formularios de búsqueda y
+  `role="alert"` en los mensajes.
+- Cada campo con su `label`; cuando no se ve, `visually-hidden` en lugar de solo `placeholder`.
+- Imágenes decorativas con `alt=""` y `aria-hidden`; las informativas con `alt` descriptivo.
+- Foco visible en todo lo enfocable, nunca `outline: none` sin sustituto.
+- Audio y vídeo con controles; el vídeo arranca silenciado.
+
+---
+
+<<<<<<< HEAD
+=======
 ## 8. Accesibilidad
 
 - Contraste AA en ambos temas.
@@ -211,11 +244,4 @@ preferencia no sensible; nunca credenciales) y se aplica al cargar la página.
 - Audio y vídeo con controles visibles.
 
 ---
-
-## 9. Pendientes
-
-- [ ] Elegir la paleta cromática y comprobar su contraste (issue I3-2).
-- [ ] Elegir las dos tipografías con licencia abierta (issue I3-2).
-- [ ] Enlazar el Figma de solo lectura en el README y en este documento (issue I3-3).
-- [ ] Exportar las capturas de las vistas a `docs/img/`.
-- [ ] Decidir el color asignado a cada género para las portadas generadas.
+>>>>>>> 67b7356e9108c85e75e24c556348865238f91c9c

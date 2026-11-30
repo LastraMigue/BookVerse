@@ -1,19 +1,33 @@
 <?php
-// BookVerse — Sistema de autenticación y control de acceso
+// Sesión y control de acceso. Se incluye al principio de todas las páginas.
 
 if (session_status() === PHP_SESSION_NONE) {
+    // SameSite=Lax: el navegador no envía la cookie en formularios POST de otras webs (CSRF).
+    session_set_cookie_params([
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
     session_start();
 }
 
 require_once __DIR__ . '/conexion.php';
 
-// Devuelve la ruta base del proyecto definida en config.php
 function obtenerBaseUrl(): string
 {
     return defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
 }
 
-// Inicia la sesión para un usuario autenticado y regenera el ID de sesión
+// Solo rutas de este proyecto: "//otra-web.com" o "/\otra-web.com" saldrían fuera.
+function esRedireccionInterna(string $url): bool
+{
+    $base = obtenerBaseUrl() . '/';
+
+    return str_starts_with($url, $base)
+        && !str_starts_with($url, '//')
+        && !str_contains($url, '\\');
+}
+
+// Regenerar el ID al iniciar sesión evita la fijación de sesión.
 function iniciarSesionUsuario(array $usuario): void
 {
     session_regenerate_id(true);
@@ -27,7 +41,6 @@ function iniciarSesionUsuario(array $usuario): void
     ];
 }
 
-// Cierra la sesión activa del usuario de forma completa y segura
 function cerrarSesionUsuario(): void
 {
     $_SESSION = [];
@@ -48,32 +61,28 @@ function cerrarSesionUsuario(): void
     session_destroy();
 }
 
-// Devuelve los datos del usuario en sesión o null si no hay sesión activa
 function obtenerUsuarioAutenticado(): ?array
 {
     return $_SESSION['usuario'] ?? null;
 }
 
-// Devuelve el ID numérico del usuario en sesión o null si es invitado
 function obtenerUsuarioIdSesion(): ?int
 {
     $usuario = obtenerUsuarioAutenticado();
     return $usuario ? (int)$usuario['id'] : null;
 }
 
-// Comprueba si hay una persona usuaria con sesión activa
 function estaAutenticado(): bool
 {
     return isset($_SESSION['usuario']) && is_array($_SESSION['usuario']) && !empty($_SESSION['usuario']['id']);
 }
 
-// Comprueba si la persona con sesión activa tiene privilegios de administrador
 function esAdmin(): bool
 {
     return estaAutenticado() && !empty($_SESSION['usuario']['es_admin']);
 }
 
-// Exige que la persona usuaria haya iniciado sesión
+// El administrador no usa las páginas de lector, así que se le manda a moderación.
 function exigirSesion(?string $urlRetorno = null): void
 {
     $base = obtenerBaseUrl();
@@ -90,7 +99,6 @@ function exigirSesion(?string $urlRetorno = null): void
     }
 }
 
-// Exige privilegios de administrador
 function exigirAdmin(): void
 {
     $base = obtenerBaseUrl();
@@ -106,7 +114,7 @@ function exigirAdmin(): void
     }
 }
 
-// Redirige a usuarios que ya tienen sesión activa (para login/register)
+// Para login y registro: quien ya tiene sesión no necesita verlos.
 function redirigirSiAutenticado(): void
 {
     $base = obtenerBaseUrl();
@@ -121,7 +129,7 @@ function redirigirSiAutenticado(): void
     }
 }
 
-// Control de acceso para páginas públicas
+// El administrador solo usa el panel de moderación.
 function verificarAccesoPaginaPublica(): void
 {
     $base = obtenerBaseUrl();
