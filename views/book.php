@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
-        $estadoElegido = trim((string)($_POST['estado'] ?? 'quiero_leer'));
+        $estadoElegido = trim((string)(filter_input(INPUT_POST, 'estado') ?? 'quiero_leer'));
         if (!$libroId || obtenerLibroPublicadoPorId($pdo, (int)$libroId) === null) {
             $mensajeError = "No se puede añadir un libro que no está publicado.";
         } else {
@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $valoracionForm = filter_input(INPUT_POST, 'valoracion', FILTER_VALIDATE_INT);
-        $textoForm = $_POST['texto'] ?? '';
+        $textoForm = (string)(filter_input(INPUT_POST, 'texto') ?? '');
 
         if (!$libroId) {
             $mensajeError = "ID de libro no válido.";
@@ -108,6 +108,8 @@ if ($libro !== null) {
     <title><?= $libro ? htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') . ' | BookVerse' : 'Libro no disponible | BookVerse' ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/base.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script defer src="../form-validations.js"></script>
 </head>
 <body class="pagina-catalogo pagina-detalle">
     <?php include '../includes/navbar.php'; ?>
@@ -168,7 +170,7 @@ if ($libro !== null) {
                                                 <input type="hidden" name="accion" value="anadir_lista">
                                                 <input type="hidden" name="libro_id" value="<?= (int)$libro['id'] ?>">
                                                 <label class="visually-hidden" for="estado-lista">Estado de lectura</label>
-                                                <select name="estado" id="estado-lista" class="form-select form-select-sm" style="max-width: 170px;">
+                                                <select name="estado" id="estado-lista" class="form-select form-select-sm w-auto">
                                                     <option value="quiero_leer">Por leer</option>
                                                     <option value="leyendo">Leyendo ahora</option>
                                                     <option value="leido">Leído</option>
@@ -227,11 +229,11 @@ if ($libro !== null) {
                                                     <div><span><?= renderizarEstrellasVisuales((float)$r['valoracion']) ?></span></div>
                                                     <p><?= $r['texto_formateado'] ?></p>
                                                     <?php if ($usuarioId && $r['usuario_id'] === $usuarioId): ?>
-                                                        <form method="POST" action="book.php?id=<?= (int)$libro['id'] ?>" onsubmit="return confirm('¿Seguro que deseas eliminar tu reseña?');" class="mt-1">
+                                                        <form method="POST" action="book.php?id=<?= (int)$libro['id'] ?>" data-confirm="¿Seguro que deseas eliminar tu reseña?" class="mt-1">
                                                             <input type="hidden" name="accion" value="eliminar_resena">
                                                             <input type="hidden" name="resena_id" value="<?= $r['id'] ?>">
                                                             <input type="hidden" name="libro_id" value="<?= (int)$libro['id'] ?>">
-                                                            <button type="submit" class="btn btn-sm btn-link text-danger p-0 border-0" style="font-size: 11px;">Eliminar mi reseña</button>
+                                                            <button type="submit" class="btn btn-sm btn-link text-danger p-0 border-0 small">Eliminar mi reseña</button>
                                                         </form>
                                                     <?php endif; ?>
                                                 </div>
@@ -284,7 +286,5 @@ if ($libro !== null) {
             <?php endif; ?>
         </main>
     </section>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

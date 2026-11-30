@@ -47,11 +47,11 @@ if ($hayEditParam) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $titulo = trim($_POST['titulo'] ?? '');
-    $autor = trim($_POST['autor'] ?? '');
-    $isbn = trim($_POST['isbn'] ?? '');
-    $generoId = $_POST['genero_id'] ?? '';
-    $descripcion = trim($_POST['descripcion'] ?? '');
+    $titulo = trim((string)(filter_input(INPUT_POST, 'titulo') ?? ''));
+    $autor = trim((string)(filter_input(INPUT_POST, 'autor') ?? ''));
+    $isbn = trim((string)(filter_input(INPUT_POST, 'isbn') ?? ''));
+    $generoId = (string)(filter_input(INPUT_POST, 'genero_id') ?? '');
+    $descripcion = trim((string)(filter_input(INPUT_POST, 'descripcion') ?? ''));
 
     $datosFormulario = [
         'titulo'      => $titulo,
@@ -91,6 +91,8 @@ $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
     <title><?= htmlspecialchars($tituloPagina, ENT_QUOTES, 'UTF-8') ?> | BookVerse</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/base.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script defer src="../form-validations.js"></script>
 </head>
 <body class="pagina-catalogo pagina-formulario">
     <?php include '../includes/navbar.php'; ?>
@@ -118,7 +120,7 @@ $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
                     </div>
                 <?php endif; ?>
 
-                <form class="formulario-libro row g-4" id="formulario-libro" action="book-form.php<?= $hayEditParam ? '?edit_id=' . (int)$editId : '' ?>" method="post" enctype="multipart/form-data" novalidate>
+                <form class="formulario-libro row g-4" id="formulario-libro" action="book-form.php<?= $hayEditParam ? '?edit_id=' . (int)$editId : '' ?>" method="post" novalidate>
                     <?php if ($hayEditParam): ?>
                         <input type="hidden" name="edit_id" value="<?= (int)$editId ?>">
                     <?php endif; ?>
@@ -178,8 +180,5 @@ $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
             </div>
         </main>
     </section>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-     <script src="../assets/js/form-validations.js"></script>
 </body>
 </html>

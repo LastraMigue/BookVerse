@@ -25,6 +25,7 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
     <title>Catálogo de libros | BookVerse</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/base.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
 <body class="pagina-catalogo pagina-catalogo-principal">
     <?php include '../includes/navbar.php'; ?>
@@ -122,12 +123,5 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
             </div>
         </main>
     </section>
-
-    <audio id="sonido-tarjeta" src="../assets/audio/sonidopaginacion.mp3" preload="auto"></audio>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../assets/js/sonido-pag.js"></script>
-
-
 </body>
 </html>

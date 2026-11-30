@@ -16,13 +16,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Asegurar sesión activa y operar siempre sobre la lista del usuario autenticado
     exigirSesion(obtenerBaseUrl() . '/views/my-lists.php');
 
-    $accion = $_POST['accion'] ?? '';
+    $accion = (string)(filter_input(INPUT_POST, 'accion') ?? '');
     $libroId = filter_input(INPUT_POST, 'libro_id', FILTER_VALIDATE_INT);
 
     if (!$libroId || $libroId <= 0) {
         $mensajeError = "Libro no válido.";
     } elseif ($accion === 'cambiar_estado') {
-        $nuevoEstado = trim((string)($_POST['estado'] ?? ''));
+        $nuevoEstado = trim((string)(filter_input(INPUT_POST, 'estado') ?? ''));
         $res = editarEstadoLibro($pdo, $usuarioId, (int)$libroId, $nuevoEstado);
         if ($res['exito']) {
             header('Location: my-lists.php?mensaje=estado_actualizado');
@@ -97,6 +97,8 @@ $totalGuardados = count($listaUsuario);
     <title>Mis listas | BookVerse</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/base.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script defer src="../form-validations.js"></script>
 </head>
 <body class="pagina-catalogo pagina-listas">
     <?php include '../includes/navbar.php'; ?>
@@ -208,7 +210,7 @@ $totalGuardados = count($listaUsuario);
                                                         </select>
                                                         <button type="submit" class="btn btn-sm btn-outline-primary">Guardar</button>
                                                     </form>
-                                                    <form method="post" action="my-lists.php" onsubmit="return confirm('¿Quitar este libro de tu lista?');">
+                                                    <form method="post" action="my-lists.php" data-confirm="¿Quitar este libro de tu lista?">
                                                         <input type="hidden" name="accion" value="eliminar_lista">
                                                         <input type="hidden" name="libro_id" value="<?= (int)$item['libro_id'] ?>">
                                                         <button type="submit" class="btn btn-sm btn-outline-danger">Quitar</button>
@@ -234,8 +236,5 @@ $totalGuardados = count($listaUsuario);
             </div>
         </main>
     </section>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    
 </body>
 </html>

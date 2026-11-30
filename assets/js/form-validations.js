@@ -1,7 +1,35 @@
 document.addEventListener('DOMContentLoaded', () => {
   initValidadorAcceso();
   initValidadorLibro();
+  initConfirmaciones();
 });
+
+// Delegación de eventos para formularios que requieren confirmación antes de enviarse
+function initConfirmaciones() {
+  document.addEventListener('submit', evento => {
+    const formulario = evento.target;
+    if (!(formulario instanceof HTMLFormElement)) return;
+
+    const mensaje = formulario.dataset.confirm;
+    if (mensaje && !window.confirm(mensaje)) {
+      evento.preventDefault();
+    }
+  });
+}
+
+// Construye la lista de errores usando nodos DOM seguros en lugar de HTML en texto
+function renderizarListaErrores(cajaErrores, errores) {
+  const ul = document.createElement('ul');
+  ul.className = 'mb-0';
+
+  errores.forEach(error => {
+    const li = document.createElement('li');
+    li.textContent = error;
+    ul.appendChild(li);
+  });
+
+  cajaErrores.replaceChildren(ul);
+}
 
 function initValidadorAcceso() {
   const formulario = document.querySelector('.pagina-acceso .formulario-acceso');
@@ -24,8 +52,7 @@ function initValidadorAcceso() {
       formulario.parentNode.insertBefore(cajaErrores, formulario);
     }
 
-    const lista = errores.map(error => `<li>${error}</li>`).join('');
-    cajaErrores.innerHTML = `<ul class="mb-0">${lista}</ul>`;
+    renderizarListaErrores(cajaErrores, errores);
     cajaErrores.hidden = false;
 
     if (campoEmail) {
@@ -36,7 +63,7 @@ function initValidadorAcceso() {
   function limpiarErrores() {
     if (cajaErrores) {
       cajaErrores.hidden = true;
-      cajaErrores.innerHTML = '';
+      cajaErrores.replaceChildren();
     }
   }
 
@@ -126,8 +153,7 @@ function initValidadorLibro() {
       formulario.parentNode.insertBefore(cajaErrores, formulario);
     }
 
-    const lista = errores.map(error => `<li>${error}</li>`).join('');
-    cajaErrores.innerHTML = `<ul class="mb-0">${lista}</ul>`;
+    renderizarListaErrores(cajaErrores, errores);
     cajaErrores.hidden = false;
     cajaErrores.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
@@ -135,7 +161,7 @@ function initValidadorLibro() {
   function limpiarErrores() {
     if (cajaErrores) {
       cajaErrores.hidden = true;
-      cajaErrores.innerHTML = '';
+      cajaErrores.replaceChildren();
     }
   }
 
