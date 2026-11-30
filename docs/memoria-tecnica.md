@@ -88,7 +88,7 @@ Decisiones a defender:
 - **`CHECK` en la valoración:** aunque alguien envíe un 9 a mano, la fila se rechaza.
 - **Solo publicados** salen en catálogo, detalle, reseñas y listas.
 
-Diagrama: [`assets/img/diagrams/diagrama-er.png`](../assets/img/diagrams/diagrama-er.png) ·
+Diagrama: [`docs/img/diagrams/diagrama-er.png`](img/diagrams/diagrama-er.png) ·
 Script: [`docs/sql/schema.sql`](sql/schema.sql).
 
 ---
