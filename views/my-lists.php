@@ -91,7 +91,10 @@ $gruposConfig = [
     ]
 ];
 
-$totalGuardados = count($listaUsuario);
+// Los contadores cuentan toda la biblioteca, no solo lo que pasa el filtro.
+$listaCompleta = $hayFiltros ? obtenerListaUsuario($pdo, $usuarioId) : $listaUsuario;
+$totalesPorEstado = array_count_values(array_column($listaCompleta, 'estado'));
+$totalGuardados = count($listaCompleta);
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -119,9 +122,9 @@ $totalGuardados = count($listaUsuario);
                 'titulo' => 'Mis listas',
                 'texto'  => 'Organiza tus lecturas por estado: por leer, leyendo ahora o leídos.',
                 'datos'  => [
-                    [count($listasAgrupadas['quiero_leer']), 'por leer'],
-                    [count($listasAgrupadas['leyendo']), 'leyendo ahora'],
-                    [count($listasAgrupadas['leido']), 'leídos'],
+                    [$totalesPorEstado['quiero_leer'] ?? 0, 'por leer'],
+                    [$totalesPorEstado['leyendo'] ?? 0, 'leyendo ahora'],
+                    [$totalesPorEstado['leido'] ?? 0, 'leídos'],
                 ],
                 'accion' => ['catalog.php', 'Buscar libros en el catálogo'],
             ];
@@ -139,7 +142,7 @@ $totalGuardados = count($listaUsuario);
                         <?php foreach ($gruposConfig as $clave => $cfg): ?>
                             <a href="#<?= htmlspecialchars($cfg['id'], ENT_QUOTES, 'UTF-8') ?>">
                                 <span><?= htmlspecialchars($cfg['titulo'], ENT_QUOTES, 'UTF-8') ?></span>
-                                <b><?= count($listasAgrupadas[$clave]) ?></b>
+                                <b><?= $totalesPorEstado[$clave] ?? 0 ?></b>
                             </a>
                         <?php endforeach; ?>
                     </nav>
@@ -187,7 +190,9 @@ $totalGuardados = count($listaUsuario);
 
                                 <div class="list-books">
                                     <?php if (empty($librosGrupo)): ?>
-                                        <p class="text-muted small mb-0">Esta lista está vacía. Añade libros desde su ficha en el catálogo.</p>
+                                        <p class="text-muted small mb-0"><?= $hayFiltros
+                                            ? 'Ningún libro de esta lista coincide con la búsqueda.'
+                                            : 'Esta lista está vacía. Añade libros desde su ficha en el catálogo.' ?></p>
                                     <?php else: ?>
                                         <?php foreach ($librosGrupo as $item): ?>
                                             <div class="list-item">

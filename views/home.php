@@ -23,7 +23,7 @@ require_once __DIR__ . '/../includes/auth.php';
             <div class="hero-content">
                 <p class="eyebrow">Catálogo hecho por sus lectores</p>
                 <h1 id="home-title">Libros propuestos <em>por sus lectores.</em></h1>
-                <p class="lead-text hero-description">Busca por título o autor, guarda lo que quieres leer en tus listas y propón los libros que faltan. Un moderador revisa cada propuesta antes de que entre en el catálogo.</p>
+                <p class="lead-text hero-description">Busca por título, guarda lo que quieres leer en tus listas y propón los libros que faltan. Un moderador revisa cada propuesta antes de que entre en el catálogo.</p>
                 <form class="hero-search-form" role="search" action="catalog.php" method="get">
                     <label class="visually-hidden" for="home-search">Buscar libros por título</label>
                     <input class="form-control" id="home-search" name="q" type="search" placeholder="Busca un libro por su título">
