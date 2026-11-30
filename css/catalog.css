@@ -1,3 +1,4 @@
+
 .pagina-catalogo-principal {
     background: #f5efe3;
     color: #303330;
@@ -54,34 +55,11 @@
 .presentacion-catalogo {
     position: relative;
     overflow: hidden;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
-    align-items: center;
-    gap: clamp(20px, 4vw, 44px);
     background:
         radial-gradient(ellipse at 87% 35%, rgba(201, 142, 52, .18), transparent 30%),
         linear-gradient(110deg, #25323a, #3b4140);
     color: #fff8eb;
     padding: 37px clamp(24px, 5vw, 58px) 32px;
-}
-
-.contenido-presentacion-catalogo {
-    position: relative;
-    z-index: 1;
-    min-width: 0;
-}
-
-.multimedia-presentacion-catalogo {
-    position: relative;
-    z-index: 1;
-    min-width: 0;
-    margin: 0;
-}
-
-.gif-presentacion-catalogo {
-    width: 100%;
-    height: auto;
-    display: block;
 }
 
 .rotulo-catalogo {
@@ -495,8 +473,6 @@
     }
 
     .presentacion-catalogo {
-        grid-template-columns: 1fr;
-        gap: 18px;
         padding: 30px 21px 25px;
     }
 
