@@ -143,7 +143,7 @@ function proponerLibro(PDO $pdo, array $datos, int $usuarioId): array
 }
 
 // Solo libros publicados, con su media y número de reseñas en la misma consulta.
-function obtenerLibrosPublicados(PDO $pdo, ?string $busqueda = null, ?int $generoId = null): array
+function obtenerLibrosPublicados(PDO $pdo, ?string $busqueda = null, ?int $generoId = null, ?string $autor = null): array
 {
     try {
         $sql = "SELECT l.id, l.titulo, l.autor, l.isbn, l.descripcion, l.genero_id, l.fecha_envio,
@@ -161,14 +161,20 @@ function obtenerLibrosPublicados(PDO $pdo, ?string $busqueda = null, ?int $gener
 
         $params = [];
 
+        // Filtros opcionales: título, género y autor; solo se aplican los que vienen rellenos
         if ($busqueda !== null && trim($busqueda) !== '') {
-            $sql .= " AND (l.titulo LIKE :busqueda OR l.autor LIKE :busqueda)";
+            $sql .= " AND l.titulo LIKE :busqueda";
             $params[':busqueda'] = '%' . trim($busqueda) . '%';
         }
 
         if ($generoId !== null && $generoId > 0) {
             $sql .= " AND l.genero_id = :genero_id";
             $params[':genero_id'] = $generoId;
+        }
+
+        if ($autor !== null && trim($autor) !== '') {
+            $sql .= " AND l.autor LIKE :autor";
+            $params[':autor'] = '%' . trim($autor) . '%';
         }
 
         $sql .= " ORDER BY l.fecha_envio DESC, l.id DESC";
