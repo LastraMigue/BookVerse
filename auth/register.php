@@ -1,5 +1,4 @@
 <?php
-// BookVerse — Registro de nuevo usuario
 require_once __DIR__ . '/../includes/auth.php';
 
 redirigirSiAutenticado();
@@ -40,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$terms) {
-        $errores[] = "Debes aceptar los términos para crear tu cuenta.";
+        $errores[] = "Debes aceptar que guardemos tu nombre y tu correo para crear la cuenta.";
     }
 
     if (empty($errores)) {
@@ -88,29 +87,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="description" content="Crea tu cuenta en BookVerse para guardar libros y organizar tus lecturas.">
     <title>Crear cuenta | BookVerse</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/styles.css?v=<?= filemtime(__DIR__ . '/../css/styles.css') ?>">
+    <link rel="stylesheet" href="../css/base/dark.css?v=<?= filemtime(__DIR__ . '/../css/base/dark.css') ?>">
+    <script src="../assets/js/theme.js?v=<?= filemtime(__DIR__ . '/../assets/js/theme.js') ?>"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script defer src="../form-validations.js"></script>
+    <script defer src="../assets/js/form-validations.js"></script>
 </head>
-<body class="pagina-acceso">
+<body class="auth-page">
     <?php include '../includes/navbar.php'; ?>
 
-    <main class="marco-acceso marco-registro">
-        <aside class="panel-bienvenida-acceso">
-            <div class="contenido-bienvenida-acceso">
-                <p class="subtitulo-acceso">Un universo de historias</p>
-                <h1>Tu próxima lectura favorita empieza contigo.</h1>
-                <p class="texto-bienvenida-acceso">Crea tu espacio, guarda los títulos que te llaman y construye una lista a la que siempre quieras volver.</p>
-                <img src="../assets/img/bv_2_libro_entreabierto.svg" alt="" aria-hidden="true">
+    <main class="auth-frame register-frame">
+        <aside class="banner auth-welcome-panel">
+            <div>
+                <p class="eyebrow">BookVerse</p>
+                <h1 class="page-title">Guarda tus lecturas y propón libros nuevos.</h1>
+                <p class="lead-text">Con una cuenta puedes tener listas de lectura, escribir reseñas y enviar propuestas al moderador.</p>
+                <img src="../assets/img/bv_1_libro_cerra.svg" alt="" aria-hidden="true">
             </div>
-            <p class="nota-bienvenida-acceso">Una comunidad para lectores curiosos.</p>
         </aside>
 
-        <section class="tarjeta-acceso" aria-labelledby="titulo-registro">
-            <a class="enlace-volver-acceso" href="../views/home.php">← Volver a BookVerse</a>
-            <p class="subtitulo-acceso">Empieza tu próxima aventura</p>
-            <h2 id="titulo-registro">Crea tu cuenta</h2>
-            <p class="introduccion-acceso">Un espacio para guardar, descubrir y compartir tus lecturas favoritas.</p>
+        <section class="auth-card" aria-labelledby="titulo-registro">
+            <a class="auth-back-link" href="../views/home.php">Volver al inicio</a>
+            <h2 class="page-title" id="titulo-registro">Crea tu cuenta</h2>
+            <p class="lead-text">Solo necesitas tu nombre, un correo y una contraseña de al menos 8 caracteres.</p>
 
             <?php if (!empty($errores)): ?>
                 <div class="alert alert-danger" role="alert">
@@ -122,27 +121,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             <?php endif; ?>
 
-            <form class="formulario-acceso" action="register.php" method="post" novalidate>
-                <label class="etiqueta-acceso" for="nombre">Nombre</label>
-                <input class="form-control" id="nombre" name="nombre" type="text" autocomplete="name" placeholder="¿Cómo te llamas?" value="<?= htmlspecialchars($nombre, ENT_QUOTES, 'UTF-8') ?>" required>
+            <form class="auth-form d-grid gap-2" action="register.php" method="post" novalidate>
+                <label class="form-label" for="nombre">Nombre</label>
+                <input class="form-control" id="nombre" name="nombre" type="text" autocomplete="name" placeholder="Tu nombre" value="<?= htmlspecialchars($nombre, ENT_QUOTES, 'UTF-8') ?>" required>
 
-                <label class="etiqueta-acceso" for="email">Correo electrónico</label>
+                <label class="form-label" for="email">Correo electrónico</label>
                 <input class="form-control" id="email" name="email" type="email" autocomplete="email" placeholder="tu@correo.com" value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>" required>
 
-                <label class="etiqueta-acceso" for="password">Contraseña</label>
+                <label class="form-label" for="password">Contraseña</label>
                 <input class="form-control" id="password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Al menos 8 caracteres" required>
 
-                <label class="etiqueta-acceso" for="confirmacion-contrasena">Confirma tu contraseña</label>
+                <label class="form-label" for="confirmacion-contrasena">Confirma tu contraseña</label>
                 <input class="form-control" id="confirmacion-contrasena" name="confirm_password" type="password" autocomplete="new-password" minlength="8" placeholder="Repite tu contraseña" required>
 
-                <label class="opcion-recordar" for="terms">
+                <label class="consent-option" for="terms">
                     <input class="form-check-input" id="terms" type="checkbox" name="terms" required>
-                    <span>Quiero crear mi espacio lector en BookVerse.</span>
+                    <span>Acepto que BookVerse guarde mi nombre y mi correo para gestionar mi cuenta.</span>
                 </label>
-                <button class="btn boton-acceso" type="submit">Crear mi cuenta <span aria-hidden="true">→</span></button>
+                <button class="btn btn-main" type="submit">Crear cuenta</button>
             </form>
-            <p class="enlace-registro">¿Ya tienes una cuenta? <a href="login.php">Inicia sesión</a></p>
+            <p class="register-link">¿Ya tienes una cuenta? <a href="login.php">Inicia sesión</a></p>
         </section>
     </main>
+    <?php include '../includes/footer.php'; ?>
 </body>
 </html>

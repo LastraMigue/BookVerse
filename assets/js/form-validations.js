@@ -2,7 +2,15 @@ document.addEventListener('DOMContentLoaded', () => {
   initValidadorAcceso();
   initValidadorLibro();
   initConfirmaciones();
+  initAutoguardado();
 });
+
+// En "Mis listas", cambiar el estado en el desplegable guarda el formulario sin pulsar ningún botón
+function initAutoguardado() {
+  document.querySelectorAll('form[data-autoguardar] select').forEach(desplegable => {
+    desplegable.addEventListener('change', () => desplegable.form.submit());
+  });
+}
 
 // Delegación de eventos para formularios que requieren confirmación antes de enviarse
 function initConfirmaciones() {
@@ -32,7 +40,7 @@ function renderizarListaErrores(cajaErrores, errores) {
 }
 
 function initValidadorAcceso() {
-  const formulario = document.querySelector('.pagina-acceso .formulario-acceso');
+  const formulario = document.querySelector('.auth-page .auth-form');
   if (!formulario) return;
 
   const campoNombre = document.getElementById('nombre');
@@ -72,8 +80,8 @@ function initValidadorAcceso() {
 
     if (campoNombre) {
       const nombre = typeof campoNombre.value === 'string' ? campoNombre.value.trim() : '';
-      if (nombre === '' || !isNaN(nombre) || /\d/.test(nombre)) {
-        errores.push('Introduce un nombre y que no sea numerico.');
+      if (nombre === '') {
+        errores.push('Por favor, introduce tu nombre.');
       } else if (nombre.length < 2 || nombre.length > 100) {
         errores.push('El nombre debe tener entre 2 y 100 caracteres.');
       }
@@ -105,7 +113,7 @@ function initValidadorAcceso() {
     }
 
     if (campoTerminos && !campoTerminos.checked) {
-      errores.push('Debes aceptar los términos para crear tu cuenta.');
+      errores.push('Debes aceptar que guardemos tu nombre y tu correo para crear la cuenta.');
     }
 
     return errores;
@@ -127,13 +135,13 @@ function initValidadorAcceso() {
       const desajuste =
         campoConfirmacion.value !== '' &&
         campoConfirmacion.value !== campoPassword.value;
-      campoConfirmacion.classList.toggle('Invalido', desajuste);
+      campoConfirmacion.classList.toggle('is-invalid', desajuste);
     });
   }
 }
 
 function initValidadorLibro() {
-  const formulario = document.querySelector('.pagina-formulario #formulario-libro');
+  const formulario = document.querySelector('.form-page #formulario-libro');
   if (!formulario) return;
 
   const campoTitulo = document.getElementById('titulo');
@@ -170,19 +178,19 @@ function initValidadorLibro() {
 
     if (campoTitulo) {
       const titulo = typeof campoTitulo.value === 'string' ? campoTitulo.value.trim() : '';
-      if (titulo === '' || !isNaN(titulo)) {
-        errores.push('Introduce un título válido y que no sea solo numérico.');
-      } else if (titulo.length < 2 || titulo.length > 200) {
-        errores.push('El título debe tener entre 2 y 200 caracteres.');
+      if (titulo === '') {
+        errores.push('El título del libro es obligatorio.');
+      } else if (titulo.length > 255) {
+        errores.push('El título no puede superar los 255 caracteres.');
       }
     }
 
     if (campoAutor) {
       const autor = typeof campoAutor.value === 'string' ? campoAutor.value.trim() : '';
-      if (autor === '' || !isNaN(autor) || /\d/.test(autor)) {
-        errores.push('Introduce el nombre del autor o autora y que no contenga números.');
-      } else if (autor.length < 2 || autor.length > 120) {
-        errores.push('El nombre del autor debe tener entre 2 y 120 caracteres.');
+      if (autor === '') {
+        errores.push('El autor o autora es obligatorio.');
+      } else if (autor.length > 150) {
+        errores.push('El nombre del autor no puede superar los 150 caracteres.');
       }
     }
 

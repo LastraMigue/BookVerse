@@ -1,6 +1,4 @@
 <?php
-// BookVerse — Mis listas de lectura (requiere sesión)
-
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/lista.php';
 
@@ -13,7 +11,6 @@ $mensajeExito = '';
 $mensajeError = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Asegurar sesión activa y operar siempre sobre la lista del usuario autenticado
     exigirSesion(obtenerBaseUrl() . '/views/my-lists.php');
 
     $accion = (string)(filter_input(INPUT_POST, 'accion') ?? '');
@@ -65,24 +62,18 @@ foreach ($listaUsuario as $item) {
 $gruposConfig = [
     'quiero_leer' => [
         'id'          => 'lista-por-leer',
-        'etiqueta'    => 'Tu próxima aventura',
-        'clase_etiq'  => '',
         'titulo'      => 'Por leer',
-        'descripcion' => 'Historias esperando su turno.'
+        'descripcion' => 'Libros que quieres empezar.'
     ],
     'leyendo' => [
         'id'          => 'lista-leyendo',
-        'etiqueta'    => 'Entre páginas',
-        'clase_etiq'  => 'etiqueta-leyendo',
         'titulo'      => 'Leyendo ahora',
-        'descripcion' => 'Una historia para acompañar tus días.'
+        'descripcion' => 'Libros que tienes a medias.'
     ],
     'leido' => [
         'id'          => 'lista-leido',
-        'etiqueta'    => 'Historias completadas',
-        'clase_etiq'  => 'etiqueta-favoritos',
         'titulo'      => 'Leídos',
-        'descripcion' => 'Libros que ya forman parte de tu recorrido.'
+        'descripcion' => 'Libros que ya terminaste.'
     ]
 ];
 
@@ -96,61 +87,51 @@ $totalGuardados = count($listaUsuario);
     <meta name="description" content="Organiza tus próximas lecturas y vuelve a los libros que más te gustan en BookVerse.">
     <title>Mis listas | BookVerse</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/styles.css?v=<?= filemtime(__DIR__ . '/../css/styles.css') ?>">
+    <link rel="stylesheet" href="../css/base/dark.css?v=<?= filemtime(__DIR__ . '/../css/base/dark.css') ?>">
+    <script src="../assets/js/theme.js?v=<?= filemtime(__DIR__ . '/../assets/js/theme.js') ?>"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script defer src="../form-validations.js"></script>
+    <script defer src="../assets/js/form-validations.js"></script>
 </head>
-<body class="pagina-catalogo pagina-listas">
+<body class="panel-page lists-page">
     <?php include '../includes/navbar.php'; ?>
 
-    <section class="marco-catalogo marco-listas">
-        <main class="panel-catalogo panel-listas">
-            <header class="navegacion-catalogo">
-                <form class="busqueda-catalogo" role="search" action="catalog.php" method="get">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="10.5" cy="10.5" r="6.5"></circle>
-                        <path d="M15.5 15.5L20 20"></path>
-                    </svg>
-                    <input type="search" name="q" aria-label="Buscar libros" placeholder="Buscar por título o autor">
-                </form>
-            </header>
+    <section class="shell">
+        <main class="panel">
+            <?php
+            $banner = [
+                'id'     => 'titulo-listas',
+                'rotulo' => 'Tu espacio lector',
+                'titulo' => 'Mis listas',
+                'texto'  => 'Organiza tus lecturas por estado: por leer, leyendo ahora o leídos.',
+                'datos'  => [
+                    [count($listasAgrupadas['quiero_leer']), 'por leer'],
+                    [count($listasAgrupadas['leyendo']), 'leyendo ahora'],
+                    [count($listasAgrupadas['leido']), 'leídos'],
+                ],
+                'accion' => ['catalog.php', 'Buscar libros en el catálogo'],
+            ];
+            include '../includes/banner.php';
+            ?>
 
-            <div class="cuerpo-listas">
-                <aside class="barra-lateral-biblioteca">
-                    <p class="rotulo-biblioteca">BookVerse</p>
+            <div class="panel-body">
+                <aside class="sidebar">
                     <h2>Tu biblioteca</h2>
-                    <p class="descripcion-biblioteca">Un lugar para cada historia.</p>
                     <nav aria-label="Navegar por mis listas">
-                        <a class="seleccionado" href="#todas-las-listas">
-                            <span class="simbolo-menu" aria-hidden="true"></span>
+                        <a class="is-selected" href="#todas-las-listas">
                             <span>Todas mis listas</span>
                             <b><?= $totalGuardados ?></b>
                         </a>
                         <?php foreach ($gruposConfig as $clave => $cfg): ?>
                             <a href="#<?= htmlspecialchars($cfg['id'], ENT_QUOTES, 'UTF-8') ?>">
-                                <span class="simbolo-menu-cuadrado" aria-hidden="true"></span>
                                 <span><?= htmlspecialchars($cfg['titulo'], ENT_QUOTES, 'UTF-8') ?></span>
                                 <b><?= count($listasAgrupadas[$clave]) ?></b>
                             </a>
                         <?php endforeach; ?>
                     </nav>
-                    <div class="invitacion-listas">
-                        <span aria-hidden="true"></span>
-                        <p>¿Buscas una nueva lectura?</p>
-                        <a href="catalog.php">Explorar el catálogo <span aria-hidden="true"></span></a>
-                    </div>
                 </aside>
 
-                <section class="contenido-listas" id="todas-las-listas" aria-labelledby="titulo-listas">
-                    <div class="encabezado-listas">
-                        <div>
-                            <p class="rotulo-listas">Tu espacio lector</p>
-                            <h1 id="titulo-listas">Mis listas</h1>
-                            <small>Organiza tus lecturas por estado: por leer, leyendo ahora o leídos.</small>
-                        </div>
-                        <a class="boton-descubrir-listas" href="catalog.php"><span aria-hidden="true"></span> Encontrar libros</a>
-                    </div>
-
+                <section class="panel-main" id="todas-las-listas" aria-label="Tus listas de lectura">
                     <?php if ($mensajeExito !== ''): ?>
                         <div class="alert alert-success" role="alert">
                             <?= htmlspecialchars($mensajeExito, ENT_QUOTES, 'UTF-8') ?>
@@ -163,44 +144,33 @@ $totalGuardados = count($listaUsuario);
                         </div>
                     <?php endif; ?>
 
-                    <div class="resumen-listas" aria-label="Resumen de tus listas">
-                        <div><strong><?= count($listasAgrupadas['quiero_leer']) ?></strong><span>por leer</span></div>
-                        <div><strong><?= count($listasAgrupadas['leyendo']) ?></strong><span>leyendo ahora</span></div>
-                        <div><strong><?= count($listasAgrupadas['leido']) ?></strong><span>leídos</span></div>
-                        <p><?= $totalGuardados ?> libros en total</p>
-                    </div>
-
-                    <div class="cuadricula-listas">
+                    <div class="list-grid">
                         <?php foreach ($gruposConfig as $claveEstado => $cfg): ?>
                             <?php $librosGrupo = $listasAgrupadas[$claveEstado]; ?>
-                            <article class="tarjeta-lista" id="<?= htmlspecialchars($cfg['id'], ENT_QUOTES, 'UTF-8') ?>">
-                                <header class="encabezado-tarjeta-lista">
+                            <article class="box" id="<?= htmlspecialchars($cfg['id'], ENT_QUOTES, 'UTF-8') ?>">
+                                <header class="list-card-header d-flex align-items-start justify-content-between gap-2 mb-3">
                                     <div>
-                                        <span class="etiqueta-lista <?= htmlspecialchars($cfg['clase_etiq'], ENT_QUOTES, 'UTF-8') ?>">
-                                            <?= htmlspecialchars($cfg['etiqueta'], ENT_QUOTES, 'UTF-8') ?>
-                                        </span>
                                         <h2><?= htmlspecialchars($cfg['titulo'], ENT_QUOTES, 'UTF-8') ?></h2>
                                         <p><?= htmlspecialchars($cfg['descripcion'], ENT_QUOTES, 'UTF-8') ?></p>
                                     </div>
-                                    <span class="cantidad-lista"><?= count($librosGrupo) ?> <?= count($librosGrupo) === 1 ? 'libro' : 'libros' ?></span>
+                                    <span class="tag"><?= count($librosGrupo) ?> <?= count($librosGrupo) === 1 ? 'libro' : 'libros' ?></span>
                                 </header>
 
-                                <div class="libros-lista">
+                                <div class="list-books">
                                     <?php if (empty($librosGrupo)): ?>
-                                        <p class="text-muted small mb-0">No tienes libros en esta lista todavía.</p>
+                                        <p class="text-muted small mb-0">Esta lista está vacía. Añade libros desde su ficha en el catálogo.</p>
                                     <?php else: ?>
                                         <?php foreach ($librosGrupo as $item): ?>
-                                            <div class="border rounded p-2 mb-2 bg-white">
-                                                <a class="libro-lista mb-2" href="book.php?id=<?= (int)$item['libro_id'] ?>">
-                                                    <img class="portada-miniatura" src="../assets/img/bv_1_libro_cerrado.svg" alt="">
-                                                    <span class="datos-miniatura">
+                                            <div class="list-item">
+                                                <a class="list-book" href="book.php?id=<?= (int)$item['libro_id'] ?>">
+                                                    <img class="cover-thumbnail" src="../assets/img/bv_1_libro_cerra.svg" alt="">
+                                                    <span class="thumbnail-info">
                                                         <strong><?= htmlspecialchars($item['titulo'], ENT_QUOTES, 'UTF-8') ?></strong>
                                                         <small><?= htmlspecialchars($item['autor'], ENT_QUOTES, 'UTF-8') ?></small>
                                                     </span>
-                                                    <span class="flecha-libro-lista" aria-hidden="true">↗</span>
                                                 </a>
-                                                <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between pt-1">
-                                                    <form method="post" action="my-lists.php" class="d-flex gap-1 align-items-center">
+                                                <div class="list-actions d-flex align-items-center gap-2">
+                                                    <form method="post" action="my-lists.php" class="d-flex gap-1 align-items-center" data-autoguardar>
                                                         <input type="hidden" name="accion" value="cambiar_estado">
                                                         <input type="hidden" name="libro_id" value="<?= (int)$item['libro_id'] ?>">
                                                         <select name="estado" class="form-select form-select-sm" aria-label="Cambiar estado de <?= htmlspecialchars($item['titulo'], ENT_QUOTES, 'UTF-8') ?>">
@@ -208,12 +178,12 @@ $totalGuardados = count($listaUsuario);
                                                             <option value="leyendo" <?= $item['estado'] === 'leyendo' ? 'selected' : '' ?>>Leyendo ahora</option>
                                                             <option value="leido" <?= $item['estado'] === 'leido' ? 'selected' : '' ?>>Leído</option>
                                                         </select>
-                                                        <button type="submit" class="btn btn-sm btn-outline-primary">Guardar</button>
+                                                        <noscript><button type="submit" class="btn btn-sm btn-line">Guardar</button></noscript>
                                                     </form>
                                                     <form method="post" action="my-lists.php" data-confirm="¿Quitar este libro de tu lista?">
                                                         <input type="hidden" name="accion" value="eliminar_lista">
                                                         <input type="hidden" name="libro_id" value="<?= (int)$item['libro_id'] ?>">
-                                                        <button type="submit" class="btn btn-sm btn-outline-danger">Quitar</button>
+                                                        <button type="submit" class="btn btn-sm btn-danger-solid">Quitar</button>
                                                     </form>
                                                 </div>
                                             </div>
@@ -222,19 +192,11 @@ $totalGuardados = count($listaUsuario);
                                 </div>
                             </article>
                         <?php endforeach; ?>
-
-                        <aside class="aviso-listas">
-                            <span class="icono-aviso-listas" aria-hidden="true"></span>
-                            <div>
-                                <h2>Tu biblioteca puede seguir creciendo</h2>
-                                <p>Explora el catálogo y encuentra nuevas historias para añadir a tus listas.</p>
-                            </div>
-                            <a href="catalog.php">Ver catálogo <span aria-hidden="true"></span></a>
-                        </aside>
                     </div>
                 </section>
             </div>
         </main>
     </section>
+    <?php include '../includes/footer.php'; ?>
 </body>
 </html>

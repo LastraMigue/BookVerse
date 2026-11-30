@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     const sonido = new Audio('../assets/audio/sonidopaginacion.mp3');
 
-    document.querySelectorAll('.enlace-tarjeta-libro').forEach((enlace) => {
+    document.querySelectorAll('.book-card-link').forEach((enlace) => {
         enlace.addEventListener('click', (evento) => {
             evento.preventDefault();
             sonido.currentTime = 0;

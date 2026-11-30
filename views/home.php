@@ -1,6 +1,4 @@
 <?php
-// BookVerse — Página de inicio
-
 require_once __DIR__ . '/../includes/auth.php';
 ?>
 <!DOCTYPE html>
@@ -8,99 +6,78 @@ require_once __DIR__ . '/../includes/auth.php';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Descubre tu próxima lectura en BookVerse: explora libros, guarda tus favoritos y comparte tu pasión por las historias.">
-    <title>BookVerse | Un universo de historias</title>
-    <!-- Bootstrap -->
+    <meta name="description" content="Busca libros, guárdalos en tus listas de lectura y propón títulos nuevos. Un moderador revisa cada propuesta antes de publicarla.">
+    <title>BookVerse | Catálogo de libros de la comunidad</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/styles.css?v=<?= filemtime(__DIR__ . '/../css/styles.css') ?>">
+    <link rel="stylesheet" href="../css/base/dark.css?v=<?= filemtime(__DIR__ . '/../css/base/dark.css') ?>">
+    <script src="../assets/js/theme.js?v=<?= filemtime(__DIR__ . '/../assets/js/theme.js') ?>"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
-<body class="pagina-inicio">
+<body class="home-page">
     <?php include '../includes/navbar.php'; ?>
 
     <main>
-        <section class="hero-inicio" aria-labelledby="titulo-inicio">
-            <img class="imagen-fondo-hero" src="../assets/img/madera-hero.webp" alt="" aria-hidden="true">
-            <div class="contenido-hero">
-                <p class="rotulo-inicio"><span aria-hidden="true"></span> Tu próxima aventura empieza aquí</p>
-                <h1 id="titulo-inicio">Hay historias que te encuentran. <em>Encuentra la tuya.</em></h1>
-                <p class="descripcion-hero">Explora nuevos mundos, descubre libros que te emocionen y crea un rincón para cada lectura. Tu próxima historia favorita te está esperando.</p>
-                <form class="formulario-busqueda-inicio" role="search" action="catalog.php" method="get">
+        <section class="home-hero" aria-labelledby="titulo-inicio">
+            <img class="hero-background" src="../assets/img/madera-hero.webp" alt="" width="1920" height="800" fetchpriority="high">
+            <div class="hero-content">
+                <p class="eyebrow">Catálogo hecho por sus lectores</p>
+                <h1 id="titulo-inicio">Libros propuestos <em>por sus lectores.</em></h1>
+                <p class="lead-text hero-description">Busca por título o autor, guarda lo que quieres leer en tus listas y propón los libros que faltan. Un moderador revisa cada propuesta antes de que entre en el catálogo.</p>
+                <form class="hero-search-form" role="search" action="catalog.php" method="get">
                     <label class="visually-hidden" for="busqueda-inicio">Buscar libros por título o autor</label>
-                    <input class="form-control" id="busqueda-inicio" name="q" type="search" placeholder="¿Qué historia te apetece hoy?">
-                    <button class="btn boton-busqueda-inicio" type="submit" aria-label="Buscar en el catálogo">⌕</button>
+                    <input class="form-control" id="busqueda-inicio" name="q" type="search" placeholder="Busca por título o autor">
+                    <button class="hero-search-button" type="submit" aria-label="Buscar en el catálogo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></button>
                 </form>
-                <div class="acciones-hero">
-                    <a class="btn boton-hero-principal" href="catalog.php">Explorar el catálogo <span aria-hidden="true"></span></a>
-                    <a class="boton-hero-secundario" href="../auth/register.php">Únete a BookVerse</a>
+                <div class="hero-actions d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center gap-3 mt-3">
+                    <a class="btn btn-gold" href="catalog.php">Ver el catálogo</a>
+                    <a class="btn btn-ghost" href="../auth/register.php">Crear una cuenta</a>
                 </div>
-                <p class="sello-lectura"><span aria-hidden="true"></span> Un lugar para quienes siempre quieren leer una página más</p>
-                
             </div>
-             <div  class="video-hero" aria-hidden="true"> 
-                    <video class="video" class="w-100" controls autoplay muted loop playsinline>
-                        <source src="../assets/video/Videopresentacion.mp4" type="video/mp4">
-                    </video>
-                </div>  
-
-           
-           
+            <div class="hero-video">
+                <video class="video w-100" width="1280" height="720" controls autoplay muted loop playsinline aria-label="Vídeo de presentación de BookVerse">
+                    <source src="../assets/video/Videopresentacion.mp4" type="video/mp4">
+                </video>
+            </div>
         </section>
 
-        <section class="seccion-descubre container" aria-labelledby="titulo-descubre">
-            <div class="encabezado-seccion-inicio">
-                <p class="rotulo-inicio">Tu espacio lector</p>
-                <h2 id="titulo-descubre">Las buenas historias se disfrutan más <em>a tu manera.</em></h2>
-                <p>BookVerse te ayuda a convertir cada lectura en parte de tu propia historia.</p>
+        <section class="discover-section container" aria-labelledby="titulo-descubre">
+            <div class="home-section-header">
+                <h2 class="section-title" id="titulo-descubre">Qué puedes hacer en BookVerse</h2>
             </div>
             <div class="row g-3">
                 <div class="col-12 col-md-4">
-                    <article class="tarjeta-descubre h-100">
-                        <span class="icono-descubre" aria-hidden="true"></span>
-                        <h3>Descubre algo nuevo</h3>
-                        <p>Déjate llevar por el catálogo y encuentra libros para cada estado de ánimo.</p>
-                        <a href="catalog.php">Explorar libros <span aria-hidden="true"></span></a>
+                    <article class="box h-100">
+                        <h3>Buscar en el catálogo</h3>
+                        <p>Filtra por género o busca por título y autor. Cada ficha tiene la descripción del libro y las reseñas de otros lectores.</p>
+                        <a href="catalog.php">Ir al catálogo</a>
                     </article>
                 </div>
                 <div class="col-12 col-md-4">
-                    <article class="tarjeta-descubre h-100">
-                        <span class="icono-descubre" aria-hidden="true"></span>
-                        <h3>Haz sitio a tus lecturas</h3>
-                        <p>Guarda los títulos que te interesan y organiza lo que quieres leer.</p>
-                        <a href="my-lists.php">Ver mis listas <span aria-hidden="true"></span></a>
+                    <article class="box h-100">
+                        <h3>Organizar tus lecturas</h3>
+                        <p>Guarda cada libro como «por leer», «leyendo» o «leído» y cámbialo de lista cuando avances.</p>
+                        <a href="my-lists.php">Ver mis listas</a>
                     </article>
                 </div>
                 <div class="col-12 col-md-4">
-                    <article class="tarjeta-descubre h-100">
-                        <span class="icono-descubre" aria-hidden="true"></span>
-                        <h3>Comparte tu pasión</h3>
-                        <p>Participa en una comunidad donde cada libro abre una conversación.</p>
-                        <a href="../auth/register.php">Forma parte <span aria-hidden="true"></span></a>
+                    <article class="box h-100">
+                        <h3>Proponer un libro</h3>
+                        <p>Si un libro no está en el catálogo, envía su título, autor e ISBN. Aparece en cuanto un moderador lo aprueba.</p>
+                        <a href="book-form.php">Proponer un libro</a>
                     </article>
                 </div>
             </div>
-           
         </section>
-         
 
-        <section style="padding: 34px 20px 40px;">
-
-            <div class="encabezado-seccion-inicio">
-                
-                <h2 id="titulo-descubre">Ambiente de lectura<br> <em>a tu manera.</em></h2>
-                <br>
-                <audio src="../assets/audio/sonidoambiente.mp3" controls loop preload="metadata"
-                    style="display: block; width: 100%;"></audio>
+        <section class="ambient-section" aria-labelledby="titulo-ambiente">
+            <div class="home-section-header">
+                <h2 class="section-title" id="titulo-ambiente">Sonido ambiente</h2>
+                <p>Ponlo de fondo mientras lees.</p>
+                <audio class="d-block w-100" src="../assets/audio/sonidoambiente.mp3" controls loop preload="metadata" aria-labelledby="titulo-ambiente"></audio>
             </div>
         </section>
-        
-
     </main>
-
-    <footer class="pie-inicio">
-        <a class="marca-inicio" href="home.php"><span class="icono-marca" aria-hidden="true"></span><span>Book<span class="marca-resaltada">Verse</span></span></a>
-        <p>Un universo de historias, a un libro de distancia.</p>
-        <a href="catalog.php">Encuentra tu próxima lectura <span aria-hidden="true">→</span></a>
-    </footer>
+    <?php include '../includes/footer.php'; ?>
 </body>
 </html>
