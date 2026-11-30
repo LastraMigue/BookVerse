@@ -3,6 +3,8 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/libros.php';
 require_once __DIR__ . '/../includes/resenas.php';
 
+verificarAccesoPaginaPublica();
+
 // Filtros que llegan por GET: título (q), género y autor. Se pueden combinar.
 $busqueda = trim($_GET['q'] ?? '');
 $autorFiltro = trim($_GET['autor'] ?? '');

@@ -64,8 +64,6 @@ Cuentas ficticias del `schema.sql`, cifradas con BCRYPT:
 |---|---|---|
 | Administrador | `admin@bookverse.local` | `Admin1234!` |
 | Lector | `lector@bookverse.local` | `Lector1234!` |
-| Lector | `clara@bookverse.local` | `Clara1234!` |
-| Lector | `marcos@bookverse.local` | `Marcos1234!` |
 
 El administrador solo ve moderación. No se consigue registrándose: el registro fija `es_admin` a 0.
 

@@ -126,15 +126,15 @@ $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
                     <div class="form-fields col-12 col-lg-7">
                         <h2>Datos del libro</h2>
                         <label class="form-label" for="title">Título</label>
-                        <input class="form-control" id="title" name="titulo" type="text" autocomplete="off" placeholder="Ej.: El nombre del viento" value="<?= htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8') ?>">
+                        <input class="form-control" id="title" name="titulo" type="text" autocomplete="off" placeholder="Ej.: El nombre del viento" value="<?= htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8') ?>" required>
 
                         <label class="form-label" for="author">Autor o autora</label>
-                        <input class="form-control" id="author" name="autor" type="text" autocomplete="off" placeholder="Ej.: Patrick Rothfuss" value="<?= htmlspecialchars($autor, ENT_QUOTES, 'UTF-8') ?>">
+                        <input class="form-control" id="author" name="autor" type="text" autocomplete="off" placeholder="Ej.: Patrick Rothfuss" value="<?= htmlspecialchars($autor, ENT_QUOTES, 'UTF-8') ?>" required>
 
                         <div class="field-row row g-3">
                             <div class="col-12 col-md-6">
                                 <label class="form-label" for="genre">Género</label>
-                                <select class="form-select" id="genre" name="genero_id">
+                                <select class="form-select" id="genre" name="genero_id" required>
                                     <option value="" disabled <?= $generoId === '' ? 'selected' : '' ?>>Elige un género</option>
                                     <?php foreach ($generos as $genero): ?>
                                         <option value="<?= (int)$genero['id'] ?>" <?= (string)$genero['id'] === (string)$generoId ? 'selected' : '' ?>>
@@ -145,12 +145,12 @@ $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label" for="isbn">ISBN</label>
-                                <input class="form-control" id="isbn" name="isbn" type="text" autocomplete="off" maxlength="20" placeholder="Ej.: 978-8401352836" value="<?= htmlspecialchars($isbn, ENT_QUOTES, 'UTF-8') ?>">
+                                <input class="form-control" id="isbn" name="isbn" type="text" autocomplete="off" maxlength="20" placeholder="Ej.: 978-8401352836" value="<?= htmlspecialchars($isbn, ENT_QUOTES, 'UTF-8') ?>" required>
                             </div>
                         </div>
 
                         <label class="form-label" for="description">Descripción</label>
-                        <textarea class="form-control" id="description" name="descripcion" rows="5" maxlength="1500" placeholder="Cuéntales a otros lectores de qué trata..."><?= htmlspecialchars($descripcion, ENT_QUOTES, 'UTF-8') ?></textarea>
+                        <textarea class="form-control" id="description" name="descripcion" rows="5" maxlength="1500" placeholder="Cuéntales a otros lectores de qué trata..." required><?= htmlspecialchars($descripcion, ENT_QUOTES, 'UTF-8') ?></textarea>
                         <small class="char-counter">Hasta 1.500 caracteres. Evita incluir el final de la historia.</small>
                     </div>
                     <div class="cover-column col-12 col-lg-5">
