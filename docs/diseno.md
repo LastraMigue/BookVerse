@@ -15,7 +15,7 @@ Los wireframes y la maqueta de alta fidelidad viven en Figma; las exportaciones 
 ## 1. Público objetivo
 
 Personas aficionadas a la lectura que quieren llevar la cuenta de lo que leen y ver qué opinan
-otras de un libro antes de empezarlo. No se presupone ningún conocimiento técnico.
+otras personas de un libro antes de empezarlo. No se presupone ningún conocimiento técnico.
 
 | Perfil | Qué busca | Qué implica para el diseño |
 |---|---|---|
@@ -31,8 +31,7 @@ El diseño se trabaja en las dos anchuras desde el principio, no solo al final.
 
 ## 2. Navegación
 
-La navegación es tradicional: enlaces y formularios GET/POST, con las páginas generadas por el
-servidor. No hay SPA ni carga parcial con `fetch()`.
+La navegación es tradicional: enlaces y formularios GET/POST, con las páginas generadas por el servidor. No hay SPA ni carga parcial con `fetch()`.
 
 ### Menú según el tipo de cuenta
 
@@ -48,8 +47,7 @@ El `nav.php` cambia según quién tenga la sesión abierta:
 | | Cerrar sesión | |
 
 El administrador **solo** ve Moderación y Cerrar sesión: no es un usuario con permisos añadidos,
-es una cuenta con una única función. Ocultar enlaces no es la protección: el servidor comprueba la
-sesión y el tipo de cuenta en cada página y redirige cuando no corresponde.
+es una cuenta con una única función. Ocultar enlaces no es la protección: el servidor comprueba la sesión y el tipo de cuenta en cada página y redirige cuando no corresponde.
 
 ### Recorridos principales
 
@@ -72,8 +70,7 @@ envío, y un mensaje de confirmación o de error en la página de destino.
 
 ## 3. Vistas y wireframes
 
-Las vistas principales se bocetan primero en baja fidelidad (issue I3-1) y después se maquetan en
-alta fidelidad (issue I3-3), siempre en móvil y escritorio.
+Las vistas principales se bocetan primero en baja fidelidad (issue I3-1) y después se maquetan en alta fidelidad (issue I3-3), siempre en móvil y escritorio.
 
 | Vista | Contenido | Captura |
 |---|---|---|
@@ -124,33 +121,51 @@ Integrante 1:
 
 ### Paleta cromática
 
-*(Pendiente de decidir en el equipo — sección 12 del documento de organización, issue I3-2.
-Requisito: contraste suficiente, comprobado con un medidor de contraste, mínimo AA.)*
+Paleta elegida y comprobada calculando el contraste de los colores de texto, acento y estrellas
+frente a los fondos de cada tema.
 
 | Uso | Variable CSS | Tema claro | Tema oscuro |
 |---|---|---|---|
-| Fondo | `--color-fondo` | *(pendiente)* | *(pendiente)* |
-| Superficie / tarjeta | `--color-superficie` | *(pendiente)* | *(pendiente)* |
-| Texto principal | `--color-texto` | *(pendiente)* | *(pendiente)* |
-| Texto secundario | `--color-texto-suave` | *(pendiente)* | *(pendiente)* |
-| Color de marca | `--color-principal` | *(pendiente)* | *(pendiente)* |
-| Acento / foco | `--color-acento` | *(pendiente)* | *(pendiente)* |
-| Éxito | `--color-exito` | *(pendiente)* | *(pendiente)* |
-| Error | `--color-error` | *(pendiente)* | *(pendiente)* |
-| Estrellas | `--color-estrella` | *(pendiente)* | *(pendiente)* |
+| Fondo | `--color-fondo` | `#f5efe3` | `#1b1714` |
+| Superficie / tarjeta | `--color-superficie` | `#fffdf8` | `#29211b` |
+| Texto principal | `--color-texto` | `#1d1b19` | `#f3e9dc` |
+| Texto secundario | `--color-texto-suave` | `#6f6a60` | `#c2b19e` |
+| Color de marca | `--color-principal` | `#26343a` | `#d6a34d` |
+| Acento / foco | `--color-acento` | `#8e611e` | `#d6a34d` |
+| Éxito | `--color-exito` | `#376244` | `#b6d9bb` |
+| Error | `--color-error` | `#a83232` | `#ff9696` |
+| Estrellas | `--color-estrella` | `#8e611e` | `#f2c230` |
 
-Además, un color por género para las portadas generadas, elegido dentro de la misma paleta y con
-contraste suficiente frente al texto del título.
+El contraste mínimo de estos pares es **4,69:1 en el tema claro** y **6,93:1 en el tema oscuro**.
+Ambos superan el mínimo AA de 4,5:1 para texto normal y el mínimo de 3:1 para elementos no textuales
+([WCAG 2.2, criterios 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+y [1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)).
+
+Cada género tiene un color de portada en ambos temas. Los títulos usan `#1d1b19` sobre las cubiertas
+claras y `#f3e9dc` sobre las oscuras.
+
+| Género | Portada clara | Portada oscura |
+|---|---|---|
+| Ficción contemporánea | `#d8c5a2` | `#493b2c` |
+| Ciencia ficción | `#b3ccd9` | `#263c49` |
+| Fantasía | `#c7b4db` | `#3d2e4b` |
+| Novela negra y policiaca | `#b9c0c2` | `#30383b` |
+| Clásicos universales | `#e0c1a2` | `#4a3528` |
+| Terror y suspense | `#d7aaa5` | `#4b2528` |
+| Ensayo y divulgación | `#c3d4aa` | `#34422a` |
+| Aventuras y juvenil | `#efd18a` | `#4c391c` |
+
+El contraste mínimo entre cada portada y su texto es **8,33:1 en claro** y **8,93:1 en oscuro**,
+superior al mínimo AA de 4,5:1 para texto normal.
 
 ### Tipografías
 
-*(Pendiente — dos tipografías con licencia abierta, por ejemplo de Google Fonts: una para títulos y
-otra para texto corrido.)*
+BookVerse utiliza una familia para los títulos y otra para el texto de lectura y la interfaz:
 
-| Uso | Familia | Pesos |
-|---|---|---|
-| Títulos | *(pendiente)* | *(pendiente)* |
-| Texto | *(pendiente)* | *(pendiente)* |
+| Familia | Uso | Fuente | Licencia | Atribución | Carga |
+|---|---|---|---|---|---|
+| PT Serif | Títulos (h1–h3), texto de los logos SVG y citas | [Google Fonts: PT Serif](https://fonts.google.com/specimen/PT+Serif) | SIL Open Font License 1.1 (ParaType) | No necesita atribución visible; se conserva `OFL.txt` junto a las fuentes | Archivos locales en `assets/fonts/`, declarados con `@font-face` |
+| PT Sans | Texto corrido, interfaz, formularios y botones | [Google Fonts: PT Sans](https://fonts.google.com/specimen/PT+Sans) | SIL Open Font License 1.1 (ParaType) | No necesita atribución visible; se conserva `OFL.txt` junto a las fuentes | Archivos locales en `assets/fonts/`, declarados con `@font-face` |
 
 ### Espaciado y escala
 
@@ -211,11 +226,3 @@ preferencia no sensible; nunca credenciales) y se aplica al cargar la página.
 - Audio y vídeo con controles visibles.
 
 ---
-
-## 9. Pendientes
-
-- [ ] Elegir la paleta cromática y comprobar su contraste (issue I3-2).
-- [ ] Elegir las dos tipografías con licencia abierta (issue I3-2).
-- [ ] Enlazar el Figma de solo lectura en el README y en este documento (issue I3-3).
-- [ ] Exportar las capturas de las vistas a `docs/img/`.
-- [ ] Decidir el color asignado a cada género para las portadas generadas.
