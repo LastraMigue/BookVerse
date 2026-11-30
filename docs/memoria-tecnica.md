@@ -8,6 +8,7 @@ botón, cómo se guardan los datos y cómo se protege la aplicación.
 | 1–4 y 7 — Arquitectura, recorrido de una petición, datos, sesiones y seguridad | Migue (DWS) |
 | 5 — Reseñas, búsqueda y verificación | Antonio |
 | 6 — Cliente frente a servidor | Manuel (DWC) |
+| 8 — Organización del JavaScript, herramientas y depuración | Migue (DWC) |
 
 ---
 
@@ -151,7 +152,7 @@ La idea es sencilla: **el navegador ayuda, el servidor decide.**
 | Generar el HTML | No | Sí |
 
 - `form-validations.js` — valida los formularios con expresiones regulares antes de enviarlos.
-- `theme.js` — cambia entre modo claro y oscuro y recuerda la elección.
+- `theme.js` — cambia entre modo claro y oscuro y guarda la elección en una cookie.
 - `navbar-logo.js` — animación del logotipo.
 - `sonido-pag.js` — sonido de pasar página al abrir un libro.
 
@@ -209,3 +210,111 @@ ficha, publicar reseñas o guardar libros en una lista. Ahora el catálogo y las
 - Cerrar sesión es un enlace normal: otra web podría cerrar la sesión de alguien, aunque no hacer
   nada en su nombre.
 - No hay límite de intentos en el login.
+
+---
+
+## 8. Organización del JavaScript, herramientas y depuración
+
+*(Migue)*
+
+### Patrón módulo
+
+Cada script está envuelto en una función que se ejecuta al cargar y devuelve solo lo que otras
+partes necesitan usar:
+
+```js
+const Formularios = (function () {
+  // Todo lo de aquí dentro (reglas, validador, funciones) es privado
+  function iniciar() { /* … */ }
+  return { iniciar, Validador, Reglas };
+})();
+```
+
+**Por qué:** sin este patrón, cada función y variable del archivo sería global, y dos scripts con
+una función del mismo nombre se pisarían sin avisar. Así cada archivo deja un único nombre en la
+página (`Tema` en `theme.js` y `Formularios` en `form-validations.js`) y el resto queda escondido.
+También deja claro qué parte del código es la «puerta de entrada» de cada archivo.
+
+### El tema guardado en una cookie
+
+`theme.js` guarda la elección de modo claro u oscuro en la cookie `bookverse_tema`, que dura un año.
+Es una preferencia sin datos personales, así que puede guardarse en una cookie sin problema; la
+sesión y la contraseña nunca se guardan así.
+
+- **Guardar:** `document.cookie = "bookverse_tema=dark; max-age=31536000; path=/; SameSite=Lax"`.
+  `max-age` va en segundos, por eso se convierten los días con `Number(dias) * 24 * 60 * 60`.
+- **Leer:** `document.cookie` devuelve todas las cookies juntas (`"a=1; b=2"`). Se separan con
+  `split('; ')` y se recorren con un bucle hasta encontrar `bookverse_tema`.
+- **Comprobar:** solo se acepta `light` o `dark`. Si la cookie no existe o tiene otro valor, se usa
+  el tema del sistema operativo (`window.matchMedia`).
+
+### El objeto `Validador`
+
+Antes, el formulario de acceso y el de propuesta repetían el mismo código: crear la caja de
+errores, pintar la lista, borrarla… Ahora los dos usan un objeto propio, `Validador`, definido con
+`class` en `form-validations.js`.
+
+| Parte | Qué es |
+|---|---|
+| `formulario`, `errores`, `cajaErrores` | Propiedades: el formulario que vigila, la lista de errores encontrados y la caja donde se muestran |
+| `validarCampo(campo, reglas)` | Aplica una lista de reglas a un campo y apunta solo el primer error |
+| `comprobar(condicion, mensaje)` | Para comprobaciones de varios campos, como que las dos contraseñas coincidan |
+| `mostrarErrores()` / `limpiarErrores()` | Crea la lista de errores con `createElement` y `textContent` (nunca HTML en texto) o la esconde |
+| `alEnviar(validar)` | Escucha el evento `submit`; si hay errores, llama a `preventDefault()` y los muestra |
+
+Las reglas están en otro objeto, `Reglas` (`obligatorio`, `longitud`, `minimo`, `maximo` y
+`patron`), para no repetirlas. Por ejemplo, el correo del registro se valida así:
+
+```js
+v.validarCampo(campos.email, [
+  Reglas.obligatorio('El correo electrónico es obligatorio.'),
+  Reglas.patron(PATRON_EMAIL, 'El formato del correo electrónico no es válido.'),
+  Reglas.maximo(150, 'El correo electrónico no puede superar los 150 caracteres.')
+]);
+```
+
+Los mensajes y los límites son los mismos que comprueba PHP, así que el usuario ve el mismo aviso
+lo valide el navegador o el servidor.
+
+### Herramientas
+
+| Herramienta | Para qué se ha usado |
+|---|---|
+| Visual Studio Code | Escribir el código PHP, JavaScript y CSS |
+| XAMPP (Apache, PHP 8.2, MariaDB) y phpMyAdmin | Ejecutar la aplicación en local y gestionar la base de datos |
+| Herramientas de desarrollo de Chrome y Firefox (F12) | Probar y depurar el JavaScript, ver las cookies y revisar la maquetación responsive |
+| Git y GitHub | Control de versiones, ramas por tarea, pull requests y tablero de issues |
+| Validador CSS del W3C | Comprobar las hojas de estilo |
+
+### Cómo se ha depurado
+
+Con las herramientas de desarrollo del navegador (F12):
+
+1. **Consola:** escribir `Tema.actual()` muestra el tema activo, y `Tema.cambiar()` lo cambia sin
+   pulsar el botón. Los errores de JavaScript aparecen aquí en rojo con el archivo y la línea.
+
+   ![Consola con Tema.actual()](img/depuracion-consola.png)
+
+2. **Punto de interrupción:** en la pestaña *Sources* (Chrome) o *Depurador* (Firefox) se abre
+   `form-validations.js` y se pulsa el número de línea de `if (this.hayErrores())`. Al enviar el
+   formulario vacío, la ejecución se para ahí y se puede ver el contenido de `this.errores`.
+
+   ![Punto de interrupción en el validador](img/depuracion-breakpoint.png)
+
+3. **Cookie:** en *Application → Cookies* (Chrome) o *Almacenamiento → Cookies* (Firefox) aparece
+   `bookverse_tema`. Al cambiar el tema, su valor pasa de `light` a `dark`, y sigue ahí al recargar.
+
+   ![Cookie del tema en las herramientas de desarrollo](img/depuracion-cookie.png)
+
+Pruebas hechas con el código final:
+
+| Prueba | Resultado |
+|---|---|
+| Pulsar el botón de tema y recargar la página | El tema se mantiene; la cookie `bookverse_tema` guarda el valor |
+| Enviar el registro vacío | 4 errores: nombre, correo, contraseña y casilla de términos |
+| Registro con nombre de 1 letra, correo sin dominio, contraseña de 7 caracteres y confirmación distinta | 5 errores, uno por problema; el foco vuelve al correo |
+| Propuesta vacía | 5 errores: título, autor, género, ISBN y descripción |
+| Propuesta con título de 256 caracteres, ISBN de 21 y una portada en PDF | Un error por cada problema |
+| Propuesta correcta | Se envía y el servidor la guarda como pendiente |
+| Cancelar el aviso «¿Quitar este libro de tu lista?» | El libro no se quita |
+| Cambiar el estado en «Mis listas» | Se guarda solo, sin pulsar ningún botón |

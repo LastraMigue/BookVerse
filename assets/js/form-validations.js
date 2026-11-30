@@ -1,247 +1,242 @@
-document.addEventListener('DOMContentLoaded', () => {
-  initValidadorAcceso();
-  initValidadorLibro();
-  initConfirmaciones();
-  initAutoguardado();
-});
+// Validación de formularios y pequeños comportamientos de los formularios de BookVerse.
+// Patrón módulo: todo vive dentro de la función y solo se expone iniciar(); así no se crean variables
+// globales que puedan chocar con otros scripts. El servidor vuelve a validar siempre lo mismo.
+const Formularios = (function () {
 
-// En "Mis listas", cambiar el estado en el desplegable guarda el formulario sin pulsar ningún botón
-function initAutoguardado() {
-  document.querySelectorAll('form[data-autosave] select').forEach(desplegable => {
-    desplegable.addEventListener('change', () => desplegable.form.submit());
-  });
-}
-
-// Delegación de eventos para formularios que requieren confirmación antes de enviarse
-function initConfirmaciones() {
-  document.addEventListener('submit', evento => {
-    const formulario = evento.target;
-    if (!(formulario instanceof HTMLFormElement)) return;
-
-    const mensaje = formulario.dataset.confirm;
-    if (mensaje && !window.confirm(mensaje)) {
-      evento.preventDefault();
+  // Reglas reutilizables. Cada una devuelve un objeto { cumple, mensaje } que Validador sabe aplicar.
+  const Reglas = {
+    obligatorio(mensaje) {
+      return { cumple: valor => valor !== '', mensaje };
+    },
+    longitud(min, max, mensaje) {
+      return { cumple: valor => valor.length >= min && valor.length <= max, mensaje };
+    },
+    minimo(min, mensaje) {
+      return { cumple: valor => valor.length >= min, mensaje };
+    },
+    maximo(max, mensaje) {
+      return { cumple: valor => valor.length <= max, mensaje };
+    },
+    patron(expresion, mensaje) {
+      return { cumple: valor => expresion.test(valor), mensaje };
     }
-  });
-}
+  };
 
-// Construye la lista de errores usando nodos DOM seguros en lugar de HTML en texto
-function renderizarListaErrores(cajaErrores, errores) {
-  const ul = document.createElement('ul');
-  ul.className = 'mb-0';
+  const PATRON_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  errores.forEach(error => {
-    const li = document.createElement('li');
-    li.textContent = error;
-    ul.appendChild(li);
-  });
-
-  cajaErrores.replaceChildren(ul);
-}
-
-function initValidadorAcceso() {
-  const formulario = document.querySelector('.auth-page .auth-form');
-  if (!formulario) return;
-
-  const campoNombre = document.getElementById('name');
-  const campoEmail = document.getElementById('email');
-  const campoPassword = document.getElementById('password');
-  const campoConfirmacion = document.getElementById('password-confirm');
-  const campoTerminos = document.getElementById('terms');
-
-  const esRegistro = campoConfirmacion !== null;
-  let cajaErrores = null;
-
-  function mostrarErrores(errores) {
-    if (!cajaErrores) {
-      cajaErrores = document.createElement('div');
-      cajaErrores.className = 'alert alert-danger';
-      cajaErrores.setAttribute('role', 'alert');
-      formulario.parentNode.insertBefore(cajaErrores, formulario);
+  // Objeto propio que guarda los errores de un formulario y sabe mostrarlos.
+  class Validador {
+    constructor(formulario, alMostrarErrores) {
+      this.formulario = formulario;
+      this.errores = [];
+      this.cajaErrores = null;
+      this.alMostrarErrores = alMostrarErrores;
     }
 
-    renderizarListaErrores(cajaErrores, errores);
-    cajaErrores.hidden = false;
-
-    if (campoEmail) {
-      campoEmail.focus();
+    // Texto del campo, recortado salvo que se pida lo contrario (las contraseñas no se recortan)
+    valor(campo, recortar = true) {
+      const texto = String(campo.value ?? '');
+      return recortar ? texto.trim() : texto;
     }
-  }
 
-  function limpiarErrores() {
-    if (cajaErrores) {
-      cajaErrores.hidden = true;
-      cajaErrores.replaceChildren();
-    }
-  }
+    // Aplica las reglas en orden y se queda con el primer error, para no repetir avisos del mismo campo
+    validarCampo(campo, reglas, recortar = true) {
+      if (!campo) return;
 
-  function validar() {
-    const errores = [];
-
-    if (campoNombre) {
-      const nombre = typeof campoNombre.value === 'string' ? campoNombre.value.trim() : '';
-      if (nombre === '') {
-        errores.push('Por favor, introduce tu nombre.');
-      } else if (nombre.length < 2 || nombre.length > 100) {
-        errores.push('El nombre debe tener entre 2 y 100 caracteres.');
+      const valor = this.valor(campo, recortar);
+      for (const regla of reglas) {
+        if (!regla.cumple(valor)) {
+          this.errores.push(regla.mensaje);
+          return;
+        }
       }
     }
 
-    if (campoEmail) {
-      const email = typeof campoEmail.value === 'string' ? campoEmail.value.trim() : '';
-      const formatoInvalido = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-      if (email === '') {
-        errores.push('El correo electrónico es obligatorio.');
-      } else if (formatoInvalido) {
-        errores.push('El formato del correo electrónico no es válido.');
-      } else if (email.length > 150) {
-        errores.push('El correo electrónico no puede superar los 150 caracteres.');
+    // Para comprobaciones que no son de un solo campo (contraseñas iguales, casilla marcada…)
+    comprobar(condicion, mensaje) {
+      if (!condicion) {
+        this.errores.push(mensaje);
       }
     }
 
-    if (campoPassword) {
-      const password = campoPassword.value;
-      if (password === '') {
-        errores.push('La contraseña es obligatoria.');
-      } else if (esRegistro && password.length < 8) {
-        errores.push('La contraseña debe tener al menos 8 caracteres.');
+    hayErrores() {
+      return this.errores.length > 0;
+    }
+
+    // La lista se construye con nodos y textContent, nunca con HTML en texto
+    mostrarErrores() {
+      if (!this.cajaErrores) {
+        this.cajaErrores = document.createElement('div');
+        this.cajaErrores.className = 'alert alert-danger';
+        this.cajaErrores.setAttribute('role', 'alert');
+        this.formulario.parentNode.insertBefore(this.cajaErrores, this.formulario);
+      }
+
+      const lista = document.createElement('ul');
+      lista.className = 'mb-0';
+      this.errores.forEach(error => {
+        const elemento = document.createElement('li');
+        elemento.textContent = error;
+        lista.appendChild(elemento);
+      });
+
+      this.cajaErrores.replaceChildren(lista);
+      this.cajaErrores.hidden = false;
+
+      if (typeof this.alMostrarErrores === 'function') {
+        this.alMostrarErrores(this.cajaErrores);
       }
     }
 
-    if (campoConfirmacion && campoPassword && campoPassword.value !== campoConfirmacion.value) {
-      errores.push('Las contraseñas no coinciden.');
+    limpiarErrores() {
+      this.errores = [];
+      if (this.cajaErrores) {
+        this.cajaErrores.hidden = true;
+        this.cajaErrores.replaceChildren();
+      }
     }
 
-    if (campoTerminos && !campoTerminos.checked) {
-      errores.push('Debes aceptar que guardemos tu nombre y tu correo para crear la cuenta.');
-    }
+    // Engancha la validación al envío: si hay errores, el formulario no se manda
+    alEnviar(validar) {
+      this.formulario.addEventListener('submit', evento => {
+        this.errores = [];
+        validar(this);
 
-    return errores;
+        if (this.hayErrores()) {
+          evento.preventDefault();
+          this.mostrarErrores();
+        } else {
+          this.limpiarErrores();
+        }
+      });
+    }
   }
 
-  formulario.addEventListener('submit', evento => {
-    const errores = validar();
+  // Login y registro comparten formulario; el registro tiene además nombre, confirmación y términos
+  function prepararAcceso() {
+    const formulario = document.querySelector('.auth-page .auth-form');
+    if (!formulario) return;
 
-    if (errores.length > 0) {
-      evento.preventDefault();
-      mostrarErrores(errores);
-    } else {
-      limpiarErrores();
+    const campos = {
+      nombre: document.getElementById('name'),
+      email: document.getElementById('email'),
+      password: document.getElementById('password'),
+      confirmacion: document.getElementById('password-confirm'),
+      terminos: document.getElementById('terms')
+    };
+    const esRegistro = campos.confirmacion !== null;
+
+    const validador = new Validador(formulario, () => campos.email && campos.email.focus());
+
+    validador.alEnviar(v => {
+      v.validarCampo(campos.nombre, [
+        Reglas.obligatorio('Por favor, introduce tu nombre.'),
+        Reglas.longitud(2, 100, 'El nombre debe tener entre 2 y 100 caracteres.')
+      ]);
+
+      v.validarCampo(campos.email, [
+        Reglas.obligatorio('El correo electrónico es obligatorio.'),
+        Reglas.patron(PATRON_EMAIL, 'El formato del correo electrónico no es válido.'),
+        Reglas.maximo(150, 'El correo electrónico no puede superar los 150 caracteres.')
+      ]);
+
+      const reglasPassword = [Reglas.obligatorio('La contraseña es obligatoria.')];
+      if (esRegistro) {
+        reglasPassword.push(Reglas.minimo(8, 'La contraseña debe tener al menos 8 caracteres.'));
+      }
+      v.validarCampo(campos.password, reglasPassword, false);
+
+      if (campos.confirmacion && campos.password) {
+        v.comprobar(campos.password.value === campos.confirmacion.value, 'Las contraseñas no coinciden.');
+      }
+
+      if (campos.terminos) {
+        v.comprobar(campos.terminos.checked, 'Debes aceptar que guardemos tu nombre y tu correo para crear la cuenta.');
+      }
+    });
+
+    // Marca la confirmación en rojo mientras no coincide con la contraseña
+    if (campos.confirmacion && campos.password) {
+      campos.confirmacion.addEventListener('input', () => {
+        const desajuste = campos.confirmacion.value !== '' && campos.confirmacion.value !== campos.password.value;
+        campos.confirmacion.classList.toggle('is-invalid', desajuste);
+      });
     }
-  });
+  }
 
-  if (campoConfirmacion && campoPassword) {
-    campoConfirmacion.addEventListener('input', () => {
-      const desajuste =
-        campoConfirmacion.value !== '' &&
-        campoConfirmacion.value !== campoPassword.value;
-      campoConfirmacion.classList.toggle('is-invalid', desajuste);
+  function prepararLibro() {
+    const formulario = document.querySelector('.form-page #proposal-form');
+    if (!formulario) return;
+
+    const campoPortada = document.getElementById('cover');
+    const FORMATOS_PORTADA = ['image/jpeg', 'image/png', 'image/webp'];
+    const PESO_MAXIMO_MB = 5;
+
+    const validador = new Validador(formulario, caja => caja.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+
+    validador.alEnviar(v => {
+      v.validarCampo(document.getElementById('title'), [
+        Reglas.obligatorio('El título del libro es obligatorio.'),
+        Reglas.maximo(255, 'El título no puede superar los 255 caracteres.')
+      ]);
+      v.validarCampo(document.getElementById('author'), [
+        Reglas.obligatorio('El autor o autora es obligatorio.'),
+        Reglas.maximo(150, 'El nombre del autor no puede superar los 150 caracteres.')
+      ]);
+      v.validarCampo(document.getElementById('genre'), [
+        Reglas.obligatorio('Selecciona un género para el libro.')
+      ]);
+      v.validarCampo(document.getElementById('isbn'), [
+        Reglas.obligatorio('El ISBN es obligatorio.'),
+        Reglas.maximo(20, 'El ISBN no puede superar los 20 caracteres.')
+      ]);
+      v.validarCampo(document.getElementById('description'), [
+        Reglas.obligatorio('La descripción del libro es obligatoria.'),
+        Reglas.maximo(1500, 'La descripción no puede superar los 1500 caracteres.')
+      ]);
+
+      // La portada es opcional: solo se revisa si se ha elegido un archivo
+      if (campoPortada && campoPortada.files && campoPortada.files.length > 0) {
+        const archivo = campoPortada.files[0];
+        const pesoMB = archivo.size / (1024 * 1024);
+
+        if (!FORMATOS_PORTADA.includes(archivo.type)) {
+          v.comprobar(false, 'La portada debe ser una imagen JPG, PNG o WebP.');
+        } else {
+          v.comprobar(pesoMB <= PESO_MAXIMO_MB, `La portada no puede superar los ${PESO_MAXIMO_MB} MB.`);
+        }
+      }
     });
   }
-}
 
-function initValidadorLibro() {
-  const formulario = document.querySelector('.form-page #proposal-form');
-  if (!formulario) return;
+  // Formularios con data-confirm piden confirmación antes de enviarse (por ejemplo, borrar)
+  function prepararConfirmaciones() {
+    document.addEventListener('submit', evento => {
+      const formulario = evento.target;
+      if (!(formulario instanceof HTMLFormElement)) return;
 
-  const campoTitulo = document.getElementById('title');
-  const campoAutor = document.getElementById('author');
-  const campoGenero = document.getElementById('genre');
-  const campoIsbn = document.getElementById('isbn');
-  const campoDescripcion = document.getElementById('description');
-  const campoPortada = document.getElementById('cover');
-
-  let cajaErrores = null;
-
-  function mostrarErrores(errores) {
-    if (!cajaErrores) {
-      cajaErrores = document.createElement('div');
-      cajaErrores.className = 'alert alert-danger';
-      cajaErrores.setAttribute('role', 'alert');
-      formulario.parentNode.insertBefore(cajaErrores, formulario);
-    }
-
-    renderizarListaErrores(cajaErrores, errores);
-    cajaErrores.hidden = false;
-    cajaErrores.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const mensaje = formulario.dataset.confirm;
+      if (mensaje && !window.confirm(mensaje)) {
+        evento.preventDefault();
+      }
+    });
   }
 
-  function limpiarErrores() {
-    if (cajaErrores) {
-      cajaErrores.hidden = true;
-      cajaErrores.replaceChildren();
-    }
+  // En "Mis listas", cambiar el estado en el desplegable guarda el formulario sin pulsar ningún botón
+  function prepararAutoguardado() {
+    document.querySelectorAll('form[data-autosave] select').forEach(desplegable => {
+      desplegable.addEventListener('change', () => desplegable.form.submit());
+    });
   }
 
-  function validar() {
-    const errores = [];
-
-    if (campoTitulo) {
-      const titulo = typeof campoTitulo.value === 'string' ? campoTitulo.value.trim() : '';
-      if (titulo === '') {
-        errores.push('El título del libro es obligatorio.');
-      } else if (titulo.length > 255) {
-        errores.push('El título no puede superar los 255 caracteres.');
-      }
-    }
-
-    if (campoAutor) {
-      const autor = typeof campoAutor.value === 'string' ? campoAutor.value.trim() : '';
-      if (autor === '') {
-        errores.push('El autor o autora es obligatorio.');
-      } else if (autor.length > 150) {
-        errores.push('El nombre del autor no puede superar los 150 caracteres.');
-      }
-    }
-
-    if (campoGenero) {
-      const genero = campoGenero.value.trim();
-      if (genero === '') {
-        errores.push('Selecciona un género para el libro.');
-      }
-    }
-
-    if (campoIsbn) {
-      const isbn = typeof campoIsbn.value === 'string' ? campoIsbn.value.trim() : '';
-      if (isbn === '') {
-        errores.push('El ISBN es obligatorio.');
-      } else if (isbn.length > 20) {
-        errores.push('El ISBN no puede superar los 20 caracteres.');
-      }
-    }
-
-    if (campoDescripcion) {
-      const descripcion = typeof campoDescripcion.value === 'string' ? campoDescripcion.value.trim() : '';
-      if (descripcion === '') {
-        errores.push('La descripción del libro es obligatoria.');
-      } else if (descripcion.length > 1500) {
-        errores.push('La descripción no puede superar los 1500 caracteres.');
-      }
-    }
-
-    if (campoPortada && campoPortada.files && campoPortada.files.length > 0) {
-      const archivo = campoPortada.files[0];
-      const formatosPermitidos = ['image/jpeg', 'image/png', 'image/webp'];
-      const pesoMaximoMB = 5;
-
-      if (!formatosPermitidos.includes(archivo.type)) {
-        errores.push('La portada debe ser una imagen JPG, PNG o WebP.');
-      } else if (archivo.size > pesoMaximoMB * 1024 * 1024) {
-        errores.push(`La portada no puede superar los ${pesoMaximoMB} MB.`);
-      }
-    }
-
-    return errores;
+  function iniciar() {
+    prepararAcceso();
+    prepararLibro();
+    prepararConfirmaciones();
+    prepararAutoguardado();
   }
 
-  formulario.addEventListener('submit', evento => {
-    const errores = validar();
+  return { iniciar, Validador, Reglas };
+})();
 
-    if (errores.length > 0) {
-      evento.preventDefault();
-      mostrarErrores(errores);
-    } else {
-      limpiarErrores();
-    }
-  });
-}
+document.addEventListener('DOMContentLoaded', Formularios.iniciar);
