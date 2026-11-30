@@ -57,7 +57,7 @@ archivo son más de lo necesario: regenerarlo a 620 px de ancho bajaría el peso
 | Archivo | Uso | Autoría | Licencia | Formato | Dimensiones | Peso |
 |---|---|---|---|---|---|---|
 | `assets/img/bv_1_libro_cerra.svg` | Logotipo de la cabecera (`includes/navbar.php`) y primer fotograma de la animación del logo | Manuel Jesús | Propio — uso exclusivo del proyecto | SVG | 310 × 316 px | 1,4 KB |
-| `assets/img/diagrams/diagrama-er.png` | Diagrama entidad-relación en la documentación | Elaboración propia del equipo | Propio | PNG | — | 83 KB |
+| `assets/img/diagrams/diagrama-er.png` | Diagrama entidad-relación en la documentación | Elaboración propia del equipo | Propio | PNG | 1280 × 960 px | 59 KB |
 | `assets/img/wireframes/wireframes-movil/` | 8 wireframes de la versión móvil (`frame1`–`frame8`) | Elaboración propia del equipo (Figma) | Propio | WebP y PNG | — | ~180 KB en total |
 | `assets/img/wireframes/wireframes-pc/` | 9 wireframes de la versión escritorio (`frame1`–`frame9`, incluido el de paleta) | Elaboración propia del equipo (Figma) | Propio | WebP | — | ~140 KB en total |
 

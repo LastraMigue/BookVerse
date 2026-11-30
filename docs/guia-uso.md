@@ -281,7 +281,7 @@ Nombres de archivo actualizados a los del proyecto (`auth/`, `views/`).
 | P-15 | Abrir `views/administration.php` sin sesión | Redirige al login | `exigirAdmin()` en la línea 8 — **INC-01 resuelta** | OK | |
 | P-16 | Abrir `views/administration.php` como lector | Deniega el acceso | `exigirAdmin()` redirige al catálogo — **INC-01 resuelta** | OK | |
 | P-17 | Abrir `views/my-lists.php` sin sesión | Redirige al login con `?redirect=` | `exigirSesion()` al cargar y dentro del POST — **INC-02 resuelta** | OK | |
-| P-18 | Buscar «Dune» desde el catálogo | Resultados filtrados por título | `catalog.php` lee `$_GET['q']` y `obtenerLibrosPublicados()` filtra con `LIKE` sobre título y autor — **INC-04 resuelta** | OK | |
+| P-18 | Buscar «Drácula» desde el catálogo | Resultados filtrados por título | `catalog.php` lee `$_GET['q']` y `obtenerLibrosPublicados()` filtra con `LIKE` sobre título y autor — **INC-04 resuelta** | OK | |
 | P-19 | Buscar desde el hero de inicio | Lleva al catálogo con el término aplicado | **Falla**: `home.php:27` envía por POST y `catalog.php` lee GET. El término se pierde — **INC-05 abierta** | KO | |
 | P-20 | Pulsar un género en el catálogo | Filtra el catálogo por ese género | Cambiado respecto al borrador: ya no es un ancla, es `catalog.php?genero=<id>` y filtra en la consulta | OK | |
 | P-21 | Pulsar una tarjeta del catálogo | Abre la ficha del libro correcto | `book.php?id=<id>`, ya no por ancla. Suena el pasar de página y navega 1,1 s después | OK | |

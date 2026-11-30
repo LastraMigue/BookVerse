@@ -65,8 +65,8 @@ feature/<rol>-<tarea> (ramas de trabajo individual)
    * `style:` para ajustes de maquetación, CSS, formato o espaciado sin alterar lógica (ej. `style: mejora contraste en botones`).
 3. **Pull Requests (PR):**
    * Todo cambio para entrar a `develop` debe realizarse a través de una Pull Request vinculada a su issue correspondiente del tablero Scrumban.
-   * La PR es revisada y aprobada por el **Responsable de Git** (Integrante 1).
-   * Las PR realizadas por el Integrante 1 son revisadas y aprobadas por el **Integrante 2**.
+   * La PR es revisada y aprobada por el **Responsable de Git** (Migue).
+   * Las PR realizadas por Migue son revisadas y aprobadas por **Antonio**.
    * Una vez aprobada y verificada, la rama feature se fusiona en `develop` y puede eliminarse.
 
 ---
