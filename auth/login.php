@@ -1,5 +1,4 @@
 <?php
-// BookVerse — Login
 require_once __DIR__ . '/../includes/auth.php';
 
 redirigirSiAutenticado();
@@ -9,9 +8,9 @@ $email = '';
 $mensajeExito = '';
 
 if (isset($_GET['registro']) && $_GET['registro'] === 'exito') {
-    $mensajeExito = "¡Tu cuenta ha sido creada con éxito! Inicia sesión para comenzar.";
+    $mensajeExito = "Cuenta creada. Ya puedes iniciar sesión.";
 } elseif (isset($_GET['mensaje']) && $_GET['mensaje'] === 'sesion_cerrada') {
-    $mensajeExito = "Has cerrado sesión correctamente. ¡Hasta pronto!";
+    $mensajeExito = "Has cerrado sesión.";
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -40,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     exit;
                 }
 
-                if (!empty($redirect) && strpos($redirect, 'administration.php') === false) {
+                if (!empty($redirect) && esRedireccionInterna($redirect) && strpos($redirect, 'administration.php') === false) {
                     header('Location: ' . $redirect);
                 } else {
                     header('Location: ../views/catalog.php');
@@ -66,29 +65,27 @@ $urlRedirect = filter_input(INPUT_GET, 'redirect', FILTER_SANITIZE_URL);
     <meta name="description" content="Inicia sesión en BookVerse y continúa organizando tus próximas lecturas.">
     <title>Iniciar sesión | BookVerse</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/styles.css?v=<?= filemtime(__DIR__ . '/../css/styles.css') ?>">
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script defer src="../form-validations.js"></script>
+    <script defer src="../assets/js/form-validations.js"></script>
 </head>
-<body class="pagina-acceso">
+<body class="auth-page">
     <?php include '../includes/navbar.php'; ?>
 
-    <main class="marco-acceso">
-        <aside class="panel-bienvenida-acceso">
-            <div class="contenido-bienvenida-acceso">
-                <p class="subtitulo-acceso">Tu rincón entre páginas</p>
-                <h1>Las historias que amas te están esperando.</h1>
-                <p class="texto-bienvenida-acceso">Entra en tu cuenta para volver a tus listas y seguir descubriendo nuevas lecturas.</p>
-                <img src="../assets/img/bv_2_libro_entreabierto.svg" alt="" aria-hidden="true">
+    <main class="auth-frame">
+        <aside class="banner auth-welcome-panel">
+            <div>
+                <p class="eyebrow">BookVerse</p>
+                <h1 class="page-title">Vuelve a tus listas de lectura.</h1>
+                <p class="lead-text">Con tu cuenta puedes guardar libros en tus listas, escribir reseñas y proponer títulos nuevos.</p>
+                <img src="../assets/img/bv_1_libro_cerra.svg" alt="" aria-hidden="true">
             </div>
-            <p class="nota-bienvenida-acceso">Cada libro abre un mundo nuevo.</p>
         </aside>
 
-        <section class="tarjeta-acceso" aria-labelledby="titulo-acceso">
-            <a class="enlace-volver-acceso" href="../views/home.php"> Volver a BookVerse</a>
-            <p class="subtitulo-acceso">Qué bueno tenerte de vuelta</p>
-            <h2 id="titulo-acceso">Inicia sesión</h2>
-            <p class="introduccion-acceso">Accede a tu espacio lector y continúa justo donde lo dejaste.</p>
+        <section class="auth-card" aria-labelledby="titulo-acceso">
+            <a class="auth-back-link" href="../views/home.php">Volver al inicio</a>
+            <h2 class="page-title" id="titulo-acceso">Inicia sesión</h2>
+            <p class="lead-text">Usa el correo con el que te registraste.</p>
 
             <?php if (!empty($mensajeExito)): ?>
                 <div class="alert alert-success" role="alert">
@@ -106,21 +103,22 @@ $urlRedirect = filter_input(INPUT_GET, 'redirect', FILTER_SANITIZE_URL);
                 </div>
             <?php endif; ?>
 
-            <form class="formulario-acceso" action="login.php" method="post" novalidate>
+            <form class="auth-form d-grid gap-2" action="login.php" method="post" novalidate>
                 <?php if (!empty($urlRedirect)): ?>
                     <input type="hidden" name="redirect" value="<?= htmlspecialchars($urlRedirect, ENT_QUOTES, 'UTF-8') ?>">
                 <?php endif; ?>
 
-                <label class="etiqueta-acceso" for="email">Correo electrónico</label>
+                <label class="form-label" for="email">Correo electrónico</label>
                 <input class="form-control" id="email" name="email" type="email" autocomplete="email" placeholder="tu@correo.com" value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>" required>
 
-                <label class="etiqueta-acceso" for="password">Contraseña</label>
+                <label class="form-label" for="password">Contraseña</label>
                 <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" placeholder="Escribe tu contraseña" required>
 
-                <button class="btn boton-acceso" type="submit">Entrar en mi cuenta <span aria-hidden="true">→</span></button>
+                <button class="btn btn-main" type="submit">Entrar</button>
             </form>
-            <p class="enlace-registro">¿Aún no tienes cuenta? <a href="register.php">Únete a BookVerse</a></p>
+            <p class="register-link">¿Aún no tienes cuenta? <a href="register.php">Únete a BookVerse</a></p>
         </section>
     </main>
+    <?php include '../includes/footer.php'; ?>
 </body>
 </html>

@@ -1,6 +1,4 @@
 <?php
-// BookVerse — Catálogo público (solo libros publicados)
-
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/libros.php';
 require_once __DIR__ . '/../includes/resenas.php';
@@ -24,19 +22,27 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
     <meta name="description" content="Explora los libros publicados de BookVerse y encuentra tu próxima lectura favorita.">
     <title>Catálogo de libros | BookVerse</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/styles.css?v=<?= filemtime(__DIR__ . '/../css/styles.css') ?>">
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
-<body class="pagina-catalogo pagina-catalogo-principal">
+<body class="panel-page catalog-page">
     <?php include '../includes/navbar.php'; ?>
 
-    <section class="marco-catalogo">
-        <main class="panel-catalogo">
-            <header class="navegacion-catalogo">
-                <form class="busqueda-catalogo" role="search" action="catalog.php" method="get">
-                    <input type="search" name="q" value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>" aria-label="Buscar libros por título o autor" placeholder="Buscar por título o autor">
-                </form>
-            </header>
+    <section class="shell">
+        <main class="panel">
+            <?php
+            $banner = [
+                'id'     => 'titulo-catalogo',
+                'rotulo' => 'Catálogo',
+                'titulo' => 'Libros publicados',
+                'texto'  => 'Cada libro de esta lista lo propuso un lector y lo aprobó un moderador. Filtra por género o busca por título o autor.',
+                'datos'  => [
+                    [count($librosPublicados), count($librosPublicados) === 1 ? 'libro' : 'libros'],
+                    [count($generos), 'géneros'],
+                ],
+            ];
+            include '../includes/banner.php';
+            ?>
 
             <?php if ($mensajeExito !== ''): ?>
                 <div class="alert alert-success mx-3 mt-3" role="alert">
@@ -44,74 +50,56 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
                 </div>
             <?php endif; ?>
 
-            <section class="presentacion-catalogo" aria-labelledby="titulo-catalogo">
-    <div class="contenido-presentacion-catalogo">
-        <p class="rotulo-catalogo">La biblioteca de BookVerse</p>
-        <h1 id="titulo-catalogo">Una buena historia siempre te encuentra.</h1>
-        <p class="descripcion-presentacion-catalogo">Explora los libros publicados de nuestra comunidad. Elige un género, déjate llevar y descubre qué leer después.</p>
-        <div class="resumen-catalogo">
-            <span><strong><?= count($librosPublicados) ?></strong> libros publicados</span>
-            <span><strong><?= count($generos) ?></strong> géneros disponibles</span>
-        </div>
-    </div>
-
-    <aside class="multimedia-presentacion-catalogo" aria-label="Animación destacada de la biblioteca">
-        <img src="../assets/media/bookverse.gif" alt="Animación de lectura en BookVerse" class="gif-presentacion-catalogo">
-    </aside>
-</section>
-
-            <div class="cuerpo-catalogo">
-                <aside class="barra-lateral-catalogo">
-                    <div class="encabezado-filtros">
+            <div class="panel-body">
+                <aside class="sidebar">
+                    <div class="sidebar-head d-flex align-items-center justify-content-between gap-2 mb-3">
                         <h2>Explora por género</h2>
                         <span><a href="catalog.php">Todos</a></span>
                     </div>
-                    <nav class="enlaces-generos" aria-label="Géneros del catálogo">
+                    <nav aria-label="Géneros del catálogo">
                         <?php foreach ($generos as $genero): ?>
-                            <a href="catalog.php?genero=<?= (int)$genero['id'] ?>" <?= $generoIdFiltro === (int)$genero['id'] ? 'class="fw-bold"' : '' ?>>
+                            <a href="catalog.php?genero=<?= (int)$genero['id'] ?>" <?= $generoIdFiltro === (int)$genero['id'] ? 'class="fw-bold" aria-current="page"' : '' ?>>
                                 <?= htmlspecialchars($genero['nombre'], ENT_QUOTES, 'UTF-8') ?>
                             </a>
                         <?php endforeach; ?>
                     </nav>
-                    <div class="nota-catalogo">
+                    <div class="box box-soft">
                         <p>¿Tienes otro libro en mente?</p>
-                        <a href="book-form.php">Propón un título <span aria-hidden="true">→</span></a>
+                        <a href="book-form.php">Proponer un libro</a>
                     </div>
                 </aside>
 
-                <section class="resultados-catalogo" aria-labelledby="titulo-seleccion">
-                    <div class="encabezado-resultados">
-                        <div>
-                            <p>Empieza a explorar</p>
-                            <h2 id="titulo-seleccion">Historias para descubrir</h2>
-                            <small>Solo se muestran libros aprobados y publicados en el catálogo.</small>
-                        </div>
-                        <span class="etiqueta-seleccion">Catálogo público</span>
+                <section class="panel-main" aria-labelledby="titulo-seleccion">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                        <h2 class="section-title" id="titulo-seleccion"><?= $busqueda !== '' ? 'Resultados para «' . htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') . '»' : 'Todos los libros' ?></h2>
+                        <form class="catalog-search" role="search" action="catalog.php" method="get">
+                            <input class="form-control" type="search" name="q" value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>" aria-label="Buscar libros por título o autor" placeholder="Buscar por título o autor">
+                        </form>
                     </div>
 
                     <?php if (empty($librosPublicados)): ?>
-                        <div class="alert alert-info" role="alert">
-                            No se encontraron libros publicados con los criterios seleccionados.
+                        <div class="alert alert-info" role="status">
+                            No hay libros publicados que coincidan con tu búsqueda o filtro.
+                            <a href="catalog.php">Ver todos los libros</a>
                         </div>
                     <?php else: ?>
-                        <div class="cuadricula-libros">
+                        <div class="book-grid">
                             <?php foreach ($librosPublicados as $libro): ?>
-                                <?php $s = obtenerMediaValoracion($pdo, (int)$libro['id']); ?>
-                                <a class="enlace-tarjeta-libro" href="book.php?id=<?= (int)$libro['id'] ?>">
-                                    <article class="tarjeta-libro">
-                                        <div class="portada-libro portada-viento" role="img" aria-label="Portada de <?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?>">
-                                            <span>BOOKVERSE</span>
+                                <?php $media = $libro['media_valoracion'] !== null ? (float)$libro['media_valoracion'] : null; ?>
+                                <a class="book-card-link" href="book.php?id=<?= (int)$libro['id'] ?>">
+                                    <article class="book-card">
+                                        <div class="book-cover generated-cover" aria-hidden="true">
                                             <strong><?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?></strong>
                                             <small><?= htmlspecialchars($libro['autor'], ENT_QUOTES, 'UTF-8') ?></small>
                                         </div>
-                                        <div class="datos-libro">
-                                            <span class="genero-libro"><?= htmlspecialchars($libro['genero_nombre'], ENT_QUOTES, 'UTF-8') ?></span>
+                                        <div class="book-info">
+                                            <span class="tag"><?= htmlspecialchars($libro['genero_nombre'], ENT_QUOTES, 'UTF-8') ?></span>
                                             <h3><?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?></h3>
-                                            <p class="autor-libro"><?= htmlspecialchars($libro['autor'], ENT_QUOTES, 'UTF-8') ?></p>
-                                            <p class="descripcion-libro"><?= htmlspecialchars($libro['descripcion'], ENT_QUOTES, 'UTF-8') ?></p>
-                                            <div class="valoracion-libro" aria-label="Valoración: <?= htmlspecialchars(renderizarTextoMedia($s['media'], $s['total']), ENT_QUOTES, 'UTF-8') ?>">
-                                                <span aria-hidden="true"><?= renderizarEstrellasVisuales($s['media']) ?></span>
-                                                <b><?= $s['media'] !== null ? number_format($s['media'], 1, ',', '.') : 'Sin valoraciones aún' ?></b>
+                                            <p class="book-author"><?= htmlspecialchars($libro['autor'], ENT_QUOTES, 'UTF-8') ?></p>
+                                            <p class="book-description"><?= htmlspecialchars($libro['descripcion'], ENT_QUOTES, 'UTF-8') ?></p>
+                                            <div class="book-rating">
+                                                <span aria-hidden="true"><?= renderizarEstrellasVisuales($media) ?></span>
+                                                <b><?= htmlspecialchars(renderizarTextoMedia($media, (int)$libro['total_resenas']), ENT_QUOTES, 'UTF-8') ?></b>
                                             </div>
                                         </div>
                                     </article>
@@ -123,5 +111,6 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
             </div>
         </main>
     </section>
+    <?php include '../includes/footer.php'; ?>
 </body>
 </html>

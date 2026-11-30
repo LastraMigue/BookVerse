@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const enlaceMarca = document.querySelector('.navbar-marca');
+    const enlaceMarca = document.querySelector('.navbar-brand-link');
     const imgLogo = enlaceMarca ? enlaceMarca.querySelector('img') : null;
 
     if (!enlaceMarca || !imgLogo) return;
@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const direccion = indiceObjetivo > indiceActual ? 1 : -1;
         indiceActual += direccion;
         imgLogo.setAttribute('src', frames[indiceActual]);
-        imgLogo.classList.toggle('logo-abierto', indiceActual === 2);
+        imgLogo.classList.toggle('logo-open', indiceActual === 2);
 
         if (indiceActual !== indiceObjetivo) {
             temporizador = setTimeout(() => {

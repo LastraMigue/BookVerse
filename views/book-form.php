@@ -1,6 +1,4 @@
 <?php
-// BookVerse — Formulario para proponer un nuevo libro o editar uno publicado (solo admin)
-
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/libros.php';
 
@@ -14,7 +12,7 @@ if ($hayEditParam) {
     // Solo el administrador puede editar libros publicados
     exigirAdmin();
 } else {
-    // Propuesta de libro: exige sesión de lector (si es admin redirige a moderación)
+    // Proponer exige sesión de lector; al administrador se le manda a moderación.
     exigirSesion(obtenerBaseUrl() . '/views/book-form.php');
 }
 
@@ -26,7 +24,6 @@ $isbn = '';
 $generoId = '';
 $descripcion = '';
 
-// Si estamos en modo edición, cargar datos actuales del libro publicado
 if ($hayEditParam) {
     if (!$editId || $editId <= 0) {
         header('Location: administration.php?error=libro_no_encontrado#publicados');
@@ -79,7 +76,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $errores = $resultado['errores'];
 }
 
-$urlVolver = $hayEditParam ? 'administration.php#publicados' : 'catalog.php';
 $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
 ?>
 <!DOCTYPE html>
@@ -90,26 +86,26 @@ $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
     <meta name="description" content="Propón o edita libros en BookVerse.">
     <title><?= htmlspecialchars($tituloPagina, ENT_QUOTES, 'UTF-8') ?> | BookVerse</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/styles.css?v=<?= filemtime(__DIR__ . '/../css/styles.css') ?>">
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script defer src="../form-validations.js"></script>
+    <script defer src="../assets/js/form-validations.js"></script>
 </head>
-<body class="pagina-catalogo pagina-formulario">
+<body class="panel-page form-page">
     <?php include '../includes/navbar.php'; ?>
 
-    <section class="marco-catalogo marco-formulario">
-        <main class="panel-catalogo panel-formulario">
-            <div class="contenido-formulario">
-                <div class="encabezado-formulario">
-                    <div>
-                        <p><?= $hayEditParam ? 'Panel de administración' : 'Entre lectores hacemos crecer la biblioteca' ?></p>
-                        <h1><?= htmlspecialchars($tituloPagina, ENT_QUOTES, 'UTF-8') ?></h1>
-                        <small><?= $hayEditParam ? 'Modifica los datos del libro publicado en el catálogo.' : 'Comparte los datos del libro que te gustaría ver en BookVerse.' ?></small>
-                    </div>
-                    <a class="boton-cerrar-formulario" href="<?= htmlspecialchars($urlVolver, ENT_QUOTES, 'UTF-8') ?>" aria-label="Volver">×</a>
-                </div>
-                <div class="separador-formulario"></div>
+    <section class="shell">
+        <main class="panel">
+            <?php
+            $banner = [
+                'id'     => 'titulo-formulario',
+                'rotulo' => $hayEditParam ? 'Panel de administración' : 'Un moderador revisa cada propuesta',
+                'titulo' => $tituloPagina,
+                'texto'  => $hayEditParam ? 'Modifica los datos del libro publicado en el catálogo.' : 'Comparte los datos del libro que te gustaría ver en BookVerse.',
+            ];
+            include '../includes/banner.php';
+            ?>
 
+            <div class="panel-main">
                 <?php if (!empty($errores)): ?>
                     <div class="alert alert-danger" role="alert">
                         <ul class="mb-0">
@@ -120,23 +116,23 @@ $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
                     </div>
                 <?php endif; ?>
 
-                <form class="formulario-libro row g-4" id="formulario-libro" action="book-form.php<?= $hayEditParam ? '?edit_id=' . (int)$editId : '' ?>" method="post" novalidate>
+                <form class="book-form row g-4" id="formulario-libro" action="book-form.php<?= $hayEditParam ? '?edit_id=' . (int)$editId : '' ?>" method="post" novalidate>
                     <?php if ($hayEditParam): ?>
                         <input type="hidden" name="edit_id" value="<?= (int)$editId ?>">
                     <?php endif; ?>
 
-                    <div class="campos-formulario col-12 col-lg-7">
+                    <div class="form-fields col-12 col-lg-7">
                         <h2>Datos del libro</h2>
-                        <label class="etiqueta-formulario" for="titulo">Título</label>
-                        <input class="campo-texto form-control" id="titulo" name="titulo" type="text" autocomplete="off" placeholder="Ej.: El nombre del viento" value="<?= htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8') ?>" required>
+                        <label class="form-label" for="titulo">Título</label>
+                        <input class="form-control" id="titulo" name="titulo" type="text" autocomplete="off" placeholder="Ej.: El nombre del viento" value="<?= htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8') ?>" required>
 
-                        <label class="etiqueta-formulario" for="autor">Autor o autora</label>
-                        <input class="campo-texto form-control" id="autor" name="autor" type="text" autocomplete="off" placeholder="Ej.: Patrick Rothfuss" value="<?= htmlspecialchars($autor, ENT_QUOTES, 'UTF-8') ?>" required>
+                        <label class="form-label" for="autor">Autor o autora</label>
+                        <input class="form-control" id="autor" name="autor" type="text" autocomplete="off" placeholder="Ej.: Patrick Rothfuss" value="<?= htmlspecialchars($autor, ENT_QUOTES, 'UTF-8') ?>" required>
 
-                        <div class="fila-formulario row g-3">
+                        <div class="field-row row g-3">
                             <div class="col-12 col-md-6">
-                                <label class="etiqueta-formulario" for="genero_id">Género</label>
-                                <select class="campo-texto form-select" id="genero_id" name="genero_id" required>
+                                <label class="form-label" for="genero_id">Género</label>
+                                <select class="form-select" id="genero_id" name="genero_id" required>
                                     <option value="" disabled <?= $generoId === '' ? 'selected' : '' ?>>Elige un género</option>
                                     <?php foreach ($generos as $genero): ?>
                                         <option value="<?= (int)$genero['id'] ?>" <?= (string)$genero['id'] === (string)$generoId ? 'selected' : '' ?>>
@@ -146,39 +142,39 @@ $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
                                 </select>
                             </div>
                             <div class="col-12 col-md-6">
-                                <label class="etiqueta-formulario" for="isbn">ISBN</label>
-                                <input class="campo-texto form-control" id="isbn" name="isbn" type="text" autocomplete="off" maxlength="20" placeholder="Ej.: 978-8401352836" value="<?= htmlspecialchars($isbn, ENT_QUOTES, 'UTF-8') ?>" required>
+                                <label class="form-label" for="isbn">ISBN</label>
+                                <input class="form-control" id="isbn" name="isbn" type="text" autocomplete="off" maxlength="20" placeholder="Ej.: 978-8401352836" value="<?= htmlspecialchars($isbn, ENT_QUOTES, 'UTF-8') ?>" required>
                             </div>
                         </div>
 
-                        <label class="etiqueta-formulario" for="descripcion">Descripción</label>
+                        <label class="form-label" for="descripcion">Descripción</label>
                         <textarea class="form-control" id="descripcion" name="descripcion" rows="5" maxlength="1500" placeholder="Cuéntales a otros lectores de qué trata..." required><?= htmlspecialchars($descripcion, ENT_QUOTES, 'UTF-8') ?></textarea>
-                        <small class="contador-caracteres">Hasta 1.500 caracteres. Evita incluir el final de la historia.</small>
+                        <small class="char-counter">Hasta 1.500 caracteres. Evita incluir el final de la historia.</small>
                     </div>
-                    <div class="columna-portada col-12 col-lg-5">
+                    <div class="cover-column col-12 col-lg-5">
                         <h2>Portada <span>(opcional)</span></h2>
-                        <div class="carga-portada">
-                            <span class="simbolo-carga" aria-hidden="true">↑</span>
+                        <div class="cover-upload">
+                            <span class="upload-icon" aria-hidden="true">↑</span>
                             <strong>Añade una imagen de portada</strong>
                             <small id="ayuda-portada">Formatos admitidos: JPG, PNG o WebP.</small>
-                            <input class="entrada-portada visually-hidden" id="portada" name="portada" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="ayuda-portada">
-                            <label class="boton-seleccionar-portada" for="portada">Seleccionar imagen</label>
+                            <input class="cover-input visually-hidden" id="portada" name="portada" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="ayuda-portada">
+                            <label class="btn btn-line btn-sm" for="portada">Seleccionar imagen</label>
                             <em>No es necesario adjuntar una portada para guardar el libro.</em>
                         </div>
-                        <div class="recomendacion">
+                        <div class="box box-soft">
                             <strong>Un buen consejo</strong>
                             <p>Comprueba el título, el autor y el ISBN antes de guardar.</p>
                         </div>
                     </div>
                 </form>
-                <div class="acciones-formulario">
-                    <a class="btn boton-cancelar-formulario" href="<?= htmlspecialchars($urlVolver, ENT_QUOTES, 'UTF-8') ?>">Cancelar</a>
-                    <button class="btn boton-enviar-formulario" type="submit" form="formulario-libro">
-                        <?= $hayEditParam ? 'Guardar cambios' : 'Enviar propuesta' ?> <span aria-hidden="true">→</span>
+                <div class="form-actions d-flex justify-content-end mt-4 pt-3">
+                    <button class="btn btn-gold" type="submit" form="formulario-libro">
+                        <?= $hayEditParam ? 'Guardar cambios' : 'Enviar propuesta' ?>
                     </button>
                 </div>
             </div>
         </main>
     </section>
+    <?php include '../includes/footer.php'; ?>
 </body>
 </html>

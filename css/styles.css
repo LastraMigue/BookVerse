@@ -1,0 +1,25 @@
+/* Hoja única de BookVerse: es la que enlazan todas las páginas, después de Bootstrap.
+   Va de lo general a lo concreto: base > estructura > componentes > páginas. */
+
+/* 1. Base: variables del sistema de diseño y ajustes de Bootstrap */
+@import url("base/variables.css");
+@import url("base/base.css");
+
+/* 2. Estructura común: cabecera y panel con barra lateral */
+@import url("layout/header.css");
+@import url("layout/panel.css");
+@import url("layout/footer.css");
+
+/* 3. Componentes que comparten todas las páginas */
+@import url("components/typography.css");
+@import url("components/buttons.css");
+@import url("components/boxes.css");
+
+/* 4. Lo propio de cada página */
+@import url("pages/home.css");
+@import url("pages/auth.css");
+@import url("pages/catalog.css");
+@import url("pages/book.css");
+@import url("pages/book-form.css");
+@import url("pages/lists.css");
+@import url("pages/admin.css");

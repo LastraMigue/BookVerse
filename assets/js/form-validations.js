@@ -2,7 +2,16 @@ document.addEventListener('DOMContentLoaded', () => {
   initValidadorAcceso();
   initValidadorLibro();
   initConfirmaciones();
+  initAutoguardado();
 });
+
+// En "Mis listas", cambiar el estado en el desplegable guarda el formulario sin pulsar ningún botón
+function initAutoguardado() {
+  document.querySelectorAll('form[data-autoguardar] select').forEach(desplegable => {
+    desplegable.addEventListener('change', () => desplegable.form.submit());
+  });
+}
+
 // Delegación de eventos para formularios que requieren confirmación antes de enviarse
 function initConfirmaciones() {
   document.addEventListener('submit', evento => {
