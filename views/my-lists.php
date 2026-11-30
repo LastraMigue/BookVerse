@@ -4,6 +4,48 @@
 require_once __DIR__ . '/../includes/auth.php';
 
 exigirSesion(obtenerBaseUrl() . '/views/my-lists.php');
+
+// Cargar la lógica de las listas y los géneros
+require_once __DIR__ . '/../includes/lista.php';
+require_once __DIR__ . '/../includes/libros.php';
+
+// Obtener el ID del usuario autenticado
+$usuarioId = obtenerUsuarioIdSesion();
+
+// Recoger los filtros enviados mediante GET
+$busqueda = trim($_GET['q'] ?? '');
+$autorFiltro = trim($_GET['autor'] ?? '');
+
+$generoIdFiltro = filter_input(INPUT_GET, 'genero', FILTER_VALIDATE_INT);
+
+if ($generoIdFiltro === false || $generoIdFiltro <= 0) {
+    $generoIdFiltro = null;
+}
+
+// Obtener los géneros disponibles
+$generos = obtenerGeneros($pdo);
+
+// Obtener los libros de las listas del usuario aplicando los filtros
+$librosUsuario = obtenerListaUsuario(
+    $pdo,
+    $usuarioId,
+    $busqueda !== '' ? $busqueda : null,
+    $generoIdFiltro,
+    $autorFiltro !== '' ? $autorFiltro : null
+);
+
+// Agrupar los libros según su estado de lectura
+$librosPorEstado = [
+    'quiero_leer' => [],
+    'leyendo' => [],
+    'leido' => []
+];
+
+foreach ($librosUsuario as $libro) {
+    $librosPorEstado[$libro['estado']][] = $libro;
+}
+
+
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -21,12 +63,41 @@ exigirSesion(obtenerBaseUrl() . '/views/my-lists.php');
     <section class="marco-catalogo marco-listas">
         <main class="panel-catalogo panel-listas">
             <header class="navegacion-catalogo">
-                <form class="busqueda-catalogo" role="search" action="catalog.php" method="get">
+                <form class="busqueda-catalogo" role="search" action="my-lists.php" method="get">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <circle cx="10.5" cy="10.5" r="6.5"></circle>
                         <path d="M15.5 15.5L20 20"></path>
                     </svg>
-                    <input type="search" name="q" aria-label="Buscar libros" placeholder="Buscar por título o autor">
+
+                    <input
+                        type="search"
+                        name="q"
+                        aria-label="Buscar por título"
+                        placeholder="Buscar por título"
+                        value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>"
+                    >
+
+                    <select name="genero" aria-label="Filtrar por género">
+                        <option value="">Todos los géneros</option>
+                        <?php foreach ($generos as $genero): ?>
+                            <option
+                                value="<?= (int)$genero['id'] ?>"
+                                <?= $generoIdFiltro === (int)$genero['id'] ? 'selected' : '' ?>
+                            >
+                                <?= htmlspecialchars($genero['nombre'], ENT_QUOTES, 'UTF-8') ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+
+                    <input
+                        type="search"
+                        name="autor"
+                        aria-label="Buscar por autor"
+                        placeholder="Buscar por autor"
+                        value="<?= htmlspecialchars($autorFiltro, ENT_QUOTES, 'UTF-8') ?>"
+                    >
+
+                    <button type="submit">Buscar</button>
                 </form>
             </header>
 
@@ -39,7 +110,7 @@ exigirSesion(obtenerBaseUrl() . '/views/my-lists.php');
                         <a class="seleccionado" href="#todas-las-listas"><span class="simbolo-menu" aria-hidden="true"></span><span>Todas mis listas</span><b>3</b></a>
                         <a href="#lista-por-leer"><span class="simbolo-menu-cuadrado" aria-hidden="true"></span><span>Por leer</span><b>3</b></a>
                         <a href="#lista-leyendo"><span class="simbolo-menu-cuadrado" aria-hidden="true"></span><span>Leyendo ahora</span><b>2</b></a>
-                        <a href="#lista-favoritos"><span class="simbolo-menu-cuadrado" aria-hidden="true"></span><span>Favoritos</span><b>3</b></a>
+                        <a href="#lista-favoritos"><span class="simbolo-menu-cuadrado" aria-hidden="true"></span><span>Leídos</span><b>3</b></a>
                     </nav>
                     <div class="invitacion-listas">
                         <span aria-hidden="true"></span>
@@ -76,21 +147,20 @@ exigirSesion(obtenerBaseUrl() . '/views/my-lists.php');
                                 <span class="cantidad-lista">3 libros</span>
                             </header>
                             <div class="libros-lista">
-                                <a class="libro-lista" href="book.php#el-nombre-del-viento">
-                                    <img class="portada-miniatura" src="../assets/img/bv_1_libro_cerrado.svg" alt="">
-                                    <span class="datos-miniatura"><strong>El nombre del viento</strong><small>Patrick Rothfuss</small></span>
-                                    <span class="flecha-libro-lista" aria-hidden="true">↗</span>
-                                </a>
-                                <a class="libro-lista" href="book.php#dracula">
-                                    <img class="portada-miniatura" src="../assets/img/dracula.webp" alt="">
-                                    <span class="datos-miniatura"><strong>Drácula</strong><small>Bram Stoker</small></span>
-                                    <span class="flecha-libro-lista" aria-hidden="true">↗</span>
-                                </a>
-                                <a class="libro-lista" href="book.php#orgullo-y-prejuicio">
-                                    <img class="portada-miniatura" src="../assets/img/orgullo-y-prejuicio.webp" alt="">
-                                    <span class="datos-miniatura"><strong>Orgullo y prejuicio</strong><small>Jane Austen</small></span>
-                                    <span class="flecha-libro-lista" aria-hidden="true">↗</span>
-                                </a>
+                                <?php if (empty($librosPorEstado['quiero_leer'])): ?>
+                                    <p>No tienes libros pendientes de lectura.</p>
+                                <?php else: ?>
+                                    <?php foreach ($librosPorEstado['quiero_leer'] as $libro): ?>
+                                        <a class="libro-lista" href="book.php?id=<?= (int)$libro['libro_id'] ?>">
+                                            <img class="portada-miniatura" src="../assets/img/bv_1_libro_cerrado.svg" alt="Libro cerrado por defecto">
+                                            <span class="datos-miniatura">
+                                            <strong><?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?></strong>
+                                            <small><?= htmlspecialchars($libro['autor'], ENT_QUOTES, 'UTF-8') ?></small>
+                                            </span>
+                                            <span class="flecha-libro-lista" aria-hidden="true">↗</span>
+                                        </a>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
                             </div>
                         </article>
 
@@ -104,16 +174,20 @@ exigirSesion(obtenerBaseUrl() . '/views/my-lists.php');
                                 <span class="cantidad-lista">2 libros</span>
                             </header>
                             <div class="libros-lista">
-                                <a class="libro-lista" href="book.php#cien-anos-de-soledad">
-                                    <img class="portada-miniatura" src="../assets/img/cien-anos-de-soledad.webp" alt="">
-                                    <span class="datos-miniatura"><strong>Cien años de soledad</strong><small>Gabriel García Márquez</small></span>
-                                    <span class="flecha-libro-lista" aria-hidden="true">↗</span>
-                                </a>
-                                <a class="libro-lista" href="book.php#el-sabueso-de-los-baskerville">
-                                    <img class="portada-miniatura" src="../assets/img/el-sabueso-de-los-baskerville.webp" alt="">
-                                    <span class="datos-miniatura"><strong>El sabueso de los Baskerville</strong><small>Arthur Conan Doyle</small></span>
-                                    <span class="flecha-libro-lista" aria-hidden="true">↗</span>
-                                </a>
+                                <?php if (empty($librosPorEstado['leyendo'])): ?>
+                                    <p>No tienes libros que estés leyendo actualmente.</p>
+                                <?php else: ?>
+                                    <?php foreach ($librosPorEstado['leyendo'] as $libro): ?>
+                                        <a class="libro-lista" href="book.php?id=<?= (int)$libro['libro_id'] ?>">
+                                        <img class="portada-miniatura" src="../assets/img/bv_1_libro_cerrado.svg" alt="Libro cerrado por defecto">
+                                        <span class="datos-miniatura">
+                                        <strong><?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?></strong>
+                                        <small><?= htmlspecialchars($libro['autor'], ENT_QUOTES, 'UTF-8') ?></small>
+                                        </span>
+                                        <span class="flecha-libro-lista" aria-hidden="true">↗</span>
+                                        </a>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
                             </div>
                         </article>
 
@@ -121,30 +195,30 @@ exigirSesion(obtenerBaseUrl() . '/views/my-lists.php');
                             <header class="encabezado-tarjeta-lista">
                                 <div>
                                     <span class="etiqueta-lista etiqueta-favoritos">Para volver siempre</span>
-                                    <h2>Favoritos</h2>
+                                    <h2>Leídos</h2>
                                     <p>Libros que merecen un lugar especial.</p>
                                 </div>
                                 <span class="cantidad-lista">3 libros</span>
                             </header>
-                            <div class="libros-lista">
-                                <a class="libro-lista" href="book.php#orgullo-y-prejuicio">
-                                    <img class="portada-miniatura" src="../assets/img/orgullo-y-prejuicio.webp" alt="">
-                                    <span class="datos-miniatura"><strong>Orgullo y prejuicio</strong><small>Jane Austen</small></span>
-                                    <span class="flecha-libro-lista" aria-hidden="true">↗</span>
-                                </a>
-                                <a class="libro-lista" href="book.php#el-sabueso-de-los-baskerville">
-                                    <img class="portada-miniatura" src="../assets/img/el-sabueso-de-los-baskerville.webp" alt="">
-                                    <span class="datos-miniatura"><strong>El sabueso de los Baskerville</strong><small>Arthur Conan Doyle</small></span>
-                                    <span class="flecha-libro-lista" aria-hidden="true">↗</span>
-                                </a>
-                                <a class="libro-lista" href="book.php#dracula">
-                                    <img class="portada-miniatura" src="../assets/img/dracula.webp" alt="">
-                                    <span class="datos-miniatura"><strong>Drácula</strong><small>Bram Stoker</small></span>
-                                    <span class="flecha-libro-lista" aria-hidden="true">↗</span>
-                                </a>
-                            </div>
-                        </article>
+                            
+                        <div class="libros-lista">
+                            <?php if (empty($librosPorEstado['leido'])): ?>
+                                <p>No tienes libros leídos.</p>
+                            <?php else: ?>
+                                <?php foreach ($librosPorEstado['leido'] as $libro): ?>
+                                    <a class="libro-lista" href="book.php?id=<?= (int)$libro['libro_id'] ?>">
+                                        <img class="portada-miniatura" src="../assets/img/bv_1_libro_cerrado.svg" alt="Libro cerrado por defecto">
+                                        <span class="datos-miniatura">
+                                            <strong><?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?></strong>
+                                            <small><?= htmlspecialchars($libro['autor'], ENT_QUOTES, 'UTF-8') ?></small>
+                                        </span>
+                                        <span class="flecha-libro-lista" aria-hidden="true">↗</span>
+                                    </a>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </div>
 
+                        </article>
                         <aside class="aviso-listas">
                             <span class="icono-aviso-listas" aria-hidden="true"></span>
                             <div>
