@@ -1,16 +1,34 @@
 <?php
 // BookVerse — Mis listas de lectura (requiere sesión)
 
+// Incluir autenticación, listas y libros
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/lista.php';
+require_once __DIR__ . '/../includes/libros.php';
 
 exigirSesion(obtenerBaseUrl() . '/views/my-lists.php');
 
+// Verificar que el usuario esté autenticado
 $usuarioActual = obtenerUsuarioAutenticado();
 $usuarioId = (int)$usuarioActual['id'];
 
 $mensajeExito = '';
 $mensajeError = '';
+
+// Recoger los filtros enviados mediante GET (Búsqueda;título, género y autor)
+$busqueda = trim($_GET['q'] ?? '');
+$autorFiltro = trim($_GET['autor'] ?? '');
+
+$generoIdFiltro = filter_input(INPUT_GET, 'genero', FILTER_VALIDATE_INT);
+
+if ($generoIdFiltro === false || $generoIdFiltro <= 0) {
+    $generoIdFiltro = null;
+}
+
+// Obtener los géneros disponibles para el formulario
+$generos = obtenerGeneros($pdo);
+
+
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Asegurar sesión activa y operar siempre sobre la lista del usuario autenticado
@@ -47,7 +65,14 @@ if (isset($_GET['mensaje'])) {
     }
 }
 
-$listaUsuario = obtenerListaUsuario($pdo, $usuarioId);
+// Obtener libros pertenecientes a la lista del usuario por filtros
+$listaUsuario = obtenerListaUsuario(
+    $pdo,
+    $usuarioId,
+    $busqueda !== '' ? $busqueda : null,
+    $generoIdFiltro,
+    $autorFiltro !== '' ? $autorFiltro : null
+);
 
 $listasAgrupadas = [
     'quiero_leer' => [],
