@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Re-verificar rol administrador en el servidor para cada acción POST
     exigirAdmin();
 
-    $accion = $_POST['accion'] ?? '';
+    $accion = (string)(filter_input(INPUT_POST, 'accion') ?? '');
     if ($accion === 'eliminar_libro') {
         $libroId = filter_input(INPUT_POST, 'libro_id', FILTER_VALIDATE_INT);
         if (!$libroId || $libroId <= 0) {
@@ -53,6 +53,8 @@ $librosPublicados = obtenerLibrosPublicados($pdo);
     <title>Administración | BookVerse</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/base.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script defer src="../form-validations.js"></script>
 </head>
 <body class="pagina-catalogo pagina-administracion">
     <?php include '../includes/navbar.php'; ?>
@@ -199,7 +201,7 @@ $librosPublicados = obtenerLibrosPublicados($pdo);
                                     </div>
                                     <div class="acciones-moderacion" aria-label="Acciones para <?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?>">
                                         <a class="boton-moderacion boton-editar text-decoration-none d-inline-flex align-items-center justify-content-center" href="book-form.php?edit_id=<?= (int)$libro['id'] ?>">Editar</a>
-                                        <form method="post" action="administration.php" onsubmit="return confirm('¿Seguro que deseas eliminar este libro? También se borrarán sus reseñas y sus entradas en listas de lectura.');" style="display: inline;">
+                                        <form method="post" action="administration.php" data-confirm="¿Seguro que deseas eliminar este libro? También se borrarán sus reseñas y sus entradas en listas de lectura." class="d-inline">
                                             <input type="hidden" name="accion" value="eliminar_libro">
                                             <input type="hidden" name="libro_id" value="<?= (int)$libro['id'] ?>">
                                             <button class="boton-moderacion boton-eliminar" type="submit">Eliminar</button>
@@ -213,7 +215,5 @@ $librosPublicados = obtenerLibrosPublicados($pdo);
             </div>
         </main>
     </section>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

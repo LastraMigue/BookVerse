@@ -7,17 +7,10 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/conexion.php';
 
-// Devuelve la ruta base del proyecto respecto al DocumentRoot (ej. /Act_servidor/BookVerse)
+// Devuelve la ruta base del proyecto definida en config.php
 function obtenerBaseUrl(): string
 {
-    $docRoot = str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT'] ?? ''));
-    $projectRoot = str_replace('\\', '/', realpath(dirname(__DIR__)));
-
-    if ($docRoot !== '' && strpos($projectRoot, $docRoot) === 0) {
-        return rtrim(substr($projectRoot, strlen($docRoot)), '/');
-    }
-
-    return '';
+    return defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
 }
 
 // Inicia la sesión para un usuario autenticado y regenera el ID de sesión

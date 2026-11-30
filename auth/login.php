@@ -15,8 +15,8 @@ if (isset($_GET['registro']) && $_GET['registro'] === 'exito') {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = trim($_POST['email'] ?? '');
-    $password = $_POST['password'] ?? '';
+    $email = trim((string)(filter_input(INPUT_POST, 'email') ?? ''));
+    $password = (string)(filter_input(INPUT_POST, 'password') ?? '');
     $redirect = filter_input(INPUT_POST, 'redirect', FILTER_SANITIZE_URL);
 
     if (empty($email) || empty($password)) {
@@ -67,6 +67,8 @@ $urlRedirect = filter_input(INPUT_GET, 'redirect', FILTER_SANITIZE_URL);
     <title>Iniciar sesión | BookVerse</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/base.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script defer src="../form-validations.js"></script>
 </head>
 <body class="pagina-acceso">
     <?php include '../includes/navbar.php'; ?>
@@ -120,8 +122,5 @@ $urlRedirect = filter_input(INPUT_GET, 'redirect', FILTER_SANITIZE_URL);
             <p class="enlace-registro">¿Aún no tienes cuenta? <a href="register.php">Únete a BookVerse</a></p>
         </section>
     </main>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../form-validations.js"></script>
 </body>
 </html>
