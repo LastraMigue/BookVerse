@@ -55,6 +55,7 @@ CREATE TABLE `libros` (
   `autor` VARCHAR(150) NOT NULL,
   `isbn` VARCHAR(20) NOT NULL,
   `descripcion` TEXT NOT NULL,
+  `portada` VARCHAR(120) DEFAULT NULL COMMENT 'Nombre del archivo dentro de assets/img/; NULL = portada generada con CSS',
   `genero_id` INT UNSIGNED NOT NULL,
   `creado_por` INT UNSIGNED NOT NULL,
   `estado` ENUM('pendiente', 'publicado', 'rechazado') NOT NULL DEFAULT 'pendiente',
@@ -259,3 +260,12 @@ INSERT INTO `lista_lecturas` (`usuario_id`, `libro_id`, `estado`, `fecha`) VALUE
 (3, 15, 'quiero_leer', '2026-11-12 14:00:00'),
 (4, 5, 'leido', '2026-11-11 16:05:00'),
 (4, 16, 'leyendo', '2026-11-13 10:00:00');
+
+-- ------------------------------------------------------------------------------
+-- Portadas disponibles en assets/img/. El resto de libros usa la portada
+-- generada con CSS a partir de su género.
+-- ------------------------------------------------------------------------------
+UPDATE `libros` SET `portada` = 'cien-anos-de-soledad.webp'        WHERE `id` = 1;
+UPDATE `libros` SET `portada` = 'el-sabueso-de-los-baskerville.webp' WHERE `id` = 5;
+UPDATE `libros` SET `portada` = 'orgullo-y-prejuicio.webp'         WHERE `id` = 6;
+UPDATE `libros` SET `portada` = 'dracula.webp'                     WHERE `id` = 8;

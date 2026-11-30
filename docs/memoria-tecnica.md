@@ -75,7 +75,7 @@ Cinco tablas InnoDB, `utf8mb4_unicode_ci`:
 |---|---|
 | `usuarios` | `email` único; `es_admin` nunca se activa desde el registro |
 | `generos` | `nombre` único |
-| `libros` | `ENUM('pendiente','publicado','rechazado')` por defecto `pendiente`; `isbn` único; FK con `RESTRICT` |
+| `libros` | `ENUM('pendiente','publicado','rechazado')` por defecto `pendiente`; `isbn` único; `portada` opcional con el nombre del archivo; FK con `RESTRICT` |
 | `resenas` | `UNIQUE (usuario_id, libro_id)` y `CHECK (valoracion BETWEEN 1 AND 5)`; FK en cascada |
 | `lista_lecturas` | PK compuesta `(usuario_id, libro_id)`; `ENUM('quiero_leer','leyendo','leido')` |
 

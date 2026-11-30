@@ -197,7 +197,9 @@ $totalGuardados = count($listaCompleta);
                                         <?php foreach ($librosGrupo as $item): ?>
                                             <div class="list-item">
                                                 <a class="list-book" href="book.php?id=<?= (int)$item['libro_id'] ?>">
-                                                    <img class="cover-thumbnail" src="../assets/img/bv_1_libro_cerra.svg" alt="">
+                                                    <img class="cover-thumbnail"
+                                                         src="../assets/img/<?= !empty($item['portada']) ? htmlspecialchars($item['portada'], ENT_QUOTES, 'UTF-8') : 'bv_1_libro_cerra.svg' ?>"
+                                                         alt="" loading="lazy">
                                                     <span class="thumbnail-info">
                                                         <strong><?= htmlspecialchars($item['titulo'], ENT_QUOTES, 'UTF-8') ?></strong>
                                                         <small><?= htmlspecialchars($item['autor'], ENT_QUOTES, 'UTF-8') ?></small>

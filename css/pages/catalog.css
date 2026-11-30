@@ -35,6 +35,14 @@
 }
 
 /* Portada generada con el título mientras no haya imagen */
+/* Portada real del libro; si no la tiene, se dibuja .generated-cover */
+.real-cover {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    display: block;
+    object-fit: cover;
+}
+
 .generated-cover {
     aspect-ratio: 2 / 3;
     display: flex;

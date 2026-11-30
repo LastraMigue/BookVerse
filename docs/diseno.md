@@ -207,11 +207,86 @@ Comprobación obligatoria en dos navegadores y en móvil, contrastando con los w
 - Audio y vídeo con controles visibles; el vídeo arranca silenciado.
 - Se respeta `prefers-reduced-motion` para quien tenga desactivadas las animaciones.
 
+
 ---
 
-## 9. Pendientes
+## 9. Validación CSS (W3C)
 
-- [ ] Decidir y documentar el color asignado a cada género para las portadas.
-- [ ] Maquetar «Mis libros», que tiene wireframe (`frame6-Mis-Libros.webp`) pero no vista.
-- [ ] Exportar a `.webp` los dos wireframes de móvil que siguen en `.png`.
-- [ ] Pasar las hojas de `css/` por el validador del W3C y anotar el resultado.
+Las 17 hojas de `css/` se pasaron por el [validador del W3C](https://jigsaw.w3.org/css-validator/)
+el **30 de noviembre de 2026**, perfil **CSS 3**, medio `all` y avisos activados. Cada archivo se
+envió por separado, porque en entrada directa el validador no sigue los `@import` de `styles.css`.
+
+| Archivo | Errores | Avisos |
+|---|---:|---:|
+| `base/variables.css` | 0 | 0 |
+| `base/base.css` | 0 | 9 |
+| `base/dark.css` | **5** | 1 |
+| `components/boxes.css` | 0 | 12 |
+| `components/buttons.css` | 0 | 1 |
+| `components/typography.css` | 0 | 7 |
+| `layout/footer.css` | 0 | 4 |
+| `layout/header.css` | 0 | 10 |
+| `layout/panel.css` | 0 | 19 |
+| `pages/admin.css` | 0 | 1 |
+| `pages/auth.css` | 0 | 7 |
+| `pages/book-form.css` | 0 | 12 |
+| `pages/book.css` | 0 | 16 |
+| `pages/catalog.css` | 0 | 13 |
+| `pages/home.css` | **4** | 4 |
+| `pages/lists.css` | 0 | 4 |
+| `styles.css` | 0 | 15 |
+| **Total** | **9** | **135** |
+
+### Errores encontrados
+
+Los nueve errores son el mismo caso repetido: **propiedades de presentación de SVG usadas como
+propiedades CSS**.
+
+| Archivo | Líneas | Selector | Propiedades |
+|---|---|---|---|
+| `base/dark.css` | 108–112 | `.theme-toggle svg` | `fill`, `stroke`, `stroke-width`, `stroke-linecap`, `stroke-linejoin` |
+| `pages/home.css` | 89–92 | `.hero-search-button svg` | `fill`, `stroke`, `stroke-width`, `stroke-linecap` |
+
+El validador responde «La propiedad *fill* no existe». No es un error del código: `fill` y `stroke`
+son propiedades CSS válidas **dentro de SVG**, definidas en la especificación de SVG y no en la de
+CSS 3. El perfil CSS 3 del validador no las incluye, así que las marca como desconocidas aunque
+todos los navegadores las apliquen correctamente.
+
+Las tres salidas posibles, para decidirlo en equipo:
+
+1. **Justificarlo y dejarlo como está.** Es lo habitual cuando se da estilo a iconos SVG en línea.
+2. **Pasar esos valores a atributos del propio SVG** (`fill="none" stroke="currentColor"` en el
+   marcado). El validador deja de verlos, pero se pierde el cambio automático de color entre temas,
+   que es justo lo que resuelve `currentColor` desde CSS.
+3. **Validar con el perfil SVG** en lugar de CSS 3, que sí reconoce esas propiedades.
+
+Decisión tomada: **opción 1**, documentada aquí. El estilo de los iconos tiene que cambiar con el
+tema claro u oscuro, y moverlo al marcado obligaría a duplicarlo en cada SVG.
+
+### Avisos
+
+De los 135 avisos, prácticamente todos son el mismo:
+
+> «Due to their dynamic nature, CSS variables are currently not statically checked»
+
+El validador avisa de que no puede comprobar el valor de una `var()` porque se resuelve en tiempo de
+ejecución. Es inevitable en un proyecto construido sobre variables CSS y no indica ningún fallo.
+
+Los 15 avisos de `styles.css` son de otro tipo: «Las hojas de estilo importadas no se comprueban en
+los modos de entrada directa y carga de archivo», uno por cada `@import`. Por eso cada hoja se
+validó por separado.
+
+### Capturas
+
+| Archivo validado | Resultado | Captura |
+|---|---|---|
+| `base/dark.css` | 5 errores (propiedades SVG) y 1 aviso | [ver](img/validacion/validacion-base-dark.jpg) |
+| `pages/home.css` | 4 errores (propiedades SVG) y 4 avisos | [ver](img/validacion/validacion-pages-home.jpg) |
+| `base/variables.css` | Sin errores ni avisos | [ver](img/validacion/validacion-base-variables-sin-errores.jpg) |
+
+Las dos primeras muestran el mismo caso repetido, el de `fill` y `stroke` sobre SVG en línea. La
+tercera se incluye como contraste: un archivo del proyecto que el validador da por CSS 3 válido.
+
+
+---
+

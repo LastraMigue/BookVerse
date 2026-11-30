@@ -7,7 +7,7 @@ require_once __DIR__ . '/conexion.php';
 function obtenerListaUsuario(PDO $pdo, int $usuarioId, ?string $busqueda = null, ?int $generoId = null, ?string $autor = null): array
 {
     try {
-        $sql = "SELECT l.id AS libro_id, l.titulo, l.autor, g.nombre AS genero, ll.estado, ll.fecha
+        $sql = "SELECT l.id AS libro_id, l.titulo, l.autor, l.portada, g.nombre AS genero, ll.estado, ll.fecha
                 FROM lista_lecturas ll
                 INNER JOIN libros l ON ll.libro_id = l.id
                 LEFT JOIN generos g ON l.genero_id = g.id

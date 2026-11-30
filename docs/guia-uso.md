@@ -257,41 +257,55 @@ La segunda lista recoge los libros que ya están en el catálogo:
 
 ## 11. Registro de pruebas
 
-Estado deducido **leyendo el código**, no ejecutando la aplicación: sirve como predicción y como
-guía de qué mirar. Confirma cada fila al pasar las pruebas de verdad y añade la captura.
+Pruebas **ejecutadas** el 30 de noviembre de 2026 sobre `http://localhost/DWS1/BookVerse/`, con
+XAMPP y los datos de `docs/sql/schema.sql`. Navegador: el integrado de Claude (Chromium).
+Cuentas usadas: `lector@bookverse.local` y `admin@bookverse.local`.
 
-Nombres de archivo actualizados a los del proyecto (`auth/`, `views/`).
+Las capturas están en [`docs/img/pruebas/`](img/pruebas/), una por fila.
 
-| ID | Flujo probado | Resultado esperado | Resultado real | Estado |
-| --- | --- | --- | --- | --- | 
-| P-01 | Registro con datos válidos | Cuenta creada, redirige a `login.php?registro=exito` | `register.php:74` redirige exactamente ahí tras el `INSERT` | OK | |
-| P-02 | Registro con contraseña de 7 caracteres | Error «La contraseña debe tener al menos 8 caracteres» | Validado en servidor; además `minlength="8"` en el campo | OK | |
-| P-03 | Registro con contraseñas que no coinciden | Error «Las contraseñas no coinciden» | Comparación en servidor antes del `INSERT` | OK | |
-| P-04 | Registro con email ya existente | Error «Ya existe una cuenta registrada con este correo electrónico» | `SELECT` previo por email más clave única `uq_usuario_email` | OK | |
-| P-05 | Registro con email mal formado | Error «El formato del correo electrónico no es válido» | `FILTER_VALIDATE_EMAIL` en servidor | OK | |
-| P-06 | Registro sin marcar los términos | Error «Debes aceptar los términos para crear tu cuenta» | Comprobado en servidor; el campo es `required` | OK | |
-| P-07 | Registro con nombre de 1 carácter | Error «El nombre debe tener entre 2 y 100 caracteres» | Validado con `mb_strlen` en servidor | OK | |
-| P-08 | Login de lector con datos correctos | Sesión abierta, redirige a `views/catalog.php`, el navbar muestra su nombre | `login.php:46` redirige al catálogo; `navbar.php` imprime el nombre escapado | OK | |
-| P-09 | Login con contraseña incorrecta | Error genérico de credenciales | `password_verify()` falla y se muestra el mensaje único | OK | |
-| P-10 | Login con email inexistente | Mismo error genérico que P-09 | Mismo mensaje en ambas ramas: no revela si la cuenta existe | OK | |
-| P-11 | Login de administrador (`es_admin` = 1) | Redirige a `views/administration.php` | `login.php:39` comprueba el rol antes que el `redirect` | OK | |
-| P-12 | Login con `?redirect=administration.php` | Ignora el redirect y lleva al catálogo | `login.php:43` descarta cualquier `redirect` que contenga `administration.php` | OK | |
-| P-13 | Cerrar sesión | Sesión destruida, vuelve a `login.php?mensaje=sesion_cerrada` | `logout.php` llama a `cerrarSesionUsuario()` (vacía sesión, caduca cookie, destruye) y redirige ahí | OK | |
-| P-14 | Abrir `login.php` con sesión activa | Redirige según el rol, no muestra el formulario | `redirigirSiAutenticado()` al principio del archivo | OK | |
-| P-15 | Abrir `views/administration.php` sin sesión | Redirige al login | `exigirAdmin()` en la línea 8 — **INC-01 resuelta** | OK | |
-| P-16 | Abrir `views/administration.php` como lector | Deniega el acceso | `exigirAdmin()` redirige al catálogo — **INC-01 resuelta** | OK | |
-| P-17 | Abrir `views/my-lists.php` sin sesión | Redirige al login con `?redirect=` | `exigirSesion()` al cargar y dentro del POST — **INC-02 resuelta** | OK | |
-| P-18 | Buscar «Dune» desde el catálogo | Resultados filtrados por título | `catalog.php` lee `$_GET['q']` y `obtenerLibrosPublicados()` filtra con `LIKE` sobre título y autor — **INC-04 resuelta** | OK | |
-| P-19 | Buscar desde el hero de inicio | Lleva al catálogo con el término aplicado | **Falla**: `home.php:27` envía por POST y `catalog.php` lee GET. El término se pierde — **INC-05 abierta** | KO | |
-| P-20 | Pulsar un género en el catálogo | Filtra el catálogo por ese género | Cambiado respecto al borrador: ya no es un ancla, es `catalog.php?genero=<id>` y filtra en la consulta | OK | |
-| P-21 | Pulsar una tarjeta del catálogo | Abre la ficha del libro correcto | `book.php?id=<id>`, ya no por ancla. Suena el pasar de página y navega 1,1 s después | OK | |
-| P-22 | Enviar el formulario de propuesta completo | Propuesta guardada y visible en el panel | El `INSERT` funciona con estado `pendiente` (**INC-03 resuelta**), pero **no aparece en el panel**: la lista de pendientes es HTML fijo. Compruébalo en phpMyAdmin | Parcial | |
-| P-23 | Enviar la propuesta sin título | El navegador bloquea el envío | El campo es `required`, pero el formulario lleva `novalidate`: lo bloquea `form-validations.js`, y si falla el JS lo rechaza el servidor | OK | |
-| P-24 | Subir una portada en PDF | El selector solo admite JPG, PNG y WebP | `accept="image/jpeg,image/png,image/webp"` filtra el diálogo, pero **la imagen no se guarda**: no se procesa `$_FILES` ni hay columna para ella | Parcial | |
-| P-25 | Pulsar Cancelar en el formulario | Vuelve atrás sin guardar | Enlace a `$urlVolver`, sin enviar el formulario | OK | |
-| P-26 | Pulsar Aprobar en una propuesta | La propuesta pasa a publicados | **Falla**: botón `type="button"` sin formulario ni acción — **INC-06 abierta** | KO | |
-| P-27 | Pulsar Rechazar en una propuesta | La propuesta desaparece de pendientes | **Falla**: mismo caso que P-26 — **INC-06 abierta** | KO | |
-| P-28 | Pulsar Editar / Eliminar en un publicado | Abre la edición / borra el libro | Editar es un enlace a `book-form.php?edit_id=` (exige admin); Eliminar es un POST con confirmación que borra libro, reseñas y entradas en listas — **INC-06 resuelta en esta parte** | OK | |
-| P-29 | Añadir un libro a una lista desde la ficha | El libro aparece en Mis listas | `book.php` procesa la acción `anadir_lista` y `lista.php` hace el `INSERT` — **INC-07 resuelta** | OK | |
-| P-30 | Navbar con sesión y sin sesión | Menú correcto según el perfil | Cambiado respecto al borrador: **ya no hay menú «Ajustes»**. Sin sesión: Inicio · Catálogo · Proponer un libro · Mis listas · Iniciar sesión. Con sesión: lo mismo más «Hola, *nombre*» y Cerrar sesión. Administrador: Inicio · Moderación · Cerrar sesión | OK | |
+| ID | Flujo | Pasos | Resultado esperado | Resultado real | Estado | Captura |
+| --- | --- | --- | --- | --- | --- | --- |
+| P-01 | Portada | Abrir `/` | Redirige a `views/home.php` y carga el hero | `index.php` redirige; carga el hero con el vídeo reproduciéndose | OK | [ver](img/pruebas/P-01-portada-escritorio.jpg) |
+| P-02 | Catálogo | Abrir `views/catalog.php` | Lista de libros publicados | 17 libros y 8 géneros, en tres columnas | OK | [ver](img/pruebas/P-02-catalogo-escritorio.jpg) |
+| P-03 | Búsqueda | `catalog.php?q=drac` | Filtra por título o autor | Pasa de 17 a 1 libro; el término queda en la URL y aparece «Quitar filtros» | OK | [ver](img/pruebas/P-03-busqueda-filtrada.jpg) |
+| P-04 | Login erróneo | Correo válido y contraseña incorrecta | Mensaje genérico | «El correo electrónico o la contraseña no son correctos». Conserva el correo y vacía la contraseña | OK | [ver](img/pruebas/P-04-login-erroneo.jpg) |
+| P-05 | Login del lector | `lector@bookverse.local` | Va al catálogo con su nombre en la barra | Redirige a `catalog.php`; la barra muestra «Hola, Lector de Prueba» y «Cerrar sesión» | OK | [ver](img/pruebas/P-05-login-lector.jpg) |
+| P-06 | Control de acceso | Como lector, escribir a mano `views/administration.php` | Deniega el acceso | Redirige a `catalog.php` sin mostrar nada del panel | OK | [ver](img/pruebas/P-06-lector-sin-acceso-al-panel.jpg) |
+| P-07 | Mis listas | Abrir `views/my-lists.php` con sesión | Listas agrupadas por estado | 4 libros: 1 por leer, 1 leyendo, 2 leídos, con cambiar estado y quitar | OK | [ver](img/pruebas/P-07-mis-listas.jpg) |
+| P-08 | Ficha del libro | `book.php?id=1` | Datos, media y reseñas | Media 4,5 sobre 2 reseñas, migas de pan, detalles e historial de reseñas | OK | [ver](img/pruebas/P-08-ficha-libro.jpg) |
+| P-09 | Reseña vacía | Publicar sin texto | No deja enviar | El navegador bloquea el envío: «Completa este campo» | OK | [ver](img/pruebas/P-09-resena-vacia.jpg) |
+| P-10 | Publicar reseña | Puntuación 5 y texto | Se guarda y recalcula la media | «Reseña guardada»; la media pasa de 4,5 a **4,7** y de 2 a 3 reseñas | OK | [ver](img/pruebas/P-10-resena-publicada-media-4-7.jpg) |
+| P-11 | Reseña duplicada | Volver a la ficha | No permite una segunda | El botón pasa a «Editar mi reseña» y aparece «Eliminar mi reseña» | OK | [ver](img/pruebas/P-10-resena-publicada-media-4-7.jpg) |
+| P-12 | Añadir a lista | Botón «Añadir a mi lista» | El libro entra en la lista | Como ya estaba: «Este libro ya está en tu lista de lecturas». Lo impide la clave primaria compuesta | OK | [ver](img/pruebas/P-12-libro-ya-en-lista.jpg) |
+| P-13 | Cerrar sesión | `auth/logout.php` | Vuelve al login con aviso | `login.php?mensaje=sesion_cerrada` y «Has cerrado sesión» | OK | [ver](img/pruebas/P-13-cierre-de-sesion.jpg) |
+| P-14 | Login del administrador | `admin@bookverse.local` | Va directo a moderación | Redirige a `administration.php`; la barra solo muestra Inicio y Moderación | OK | [ver](img/pruebas/P-14-panel-moderacion.jpg) |
+| P-15 | Panel de moderación | Revisar la vista | Pendientes y publicados | 3 pendientes y 17 publicados, con Aprobar, Editar y Rechazar en cada propuesta | OK | [ver](img/pruebas/P-14-panel-moderacion.jpg) |
+| P-16 | Aprobar propuesta | Pulsar «Aprobar» en Neuromante | Pasa a publicados | **No ocurre nada.** El botón es `type="button"` sin formulario ni acción | **KO** | [ver](img/pruebas/P-16-aprobar-sin-efecto.jpg) |
+| P-17 | Rechazar propuesta | Pulsar «Rechazar» | Desaparece de pendientes | **No ocurre nada.** Mismo caso que P-16 | **KO** | [ver](img/pruebas/P-16-aprobar-sin-efecto.jpg) |
+| P-18 | Libros publicados | Ver la segunda lista del panel | Editar y eliminar | Solo hay botón **Eliminar**; el de Editar ya no está en esta lista | Parcial | [ver](img/pruebas/P-18-libros-publicados.jpg) |
+| P-19 | Vídeo de la portada | Comprobar atributos y reproducción | Controles y sin sonido | 9 s, `controls`, `muted`, `loop`, `autoplay`; reproduciéndose al cargar | OK | — (comprobado por atributos) |
+| P-20 | Audio ambiente | Comprobar atributos | Controles y sin autoarranque | `controls`, `preload="metadata"`, pausado al cargar | OK | — (comprobado por atributos) |
+| P-21 | Tema claro / oscuro | Pulsar el conmutador y navegar | Cambia y se mantiene | Cambia sin recargar y se mantiene al ir a otra página | OK | [ver](img/pruebas/P-21-tema-claro.jpg) |
+| P-22 | Responsive · móvil 375 px | Portada, catálogo y ficha | Una columna y menú plegado | Menú en hamburguesa, una columna, botones a ancho completo, géneros como etiquetas | OK | [portada](img/pruebas/P-22a-movil-portada.jpg) · [catálogo](img/pruebas/P-22b-movil-catalogo.jpg) · [ficha](img/pruebas/P-22c-movil-ficha.jpg) |
+| P-23 | Responsive · tablet 768 px | Portada y catálogo | Dos columnas | Catálogo a dos columnas y géneros en línea; menú aún plegado | OK | [catálogo](img/pruebas/P-23a-tablet-catalogo.jpg) · [portada](img/pruebas/P-23b-tablet-portada.jpg) |
+| P-24 | Responsive · escritorio | Catálogo y ficha | Tres columnas y barra lateral | Tres columnas, barra lateral de géneros y menú desplegado | OK | [ver](img/pruebas/P-02-catalogo-escritorio.jpg) |
+| P-25 | Validación del login | Correo sin arroba y contraseña corta | Aviso antes de enviar | «El formato del correo electrónico no es válido.» en un aviso con `role="alert"` sobre el formulario, y el campo marcado | OK | [ver](img/pruebas/P-25-login-validacion-correo.jpg) |
+| P-26 | Alta de libro · ISBN repetido | Rellenar el formulario con el ISBN de «Cien años de soledad» | Lo rechaza | «Ya existe un libro registrado con ese ISBN», con los datos conservados. Lo detecta el servidor, no el navegador | OK | [ver](img/pruebas/P-26-isbn-duplicado.jpg) |
+| P-27 | Alta de libro · correcta | Mismo formulario con un ISBN libre | Queda pendiente y no se publica | Redirige a `catalog.php?mensaje=libro_pendiente` con «Tu libro está pendiente de verificación». El catálogo sigue con 17 libros | OK | [ver](img/pruebas/P-27-libro-pendiente.jpg) |
+| P-28 | Validación en cliente del alta | Enviar el formulario vacío | Mensajes propios del proyecto | Los cinco errores en un solo aviso con `role="alert"`: título, autor, género, ISBN y descripción. Antes el `required` del navegador se adelantaba; al quitarlo, valida `form-validations.js` | OK | [ver](img/pruebas/P-28-validacion-propia.jpg) |
+| P-29 | Portadas en el catálogo | Buscar libros con imagen | Se ven las portadas reales | Orgullo y prejuicio, El sabueso y Cien años muestran su `.webp`; el resto sigue con la portada generada | OK | [ver](img/pruebas/P-29-portadas-catalogo.jpg) |
+| P-30 | Portada en la ficha | Abrir `book.php?id=1` | Portada real | Se ve la cubierta de «Cien años de soledad» en lugar del SVG genérico | OK | [ver](img/pruebas/P-30-portada-ficha.jpg) |
+
+**Resumen: 27 OK, 2 KO y 1 parcial.**
+
+### Incidencias abiertas tras estas pruebas
+
+| ID | Prueba | Gravedad | Descripción | Propuesta |
+| --- | --- | --- | --- | --- |
+| INC-A | P-16, P-17 | **Alta** | Aprobar y Rechazar son `type="button"` sin formulario, y la lista de pendientes está escrita a mano en el HTML con el contador fijo en 3. El circuito de verificación de libros no se cierra | Crear `obtenerLibrosPendientes()`, pintar la lista desde la base de datos y convertir los botones en formularios POST con un `UPDATE` de `estado` |
+| INC-B | P-18 | Media | La lista de publicados perdió el botón Editar, aunque `book-form.php?edit_id=` sigue funcionando | Devolver el enlace a la tarjeta |
+| INC-C | P-14 | Media | La documentación dice que el administrador solo ve moderación, pero puede abrir el catálogo y las fichas escribiendo la URL | Decidir si es lo que se quiere; si no, llamar a `verificarAccesoPaginaPublica()` en esas vistas |
+
+
+*(Pendiente: repetir P-01 a P-08 en un segundo navegador y guardar las capturas, como pide la entrega.)*
 

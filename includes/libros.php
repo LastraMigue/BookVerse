@@ -146,7 +146,7 @@ function proponerLibro(PDO $pdo, array $datos, int $usuarioId): array
 function obtenerLibrosPublicados(PDO $pdo, ?string $busqueda = null, ?int $generoId = null, ?string $autor = null): array
 {
     try {
-        $sql = "SELECT l.id, l.titulo, l.autor, l.isbn, l.descripcion, l.genero_id, l.fecha_envio,
+        $sql = "SELECT l.id, l.titulo, l.autor, l.isbn, l.descripcion, l.portada, l.genero_id, l.fecha_envio,
                        g.nombre AS genero_nombre,
                        r.media AS media_valoracion,
                        COALESCE(r.total, 0) AS total_resenas
@@ -191,7 +191,7 @@ function obtenerLibrosPublicados(PDO $pdo, ?string $busqueda = null, ?int $gener
 function obtenerLibroPublicadoPorId(PDO $pdo, int $libroId): ?array
 {
     try {
-        $sql = "SELECT l.id, l.titulo, l.autor, l.isbn, l.descripcion, l.genero_id, l.fecha_envio,
+        $sql = "SELECT l.id, l.titulo, l.autor, l.isbn, l.descripcion, l.portada, l.genero_id, l.fecha_envio,
                        g.nombre AS genero_nombre
                 FROM libros l
                 INNER JOIN generos g ON l.genero_id = g.id
