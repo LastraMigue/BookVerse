@@ -1,9 +1,8 @@
 <?php
-// BookVerse — Lógica de gestión de reseñas
+// Reseñas: una por usuario y libro, solo sobre libros publicados.
 
 require_once __DIR__ . '/conexion.php';
 
-// 1. Obtiene todas las reseñas asociadas a un libro publicado con sentencias preparadas
 function obtenerResenasPorLibro(PDO $pdo, int $libroId): array
 {
     try {
@@ -23,7 +22,6 @@ function obtenerResenasPorLibro(PDO $pdo, int $libroId): array
     }
 }
 
-// 2. Calcula la valoración media en estrellas y el total de reseñas de un libro
 function obtenerMediaValoracion(PDO $pdo, int $libroId): array
 {
     try {
@@ -46,7 +44,6 @@ function obtenerMediaValoracion(PDO $pdo, int $libroId): array
     }
 }
 
-// 3. Obtiene la reseña específica de un usuario para un libro concreto (o null si no existe)
 function obtenerResenaDeUsuario(PDO $pdo, int $libroId, int $usuarioId): ?array
 {
     try {
@@ -67,24 +64,20 @@ function obtenerResenaDeUsuario(PDO $pdo, int $libroId, int $usuarioId): ?array
     }
 }
 
-// 4. Comprueba si un usuario ya ha publicado una reseña sobre un libro (restricción UNIQUE)
 function usuarioYaReseno(PDO $pdo, int $libroId, int $usuarioId): bool
 {
     return obtenerResenaDeUsuario($pdo, $libroId, $usuarioId) !== null;
 }
 
-// 5. Valida en servidor los datos brutos recibidos del formulario de reseña
 function validarDatosResena($valoracion, $texto): array
 {
     $errores = [];
 
-    // Validar tipo y rango numérico (1 a 5 estrellas)
     $valInt = filter_var($valoracion, FILTER_VALIDATE_INT);
     if ($valInt === false || $valInt < 1 || $valInt > 5) {
         $errores[] = "La valoración debe ser un número entero entre 1 y 5 estrellas.";
     }
 
-    // Validar texto no vacío y longitud mínima
     $textoLimpio = trim((string)$texto);
     if ($textoLimpio === '') {
         $errores[] = "El comentario de la reseña es obligatorio.";
@@ -100,7 +93,7 @@ function validarDatosResena($valoracion, $texto): array
     ];
 }
 
-// 6. Inserta una nueva reseña o edita la existente si el usuario ya opinó (Upsert seguro)
+// Una reseña por usuario y libro: si ya existe, se actualiza.
 function guardarOActualizarResena(PDO $pdo, int $libroId, int $usuarioId, int $valoracion, string $texto): array
 {
     $validacion = validarDatosResena($valoracion, $texto);
@@ -112,7 +105,6 @@ function guardarOActualizarResena(PDO $pdo, int $libroId, int $usuarioId, int $v
     }
 
     try {
-        // Verificar que el libro existe y está publicado
         $stmtLibro = $pdo->prepare("SELECT id FROM libros WHERE id = :libro_id AND estado = 'publicado'");
         $stmtLibro->execute([':libro_id' => $libroId]);
         if (!$stmtLibro->fetch()) {
@@ -125,7 +117,6 @@ function guardarOActualizarResena(PDO $pdo, int $libroId, int $usuarioId, int $v
         $resenaExistente = obtenerResenaDeUsuario($pdo, $libroId, $usuarioId);
 
         if ($resenaExistente) {
-            // Actualizar reseña existente
             $sql = "UPDATE resenas 
                     SET valoracion = :valoracion, texto = :texto, fecha = CURRENT_TIMESTAMP 
                     WHERE libro_id = :libro_id AND usuario_id = :usuario_id";
@@ -139,10 +130,9 @@ function guardarOActualizarResena(PDO $pdo, int $libroId, int $usuarioId, int $v
 
             return [
                 'exito'   => true,
-                'mensaje' => '¡Tu reseña ha sido actualizada con éxito!'
+                'mensaje' => 'Reseña actualizada.'
             ];
         } else {
-            // Insertar nueva reseña
             $sql = "INSERT INTO resenas (libro_id, usuario_id, valoracion, texto) 
                     VALUES (:libro_id, :usuario_id, :valoracion, :texto)";
             $stmt = $pdo->prepare($sql);
@@ -155,7 +145,7 @@ function guardarOActualizarResena(PDO $pdo, int $libroId, int $usuarioId, int $v
 
             return [
                 'exito'   => true,
-                'mensaje' => '¡Tu reseña ha sido publicada con éxito!'
+                'mensaje' => 'Reseña publicada.'
             ];
         }
     } catch (PDOException $e) {
@@ -167,7 +157,7 @@ function guardarOActualizarResena(PDO $pdo, int $libroId, int $usuarioId, int $v
     }
 }
 
-// 7. Elimina una reseña comprobando estrictamente en el servidor que pertenece al usuario
+// El usuario_id en el WHERE impide borrar reseñas ajenas.
 function eliminarResenaPropia(PDO $pdo, int $resenaId, int $usuarioId): array
 {
     try {
@@ -198,7 +188,7 @@ function eliminarResenaPropia(PDO $pdo, int $resenaId, int $usuarioId): array
     }
 }
 
-// 8. Sanitiza y escapa de forma segura los datos de las reseñas contra ataques XSS
+// Devuelve las reseñas ya escapadas: la vista las imprime sin volver a escapar.
 function escaparResenasParaVista(array $resenas): array
 {
     return array_map(function ($r) {
@@ -215,17 +205,16 @@ function escaparResenasParaVista(array $resenas): array
     }, $resenas);
 }
 
-// 9. Formatea la media de estrellas y total de reseñas con fallback textual seguro
 function renderizarTextoMedia(?float $media, int $total): string
 {
     if ($total === 0 || $media === null) {
-        return "No ratings yet"; // "Sin valoraciones aún"
+        return "Sin valoraciones todavía";
     }
     $textoValoraciones = ($total === 1) ? "1 valoración" : "{$total} valoraciones";
     return number_format($media, 1, ',', '.') . " de 5 · " . $textoValoraciones;
 }
 
-// 10. Genera la representación visual en caracteres de estrellas (ej. ★★★★☆)
+// Redondea la media a estrellas enteras, por ejemplo 3,6 da ★★★★☆.
 function renderizarEstrellasVisuales(?float $media): string
 {
     if ($media === null || $media <= 0) {

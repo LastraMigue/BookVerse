@@ -1,0 +1,166 @@
+/* Estructura común de las páginas interiores:
+   shell (contenedor centrado) > panel > banner + panel-body (sidebar + panel-main). */
+.shell {
+    width: min(1200px, calc(100% - 32px));
+    margin: 24px auto 48px;
+}
+
+.panel {
+    overflow: hidden;
+    border: 2px solid var(--border-panel);
+    border-radius: var(--radius-lg);
+    background: var(--bg-paper);
+    box-shadow: var(--shadow-panel);
+}
+
+.catalog-search {
+    width: min(100%, 460px);
+}
+
+.panel-body {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+}
+
+.panel-body-aside {
+    grid-template-columns: minmax(0, 1fr) 300px;
+}
+
+.panel-main {
+    min-width: 0;
+    padding: 32px clamp(18px, 3vw, 36px) 40px;
+}
+
+/* Barra lateral: géneros del catálogo, mis listas, moderación y detalles del libro */
+.sidebar {
+    min-width: 0;
+    border-right: 1px solid var(--border-soft);
+    background: var(--bg-soft);
+    padding: 28px 20px;
+}
+
+.detail-sidebar {
+    border-right: 0;
+    border-left: 1px solid var(--border-soft);
+}
+
+.sidebar h2 {
+    margin: 0;
+    font-size: var(--text-lg);
+}
+
+.sidebar > h2 + nav {
+    margin-top: 16px;
+}
+
+.sidebar-head a {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.sidebar-text {
+    margin: 6px 0 20px;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+.sidebar nav {
+    display: grid;
+    gap: 4px;
+}
+
+.sidebar nav a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    padding: 8px 12px;
+    font-size: var(--text-sm);
+    text-decoration: none;
+    transition: background-color .15s ease;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a:focus-visible {
+    background: var(--bg-hover);
+    color: var(--color-link-hover);
+}
+
+.sidebar nav a.is-selected,
+.sidebar nav a[aria-current] {
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+    color: var(--color-link-hover);
+    font-weight: 700;
+}
+
+.sidebar nav b {
+    margin-left: auto;
+    border-radius: 999px;
+    background: var(--bg-paper);
+    color: var(--color-text-muted);
+    padding: 2px 8px;
+    font-size: var(--text-xs);
+}
+
+.sidebar .box {
+    margin-top: 24px;
+}
+
+@media (max-width: 860px) {
+    .panel-body,
+    .panel-body-aside {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        border-right: 0;
+        border-bottom: 1px solid var(--border-soft);
+        padding: 20px 16px;
+    }
+
+    .detail-sidebar {
+        border-left: 0;
+        border-bottom: 0;
+        border-top: 1px solid var(--border-soft);
+    }
+
+    .sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .sidebar nav a {
+        border-color: var(--border-soft);
+        background: var(--bg-paper);
+    }
+
+    .sidebar nav b {
+        display: none;
+    }
+
+    .sidebar .box {
+        margin-top: 16px;
+    }
+}
+
+@media (max-width: 600px) {
+    .shell {
+        width: calc(100% - 20px);
+        margin-top: 12px;
+    }
+
+    .catalog-search {
+        width: 100%;
+    }
+
+    .panel-main {
+        padding: 24px 16px 28px;
+    }
+}

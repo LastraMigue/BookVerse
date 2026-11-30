@@ -1,0 +1,160 @@
+/* Portada (views/home.php): cabecera con foto y vídeo, tarjetas, sonido ambiente y pie. */
+.home-hero {
+    position: relative;
+    min-height: 530px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 600px);
+    align-items: center;
+    gap: 56px;
+    overflow: hidden;
+    padding: 56px max(6vw, calc((100% - 1200px) / 2));
+}
+
+/* Capa oscura sobre la foto para que el texto se lea */
+.home-hero::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: rgba(24, 25, 24, .55);
+    content: "";
+}
+
+.hero-background {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hero-content,
+.hero-video {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-content h1 {
+    max-width: 620px;
+    margin: 0;
+    color: var(--color-on-dark);
+    font-size: clamp(40px, 5.2vw, 66px);
+    font-weight: 500;
+    letter-spacing: -.045em;
+    line-height: 1.04;
+}
+
+.hero-content h1 em {
+    color: var(--color-gold-light);
+}
+
+.hero-description {
+    max-width: 520px;
+    margin-top: 18px;
+}
+
+.hero-search-form {
+    position: relative;
+    max-width: 470px;
+    margin-top: 22px;
+}
+
+.hero-search-form .form-control {
+    height: 48px;
+    border-color: rgba(255, 248, 235, .3);
+    background: rgba(255, 255, 255, .1);
+    color: var(--color-on-dark);
+    padding-right: 52px;
+}
+
+.hero-search-form .form-control::placeholder {
+    color: var(--color-on-dark-muted);
+}
+
+.hero-search-button {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+    background: var(--color-gold);
+    color: var(--color-ink);
+    cursor: pointer;
+}
+
+.hero-search-button svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+}
+
+.hero-search-button:hover {
+    background: var(--color-gold-light);
+}
+
+.hero-search-button:focus-visible {
+    outline: 3px solid var(--color-gold-light);
+    outline-offset: 2px;
+}
+
+.hero-video .video {
+    width: 100%;
+    height: auto;
+    display: block;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius);
+}
+
+/* Secciones */
+.discover-section {
+    max-width: 1120px;
+    padding-top: 72px;
+    padding-bottom: 64px;
+}
+
+.home-section-header {
+    max-width: 660px;
+    margin: 0 auto 28px;
+    text-align: center;
+}
+
+.home-section-header .section-title {
+    font-size: clamp(28px, 4vw, 40px);
+    letter-spacing: -.03em;
+}
+
+.home-section-header .lead-text,
+.ambient-section .home-section-header > p {
+    margin: 10px auto 18px;
+    color: var(--color-text-muted);
+}
+
+.discover-section .box {
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+}
+
+/* El enlace va siempre al fondo para que los tres queden a la misma altura */
+.discover-section .box > a {
+    margin-top: auto;
+    padding-top: 14px;
+}
+
+.ambient-section {
+    padding: 24px 20px 48px;
+}
+
+@media (max-width: 991.98px) {
+    .home-hero {
+        grid-template-columns: 1fr;
+        gap: 36px;
+        padding: 44px 6vw 32px;
+    }
+}
+

@@ -1,0 +1,99 @@
+/* Títulos comunes. Motivo de la marca: rótulo dorado en mayúsculas sobre un título serif. */
+.eyebrow {
+    margin: 0 0 8px;
+    color: var(--color-link);
+    font-size: var(--text-xs);
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.page-title {
+    margin: 0;
+    font-size: clamp(28px, 3.4vw, 38px);
+    font-weight: 500;
+    letter-spacing: -.03em;
+    line-height: 1.12;
+}
+
+.section-title {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: 500;
+}
+
+.lead-text {
+    max-width: 62ch;
+    margin: 8px 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-base);
+    line-height: 1.65;
+}
+
+/* Bloque oscuro para presentaciones (catálogo, login y registro) */
+.banner {
+    background:
+        radial-gradient(ellipse at 85% 30%, rgba(201, 142, 52, .18), transparent 35%),
+        var(--bg-dark);
+    color: var(--color-on-dark);
+}
+
+.banner .eyebrow,
+.home-hero .eyebrow {
+    color: var(--color-gold-light);
+}
+
+.banner .page-title {
+    color: var(--color-on-dark);
+}
+
+.banner .lead-text,
+.home-hero .lead-text {
+    color: var(--color-on-dark-muted);
+}
+
+/* Banner de cabecera de las páginas interiores (includes/banner.php): título a la izquierda, gif a la derecha */
+.page-banner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 260px);
+    align-items: center;
+    gap: clamp(20px, 4vw, 48px);
+    padding: 36px clamp(24px, 5vw, 56px);
+}
+
+.banner-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin-top: 18px;
+    color: var(--color-on-dark-muted);
+    font-size: var(--text-sm);
+}
+
+.banner-stats strong {
+    margin-right: 6px;
+    color: var(--color-gold-light);
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+}
+
+.banner-gif {
+    width: 100%;
+    display: block;
+    max-width: 260px;
+    height: auto;
+    margin-left: auto;
+    filter: drop-shadow(0 12px 22px rgba(12, 18, 22, .45));
+}
+
+@media (max-width: 600px) {
+    .page-banner {
+        grid-template-columns: 1fr;
+        padding: 28px 20px;
+    }
+
+    .banner-gif {
+        max-width: 160px;
+        margin: 0 auto;
+    }
+}

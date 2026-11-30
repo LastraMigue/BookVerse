@@ -1,6 +1,4 @@
 <?php
-// BookVerse — Detalle del libro (solo libros publicados) y gestión de reseñas
-
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/libros.php';
 require_once __DIR__ . '/../includes/resenas.php';
@@ -18,7 +16,6 @@ $mensajeExito = '';
 $mensajeInfo = '';
 $mensajeError = '';
 
-// Procesar acciones POST (reseñas y lista de lectura)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $accion = filter_input(INPUT_POST, 'accion', FILTER_DEFAULT);
 
@@ -79,14 +76,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 if (isset($_GET['guardado'])) {
-    $mensajeExito = "¡Tu reseña ha sido procesada con éxito!";
+    $mensajeExito = "Reseña guardada.";
 } elseif (isset($_GET['eliminado'])) {
     $mensajeExito = "Tu reseña ha sido eliminada.";
 } elseif (isset($_GET['lista']) && $_GET['lista'] === 'anadido') {
     $mensajeExito = "Libro añadido correctamente a tu lista de lecturas.";
 }
 
-// Cargar el libro únicamente si está publicado
 $libro = $libroId ? obtenerLibroPublicadoPorId($pdo, $libroId) : null;
 
 $resenas = [];
@@ -107,15 +103,17 @@ if ($libro !== null) {
     <meta name="description" content="Consulta detalles, sinopsis y reseñas de libros publicados en BookVerse.">
     <title><?= $libro ? htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') . ' | BookVerse' : 'Libro no disponible | BookVerse' ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/styles.css?v=<?= filemtime(__DIR__ . '/../css/styles.css') ?>">
+    <link rel="stylesheet" href="../css/base/dark.css?v=<?= filemtime(__DIR__ . '/../css/base/dark.css') ?>">
+    <script src="../assets/js/theme.js?v=<?= filemtime(__DIR__ . '/../assets/js/theme.js') ?>"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script defer src="../form-validations.js"></script>
+    <script defer src="../assets/js/form-validations.js"></script>
 </head>
-<body class="pagina-catalogo pagina-detalle">
+<body class="panel-page detail-page">
     <?php include '../includes/navbar.php'; ?>
 
-    <section class="marco-catalogo">
-        <main class="panel-catalogo panel-detalle">
+    <section class="shell">
+        <main class="panel">
             <?php if (!empty($mensajeExito)): ?>
                 <div class="alert alert-success m-3" role="alert">
                     <?= htmlspecialchars($mensajeExito, ENT_QUOTES, 'UTF-8') ?>
@@ -139,32 +137,25 @@ if ($libro !== null) {
                     <div class="alert alert-warning" role="alert">
                         Este libro no existe o aún está pendiente de verificación.
                     </div>
-                    <a class="btn btn-outline-secondary" href="catalog.php">Volver al catálogo</a>
+                    <a class="btn btn-line" href="catalog.php">Volver al catálogo</a>
                 </div>
             <?php else: ?>
-                <div class="contenedor-fichas-libro">
-                    <article class="ficha-libro">
-                        <div class="cuerpo-detalle">
-                            <div class="contenido-principal-detalle">
-                                <nav class="migas-de-pan" aria-label="Ruta de navegación">
+                <div>
+                    <article>
+                        <div class="panel-body panel-body-aside">
+                            <div class="panel-main">
+                                <nav class="breadcrumbs" aria-label="Ruta de navegación">
                                     <a href="catalog.php">Catálogo</a><span></span>
                                     <a href="catalog.php?genero=<?= (int)$libro['genero_id'] ?>"><?= htmlspecialchars($libro['genero_nombre'], ENT_QUOTES, 'UTF-8') ?></a><span></span>
                                     <b><?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?></b>
                                 </nav>
-                                <div class="resumen-libro">
-                                    <div class="portada-detalle">
-                                        <img class="portada-ilustrada" src="../assets/img/bv_1_libro_cerrado.svg" alt="Portada de <?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?>">
+                                <div class="book-summary">
+                                    <div class="detail-cover">
+                                        <img class="illustrated-cover" src="../assets/img/bv_1_libro_cerra.svg" alt="Portada de <?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?>">
                                     </div>
-                                    <div class="informacion-resumen">
-                                        <p class="etiqueta-genero"><?= htmlspecialchars($libro['genero_nombre'], ENT_QUOTES, 'UTF-8') ?></p>
+                                    <div class="summary-info">
                                         <h1><?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?></h1>
                                         <small><?= htmlspecialchars($libro['autor'], ENT_QUOTES, 'UTF-8') ?></small>
-                                        <div class="estrellas-detalle" aria-label="Valoración: <?= htmlspecialchars(renderizarTextoMedia($valoracion['media'], $valoracion['total']), ENT_QUOTES, 'UTF-8') ?>">
-                                            <b><?= renderizarEstrellasVisuales($valoracion['media']) ?></b>
-                                        </div>
-                                        <p class="dato-valoraciones">
-                                            <?= htmlspecialchars(renderizarTextoMedia($valoracion['media'], $valoracion['total']), ENT_QUOTES, 'UTF-8') ?>
-                                        </p>
                                         <?php if ($usuarioId && !esAdmin()): ?>
                                             <form method="post" action="book.php?id=<?= (int)$libro['id'] ?>" class="d-flex flex-wrap gap-2 align-items-center mb-2">
                                                 <input type="hidden" name="accion" value="anadir_lista">
@@ -175,58 +166,56 @@ if ($libro !== null) {
                                                     <option value="leyendo">Leyendo ahora</option>
                                                     <option value="leido">Leído</option>
                                                 </select>
-                                                <button class="boton-agregar-lista" type="submit">Añadir a mi lista</button>
+                                                <button class="btn btn-main" type="submit">Añadir a mi lista</button>
                                             </form>
                                         <?php elseif (!$usuarioId): ?>
-                                            <a href="<?= htmlspecialchars(obtenerBaseUrl(), ENT_QUOTES, 'UTF-8') ?>/auth/login.php?redirect=<?= urlencode(obtenerBaseUrl() . '/views/book.php?id=' . (int)$libro['id']) ?>" class="boton-agregar-lista text-decoration-none d-inline-flex align-items-center justify-content-center mb-2">
+                                            <a href="<?= htmlspecialchars(obtenerBaseUrl(), ENT_QUOTES, 'UTF-8') ?>/auth/login.php?redirect=<?= urlencode(obtenerBaseUrl() . '/views/book.php?id=' . (int)$libro['id']) ?>" class="btn btn-main text-decoration-none d-inline-flex align-items-center justify-content-center mb-2">
                                                 Añadir a mi lista
                                             </a>
                                         <?php endif; ?>
                                         <?php if ($usuarioId): ?>
-                                            <button class="boton-agregar-estanteria" type="button" data-bs-toggle="modal" data-bs-target="#modalResena">
+                                            <button class="btn btn-line" type="button" data-bs-toggle="modal" data-bs-target="#modalResena">
                                                 <?= $miResena ? 'Editar mi reseña' : 'Añadir reseña' ?>
                                             </button>
                                         <?php else: ?>
-                                            <a href="<?= htmlspecialchars(obtenerBaseUrl(), ENT_QUOTES, 'UTF-8') ?>/auth/login.php?redirect=<?= urlencode(obtenerBaseUrl() . '/views/book.php?id=' . (int)$libro['id']) ?>" class="boton-agregar-estanteria text-decoration-none d-inline-flex align-items-center justify-content-center">
+                                            <a href="<?= htmlspecialchars(obtenerBaseUrl(), ENT_QUOTES, 'UTF-8') ?>/auth/login.php?redirect=<?= urlencode(obtenerBaseUrl() . '/views/book.php?id=' . (int)$libro['id']) ?>" class="btn btn-line text-decoration-none d-inline-flex align-items-center justify-content-center">
                                                 Añadir reseña
                                             </a>
                                         <?php endif; ?>
                                     </div>
                                 </div>
-                                <section class="sinopsis">
+                                <section class="synopsis">
                                     <h2>Descripción</h2>
                                     <p><?= nl2br(htmlspecialchars($libro['descripcion'], ENT_QUOTES, 'UTF-8')) ?></p>
                                 </section>
                             </div>
-                            <aside class="barra-lateral-detalle">
+                            <aside class="sidebar detail-sidebar">
                                 <h2>Detalles del libro</h2>
                                 <dl>
                                     <dt>ISBN</dt><dd><?= htmlspecialchars($libro['isbn'], ENT_QUOTES, 'UTF-8') ?></dd>
                                     <dt>Género</dt><dd><?= htmlspecialchars($libro['genero_nombre'], ENT_QUOTES, 'UTF-8') ?></dd>
-                                    <dt>Fecha de alta</dt><dd><?= htmlspecialchars($libro['fecha_envio'], ENT_QUOTES, 'UTF-8') ?></dd>
                                 </dl>
-                                <div class="seccion-valoracion">
+                                <div class="rating-section">
                                     <h2>Valoraciones</h2>
-                                    <div class="valoracion-media">
-                                        <strong><?= $valoracion['media'] !== null ? number_format($valoracion['media'], 1, ',', '.') : '—' ?></strong>
-                                        <span><?= renderizarEstrellasVisuales($valoracion['media']) ?></span>
+                                    <div class="average-rating">
+                                        <strong><?= $valoracion['media'] !== null ? number_format($valoracion['media'], 1, ',', '.') : 'Sin valorar' ?></strong>
+                                        <span aria-hidden="true"><?= renderizarEstrellasVisuales($valoracion['media']) ?></span>
                                     </div>
-                                    <p class="aviso-valoraciones"><?= (int)$valoracion['total'] ?> reseñas registradas.</p>
+                                    <p class="ratings-note"><?= (int)$valoracion['total'] ?> <?= (int)$valoracion['total'] === 1 ? 'reseña' : 'reseñas' ?></p>
                                 </div>
-                                <section class="resenas">
-                                    <div class="encabezado-resenas">
+                                <section class="reviews">
+                                    <div class="reviews-header mb-3">
                                         <h2>Reseñas de la comunidad</h2>
-                                        <a href="catalog.php">Volver</a>
                                     </div>
                                     <?php if (empty($resenas)): ?>
-                                        <p class="text-muted small">Sé el primero en compartir tu opinión sobre este libro.</p>
+                                        <p class="text-muted small">Todavía nadie ha reseñado este libro.</p>
                                     <?php else: ?>
                                         <?php foreach ($resenas as $r): ?>
                                             <article>
-                                                <div class="imagen-perfil" aria-hidden="true"></div>
+                                                <div class="profile-avatar" aria-hidden="true"></div>
                                                 <div>
                                                     <strong><?= $r['usuario_nombre'] ?></strong>
-                                                    <div><span><?= renderizarEstrellasVisuales((float)$r['valoracion']) ?></span></div>
+                                                    <div><span class="d-inline-block" aria-hidden="true"><?= renderizarEstrellasVisuales((float)$r['valoracion']) ?></span><span class="visually-hidden"><?= (int)$r['valoracion'] ?> de 5</span></div>
                                                     <p><?= $r['texto_formateado'] ?></p>
                                                     <?php if ($usuarioId && $r['usuario_id'] === $usuarioId): ?>
                                                         <form method="POST" action="book.php?id=<?= (int)$libro['id'] ?>" data-confirm="¿Seguro que deseas eliminar tu reseña?" class="mt-1">
@@ -257,7 +246,7 @@ if ($libro !== null) {
                                             <input type="hidden" name="libro_id" value="<?= (int)$libro['id'] ?>">
                                             <div class="modal-body">
                                                 <div class="mb-3">
-                                                    <label for="val-resena" class="form-label font-monospace">Puntuación (de 1 a 5 estrellas):</label>
+                                                    <label for="val-resena" class="form-label">Puntuación</label>
                                                     <select name="valoracion" id="val-resena" class="form-select" required>
                                                         <?php $miVal = $miResena['valoracion'] ?? 5; ?>
                                                         <option value="5" <?= $miVal == 5 ? 'selected' : '' ?>>★★★★★ (5 estrellas - Obra maestra)</option>
@@ -268,13 +257,13 @@ if ($libro !== null) {
                                                     </select>
                                                 </div>
                                                 <div class="mb-3">
-                                                    <label for="txt-resena" class="form-label">Tu opinión sobre el libro:</label>
+                                                    <label for="txt-resena" class="form-label">Tu opinión</label>
                                                     <textarea name="texto" id="txt-resena" class="form-control" rows="4" placeholder="Escribe al menos 5 caracteres sobre lo que te ha parecido..." minlength="5" required><?= htmlspecialchars($miResena['texto'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
                                                 </div>
                                             </div>
                                             <div class="modal-footer">
-                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                                <button type="submit" class="btn btn-warning"><?= $miResena ? 'Actualizar reseña' : 'Publicar reseña' ?></button>
+                                                <button type="button" class="btn btn-line" data-bs-dismiss="modal">Cancelar</button>
+                                                <button type="submit" class="btn btn-main"><?= $miResena ? 'Actualizar reseña' : 'Publicar reseña' ?></button>
                                             </div>
                                         </form>
                                     </div>
@@ -286,5 +275,6 @@ if ($libro !== null) {
             <?php endif; ?>
         </main>
     </section>
+    <?php include '../includes/footer.php'; ?>
 </body>
 </html>

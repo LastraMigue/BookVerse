@@ -1,12 +1,7 @@
 <?php
-// BookVerse — Conexión a la Base de Datos mediante PDO
-// Configuración técnica:
-// - Modo de errores: PDO::ERRMODE_EXCEPTION (excepciones activadas)
-// - Juego de caracteres: utf8mb4 (soporte completo de caracteres y emojis)
-// - Modo de obtención predeterminado: PDO::FETCH_ASSOC
-// - Emulación de sentencias preparadas desactivada (seguridad nativa contra inyecciones SQL)
+// Conexión PDO a MySQL. Prepares nativos (sin emulación) para que los parámetros nunca se mezclen con el SQL.
 
-// Localizar y cargar config.php (puede estar en la raíz o en includes/)
+// config.php puede estar en la raíz o en includes/.
 $rutaConfigRaiz = dirname(__DIR__) . '/config.php';
 $rutaConfigIncludes = __DIR__ . '/config.php';
 
@@ -16,7 +11,7 @@ if (file_exists($rutaConfigRaiz)) {
     require_once $rutaConfigIncludes;
 }
 
-// Parámetros de conexión con valores predeterminados de seguridad
+// Valores por defecto de XAMPP si config.php no define alguno.
 $dbHost    = defined('DB_HOST') ? DB_HOST : 'localhost';
 $dbName    = defined('DB_NAME') ? DB_NAME : 'bookverse_db';
 $dbUser    = defined('DB_USER') ? DB_USER : 'root';
@@ -34,14 +29,12 @@ $opciones = [
 try {
     $pdo = new PDO($dsn, $dbUser, $dbPass, $opciones);
 } catch (PDOException $e) {
-    // Registrar el error real en los logs del servidor para depuración
+    // El detalle va al log; al usuario no se le muestran credenciales ni rutas.
     error_log("Error PDO en BookVerse: " . $e->getMessage());
 
-    // Mensaje controlado para el usuario sin exponer credenciales ni rutas internas
     die("Error al conectar con la base de datos. Por favor, asegúrese de haber importado 'docs/sql/schema.sql' y de que el servicio MySQL esté iniciado en XAMPP.");
 }
 
-// Función auxiliar para obtener la instancia PDO en cualquier ámbito de función
 function obtenerConexion(): PDO
 {
     global $pdo;
