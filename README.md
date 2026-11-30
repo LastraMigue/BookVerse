@@ -13,12 +13,11 @@ Toda la documentación detallada del proyecto se organiza en el directorio `docs
 * **Instalación y despliegue:** [docs/instalacion.md](docs/instalacion.md) *(Requisitos, entorno Apache/XAMPP, MySQL y verificación).*
 * **Modelo de datos y SQL:** [docs/modelo-datos.md](docs/modelo-datos.md) *(Entidades, relaciones y script [docs/sql/schema.sql](docs/sql/schema.sql)).*
 * **Diseño e interfaz:** [docs/diseno.md](docs/diseno.md) *(Público objetivo, guía de estilos, paleta cromática y wireframes).*
-* **Prototipo en Figma:** *(Enlace al prototipo interactivo en Figma)*
+* **Documento de diseño (PDF):** [docs/PDFs/desing document.pdf](docs/PDFs/desing%20document.pdf)
+* **Prototipo en Figma:** [Wireframes de la plataforma lectora](https://www.figma.com/make/UIoSnVJejjzYC8s7mosjer/Wireframes-deplataforma-lectora?code-node-id=0-6&p=f&t=iuisifShVjXlhJFW-0&fullscreen=1&previewroute=%2F%23header)
 * **Memoria técnica:** [docs/memoria-tecnica.md](docs/memoria-tecnica.md) *(Arquitectura tradicional PHP/MySQL/JS, seguridad y flujo de peticiones).*
 * **Guía de uso:** [docs/guia-uso.md](docs/guia-uso.md) *(Manual para usuarios y moderación por administrador).*
-* **Registro de pruebas:** [docs/pruebas.md](docs/pruebas.md) *(Evidencias funcionales, responsive, audio y vídeo).*
 * **Inventario multimedia:** [docs/multimedia.md](docs/multimedia.md) *(Fuentes, autorías, licencias y optimización de recursos).*
-* **Propuesta inicial:** [docs/propuesta.md](docs/propuesta.md) *(Alcance validado por el docente).*
 
 ---
 
@@ -72,22 +71,23 @@ feature/<rol>-<tarea> (ramas de trabajo individual)
 
 ---
 
-## Enlace de los wareframes de figma:  https://www.figma.com/make/UIoSnVJejjzYC8s7mosjer/Wireframes-deplataforma-lectora?code-node-id=0-6&p=f&t=iuisifShVjXlhJFW-0&fullscreen=1&previewroute=%2F%23header
-
-
 ## Estructura del Proyecto
 
 ```text
 BookVerse/
 ├── assets/
-│   ├── css/       # Hojas de estilo personalizadas y Bootstrap
-│   ├── js/        # Scripts de validación en cliente e interactividad
-│   ├── img/       # Imágenes de la aplicación (optimizadas)
-│   └── media/     # Archivos de audio y vídeo integrados
-├── includes/      # Conexión PDO, utilidades de auth, plantillas (header/nav/footer)
-├── docs/          # Documentación técnica, memorias, pruebas e inventario
-│   ├── img/       # Wireframes, diagramas ER y capturas de evidencias
-│   └── sql/       # Script schema.sql con DDL y datos ficticios de prueba
-├── .gitignore     # Exclusión de archivos locales, temporales y credenciales
-└── README.md      # Presentación del proyecto, índice y política de ramas
+│   ├── audio/        # Pista de audio integrada
+│   ├── css/          # Hojas de estilo (base, layout y una por vista)
+│   ├── img/          # Imágenes de la aplicación (optimizadas)
+│   │   ├── diagrams/     # Diagrama entidad-relación
+│   │   └── wireframes/   # Wireframes móvil y escritorio
+│   ├── js/           # Scripts de cliente e interactividad
+│   ├── media/        # Audio y vídeo de presentación
+│   └── video/        # Vídeo adicional
+├── auth/             # Autenticación y gestión de sesión (login, registro, logout)
+├── views/            # Vistas de la aplicación (inicio, catálogo, ficha, listas, administración)
+├── docs/             # Documentación técnica, memorias e inventario
+│   ├── PDFs/         # Documento de diseño entregable
+│   └── sql/          # Script schema.sql con DDL y datos ficticios de prueba
+└── (raíz)            # index.php, config.example.php, form-validations.js, .gitignore y README.md
 ```
