@@ -30,12 +30,17 @@ function existeGenero(PDO $pdo, int $generoId): bool
     }
 }
 
-// 3. Comprueba si ya existe un libro registrado con ese ISBN
-function existeIsbn(PDO $pdo, string $isbn): bool
+// 3. Comprueba si ya existe un libro registrado con ese ISBN (opcionalmente excluyendo un ID al editar)
+function existeIsbn(PDO $pdo, string $isbn, ?int $excluirLibroId = null): bool
 {
     try {
-        $stmt = $pdo->prepare("SELECT 1 FROM libros WHERE isbn = :isbn LIMIT 1");
-        $stmt->execute([':isbn' => $isbn]);
+        if ($excluirLibroId !== null) {
+            $stmt = $pdo->prepare("SELECT 1 FROM libros WHERE isbn = :isbn AND id != :id LIMIT 1");
+            $stmt->execute([':isbn' => $isbn, ':id' => $excluirLibroId]);
+        } else {
+            $stmt = $pdo->prepare("SELECT 1 FROM libros WHERE isbn = :isbn LIMIT 1");
+            $stmt->execute([':isbn' => $isbn]);
+        }
         return (bool)$stmt->fetchColumn();
     } catch (PDOException $e) {
         error_log("Error al comprobar ISBN {$isbn}: " . $e->getMessage());
@@ -43,8 +48,8 @@ function existeIsbn(PDO $pdo, string $isbn): bool
     }
 }
 
-// 4. Valida en servidor los datos de una propuesta de libro
-function validarDatosLibro(PDO $pdo, string $titulo, string $autor, string $isbn, $generoId, string $descripcion): array
+// 4. Valida en servidor los datos de un libro (creación o edición)
+function validarDatosLibro(PDO $pdo, string $titulo, string $autor, string $isbn, $generoId, string $descripcion, ?int $excluirLibroId = null): array
 {
     $errores = [];
 
@@ -70,7 +75,7 @@ function validarDatosLibro(PDO $pdo, string $titulo, string $autor, string $isbn
         $errores[] = "El ISBN es obligatorio.";
     } elseif (mb_strlen($isbnLimpio) > 20) {
         $errores[] = "El ISBN no puede superar los 20 caracteres.";
-    } elseif (existeIsbn($pdo, $isbnLimpio)) {
+    } elseif (existeIsbn($pdo, $isbnLimpio, $excluirLibroId)) {
         $errores[] = "Ya existe un libro registrado con ese ISBN.";
     }
 
@@ -204,3 +209,103 @@ function obtenerLibroPublicadoPorId(PDO $pdo, int $libroId): ?array
     }
 }
 
+
+// 8. Actualiza un libro publicado con las mismas validaciones de creación
+function actualizarLibroPublicado(PDO $pdo, int $libroId, array $datos): array
+{
+    $libroExistente = obtenerLibroPublicadoPorId($pdo, $libroId);
+    if ($libroExistente === null) {
+        return [
+            'exito'   => false,
+            'errores' => ["El libro publicado que intentas editar no existe."]
+        ];
+    }
+
+    $validacion = validarDatosLibro(
+        $pdo,
+        (string)($datos['titulo'] ?? ''),
+        (string)($datos['autor'] ?? ''),
+        (string)($datos['isbn'] ?? ''),
+        $datos['genero_id'] ?? 0,
+        (string)($datos['descripcion'] ?? ''),
+        $libroId
+    );
+
+    if (!$validacion['valido']) {
+        return [
+            'exito'   => false,
+            'errores' => $validacion['errores']
+        ];
+    }
+
+    try {
+        $sql = "UPDATE libros
+                SET titulo = :titulo,
+                    autor = :autor,
+                    isbn = :isbn,
+                    descripcion = :descripcion,
+                    genero_id = :genero_id
+                WHERE id = :id AND estado = 'publicado'";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([
+            ':titulo'      => $validacion['titulo'],
+            ':autor'       => $validacion['autor'],
+            ':isbn'        => $validacion['isbn'],
+            ':descripcion' => $validacion['descripcion'],
+            ':genero_id'   => $validacion['genero_id'],
+            ':id'          => $libroId
+        ]);
+
+        return [
+            'exito'   => true,
+            'errores' => []
+        ];
+    } catch (PDOException $e) {
+        error_log("Error al actualizar libro {$libroId}: " . $e->getMessage());
+        return [
+            'exito'   => false,
+            'errores' => ["No se pudieron guardar los cambios debido a un error del servidor."]
+        ];
+    }
+}
+
+// 9. Elimina un libro junto con sus reseñas y sus entradas en listas de lectura
+function eliminarLibroCompleto(PDO $pdo, int $libroId): array
+{
+    try {
+        $pdo->beginTransaction();
+
+        $stmtResenas = $pdo->prepare("DELETE FROM resenas WHERE libro_id = :id");
+        $stmtResenas->execute([':id' => $libroId]);
+
+        $stmtListas = $pdo->prepare("DELETE FROM lista_lecturas WHERE libro_id = :id");
+        $stmtListas->execute([':id' => $libroId]);
+
+        $stmtLibro = $pdo->prepare("DELETE FROM libros WHERE id = :id");
+        $stmtLibro->execute([':id' => $libroId]);
+
+        if ($stmtLibro->rowCount() === 0) {
+            $pdo->rollBack();
+            return [
+                'exito'   => false,
+                'mensaje' => 'El libro no existe o ya fue eliminado.'
+            ];
+        }
+
+        $pdo->commit();
+        return [
+            'exito'   => true,
+            'mensaje' => 'Libro eliminado correctamente junto con sus reseñas y listas.'
+        ];
+    } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log("Error al eliminar libro {$libroId}: " . $e->getMessage());
+        return [
+            'exito'   => false,
+            'mensaje' => 'No se pudo eliminar el libro debido a un error del servidor.'
+        ];
+    }
+}

@@ -1,3 +1,8 @@
+<?php
+// BookVerse — Página de inicio
+
+require_once __DIR__ . '/../includes/auth.php';
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -8,6 +13,7 @@
     <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/base.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
 <body class="pagina-inicio">
     <?php include '../includes/navbar.php'; ?>
@@ -72,7 +78,5 @@
         <p>Un universo de historias, a un libro de distancia.</p>
         <a href="catalog.php">Encuentra tu próxima lectura <span aria-hidden="true">→</span></a>
     </footer>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
