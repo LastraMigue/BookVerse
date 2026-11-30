@@ -1,9 +1,8 @@
 <?php
-// BookVerse — Lógica de gestión de libros (consulta y propuesta de nuevos títulos)
+// Consultas y validación de libros: catálogo público, propuestas y edición por el administrador.
 
 require_once __DIR__ . '/conexion.php';
 
-// 1. Obtiene todos los géneros literarios ordenados alfabéticamente
 function obtenerGeneros(PDO $pdo): array
 {
     try {
@@ -16,7 +15,6 @@ function obtenerGeneros(PDO $pdo): array
     }
 }
 
-// 2. Comprueba si un género existe en la base de datos
 function existeGenero(PDO $pdo, int $generoId): bool
 {
     try {
@@ -29,7 +27,7 @@ function existeGenero(PDO $pdo, int $generoId): bool
     }
 }
 
-// 3. Comprueba si ya existe un libro registrado con ese ISBN (opcionalmente excluyendo un ID al editar)
+// Al editar se excluye el propio libro para que no choque con su ISBN.
 function existeIsbn(PDO $pdo, string $isbn, ?int $excluirLibroId = null): bool
 {
     try {
@@ -47,7 +45,7 @@ function existeIsbn(PDO $pdo, string $isbn, ?int $excluirLibroId = null): bool
     }
 }
 
-// 4. Valida en servidor los datos de un libro (creación o edición)
+// La validación del navegador se puede saltar; esta es la que cuenta.
 function validarDatosLibro(PDO $pdo, string $titulo, string $autor, string $isbn, $generoId, string $descripcion, ?int $excluirLibroId = null): array
 {
     $errores = [];
@@ -97,7 +95,7 @@ function validarDatosLibro(PDO $pdo, string $titulo, string $autor, string $isbn
     ];
 }
 
-// 5. Inserta un libro propuesto con estado 'pendiente' forzado en el servidor
+// Toda propuesta entra como pendiente hasta que la apruebe un moderador.
 function proponerLibro(PDO $pdo, array $datos, int $usuarioId): array
 {
     $validacion = validarDatosLibro(
@@ -117,7 +115,7 @@ function proponerLibro(PDO $pdo, array $datos, int $usuarioId): array
     }
 
     try {
-        // SEGURIDAD: el estado siempre se fija a 'pendiente' en el servidor, nunca desde el formulario
+        // El estado se fija aquí, nunca desde el formulario.
         $sql = "INSERT INTO libros (titulo, autor, isbn, descripcion, genero_id, creado_por, estado)
                 VALUES (:titulo, :autor, :isbn, :descripcion, :genero_id, :creado_por, 'pendiente')";
 
@@ -144,14 +142,21 @@ function proponerLibro(PDO $pdo, array $datos, int $usuarioId): array
     }
 }
 
-// 6. Obtiene únicamente los libros publicados para el catálogo público
+// Solo libros publicados, con su media y número de reseñas en la misma consulta.
 function obtenerLibrosPublicados(PDO $pdo, ?string $busqueda = null, ?int $generoId = null): array
 {
     try {
         $sql = "SELECT l.id, l.titulo, l.autor, l.isbn, l.descripcion, l.genero_id, l.fecha_envio,
-                       g.nombre AS genero_nombre
+                       g.nombre AS genero_nombre,
+                       r.media AS media_valoracion,
+                       COALESCE(r.total, 0) AS total_resenas
                 FROM libros l
                 INNER JOIN generos g ON l.genero_id = g.id
+                LEFT JOIN (
+                    SELECT libro_id, ROUND(AVG(valoracion), 1) AS media, COUNT(*) AS total
+                    FROM resenas
+                    GROUP BY libro_id
+                ) r ON r.libro_id = l.id
                 WHERE l.estado = 'publicado'";
 
         $params = [];
@@ -177,7 +182,6 @@ function obtenerLibrosPublicados(PDO $pdo, ?string $busqueda = null, ?int $gener
     }
 }
 
-// 7. Obtiene el detalle de un libro únicamente si está publicado
 function obtenerLibroPublicadoPorId(PDO $pdo, int $libroId): ?array
 {
     try {
@@ -200,7 +204,6 @@ function obtenerLibroPublicadoPorId(PDO $pdo, int $libroId): ?array
 }
 
 
-// 8. Actualiza un libro publicado con las mismas validaciones de creación
 function actualizarLibroPublicado(PDO $pdo, int $libroId, array $datos): array
 {
     $libroExistente = obtenerLibroPublicadoPorId($pdo, $libroId);
@@ -260,7 +263,7 @@ function actualizarLibroPublicado(PDO $pdo, int $libroId, array $datos): array
     }
 }
 
-// 9. Elimina un libro junto con sus reseñas y sus entradas en listas de lectura
+// Borra primero reseñas y entradas de listas; la transacción evita dejar datos a medias.
 function eliminarLibroCompleto(PDO $pdo, int $libroId): array
 {
     try {
