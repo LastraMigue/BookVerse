@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 72" width="300" height="72"
+     role="img" aria-labelledby="bv-titulo bv-desc" class="bv-boton">
+  <title id="bv-titulo">Añadir a mi lista</title>
+  <desc id="bv-desc">Botón animado: al pasar el ratón o al enfocar con el teclado, el marcador cae dentro del libro, la página se abre y el signo más se convierte en una marca de verificación.</desc>
+
+  <defs>
+    <!-- Recorta el marcador para que no asome fuera del libro cuando está arriba -->
+    <clipPath id="bv-recorte">
+      <rect x="4" y="2" width="42" height="44"/>
+    </clipPath>
+  </defs>
+
+  <style>
+    /* Los colores salen de las variables de css/base/variables.css cuando el SVG
+       va en línea en la página; el valor de reserva mantiene el archivo usable suelto. */
+    .bv-boton { font-family: "Segoe UI", system-ui, Arial, sans-serif; }
+
+    .fondo    { fill: var(--color-slate, #3f3f43); transition: fill .25s ease; }
+    .etiqueta { fill: var(--color-on-dark, #fffdf8); font-size: 15px; font-weight: 600; }
+    .tapa     { fill: var(--bg-paper, #fffdf8); stroke: var(--color-ink, #1d1b18); stroke-width: 1.5; }
+    .pagina   { fill: var(--bg-paper, #fffdf8); stroke: var(--color-ink, #1d1b18); stroke-width: 1.2;
+                transform-origin: 12px 24px; transition: transform .35s ease; }
+    .marcador { fill: var(--color-gold, #c98e34); transform: translateY(-30px);
+                transition: transform .4s cubic-bezier(.34, 1.3, .64, 1); }
+    .punto    { fill: var(--color-gold-light, #dfbd7d); }
+    .mas      { stroke: var(--color-on-dark, #fffdf8); stroke-width: 2.4; stroke-linecap: round;
+                transition: opacity .2s ease; }
+    .marca    { stroke: var(--color-on-dark, #fffdf8); stroke-width: 2.6; stroke-linecap: round;
+                stroke-linejoin: round; stroke-dasharray: 28; stroke-dashoffset: 28;
+                transition: stroke-dashoffset .3s ease .1s; }
+
+    /* Un único bloque de estados: sirve para el ratón y para el teclado */
+    .bv-boton:hover .fondo,    .bv-boton:focus-within .fondo    { fill: var(--color-gold, #c98e34); }
+    .bv-boton:hover .pagina,   .bv-boton:focus-within .pagina   { transform: skewY(-6deg) scaleX(.72); }
+    .bv-boton:hover .marcador, .bv-boton:focus-within .marcador { transform: translateY(0); }
+    .bv-boton:hover .mas,      .bv-boton:focus-within .mas      { opacity: 0; }
+    .bv-boton:hover .marca,    .bv-boton:focus-within .marca    { stroke-dashoffset: 0; }
+
+    /* Accesibilidad: con el movimiento reducido solo cambia el color */
+    @media (prefers-reduced-motion: reduce) {
+      .pagina, .marcador, .marca { transition: none; }
+      .marcador { transform: translateY(0); }
+    }
+  </style>
+
+  <rect class="fondo" x="1" y="1" width="298" height="70" rx="14"/>
+
+  <g transform="translate(18,13)">
+    <rect class="tapa" x="6" y="4" width="36" height="40" rx="3"/>
+    <path class="pagina" d="M13 8 H40 V40 H13 Z"/>
+    <line x1="12" y1="4" x2="12" y2="44" stroke="#1d1b18" stroke-width="1.6"/>
+    <g clip-path="url(#bv-recorte)">
+      <g class="marcador">
+        <path d="M24 0 H36 V26 L30 20 L24 26 Z"/>
+        <circle class="punto" cx="30" cy="10" r="2.6"/>
+      </g>
+    </g>
+  </g>
+
+  <g transform="translate(84,36)">
+    <line class="mas" x1="-7" y1="0" x2="7" y2="0"/>
+    <line class="mas" x1="0" y1="-7" x2="0" y2="7"/>
+    <polyline class="marca" points="-8,0 -2,6 8,-7" fill="none"/>
+  </g>
+
+  <text class="etiqueta" x="108" y="41">Añadir a mi lista</text>
+</svg>

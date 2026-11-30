@@ -4,19 +4,29 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 18px;
+    gap: 24px; /* Logo y texto juntos, y el conjunto centrado */
     background: var(--bg-dark);
     padding: 24px clamp(20px, 7vw, 100px);
 }
 
-.site-footer p {
-    margin: 0;
-    color: var(--color-on-dark-muted);
-    font-size: var(--text-sm);
+/* Logo del pie: el mismo SVG de la cabecera, a la izquierda del texto */
+.footer-logo {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.footer-logo img {
+    width: 48px;
+    height: 48px;
+    display: block;
 }
 
 .footer-brand {
     color: var(--color-on-dark);
+    line-height: 1;
     font-family: var(--font-heading);
     font-size: var(--text-lg);
     font-weight: 700;
@@ -31,10 +41,35 @@
     color: var(--color-gold-light);
 }
 
+/* Créditos de licencias: en 2 líneas */
+.footer-credits {
+    max-width: 72ch;
+    margin: 0;
+    text-align: left;
+    font-size: var(--text-xs);
+    line-height: 1.5;
+    color: var(--color-on-dark-muted);
+    text-wrap: pretty;
+}
+
+.footer-credits a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.footer-credits a:hover,
+.footer-credits a:focus-visible {
+    color: var(--color-gold-light);
+}
+
 @media (max-width: 600px) {
     .site-footer {
         flex-direction: column;
-        gap: 6px;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .footer-credits {
         text-align: center;
     }
 }

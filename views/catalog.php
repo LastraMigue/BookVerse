@@ -114,10 +114,18 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
                                 <?php $media = $libro['media_valoracion'] !== null ? (float)$libro['media_valoracion'] : null; ?>
                                 <a class="book-card-link" href="book.php?id=<?= (int)$libro['id'] ?>">
                                     <article class="book-card">
-                                        <div class="book-cover generated-cover" aria-hidden="true">
-                                            <strong><?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?></strong>
-                                            <small><?= htmlspecialchars($libro['autor'], ENT_QUOTES, 'UTF-8') ?></small>
-                                        </div>
+                                        <?php $portada = obtenerPortadaLibro($libro['titulo']); ?>
+                                        <?php if ($portada !== null): ?>
+                                            <img class="book-cover real-cover"
+                                                 src="../assets/img/<?= htmlspecialchars($portada, ENT_QUOTES, 'UTF-8') ?>"
+                                                 alt="Portada de <?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?>"
+                                                 width="250" height="375" loading="lazy">
+                                        <?php else: ?>
+                                            <div class="book-cover generated-cover" aria-hidden="true">
+                                                <strong><?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?></strong>
+                                                <small><?= htmlspecialchars($libro['autor'], ENT_QUOTES, 'UTF-8') ?></small>
+                                            </div>
+                                        <?php endif; ?>
                                         <div class="book-info">
                                             <span class="tag"><?= htmlspecialchars($libro['genero_nombre'], ENT_QUOTES, 'UTF-8') ?></span>
                                             <h3><?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?></h3>
@@ -138,5 +146,6 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
         </main>
     </section>
     <?php include '../includes/footer.php'; ?>
+    <script src="../assets/js/sonido-pag.js"></script>
 </body>
 </html>
