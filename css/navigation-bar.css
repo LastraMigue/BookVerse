@@ -27,6 +27,9 @@
     padding: 0 5px;
     font-size: 7px;
     white-space: nowrap;
+}
+
+.enlaces-superiores a {
     text-decoration: none;
 }
 
@@ -35,12 +38,12 @@
     top: 0;
     z-index: 1030;
     height: auto;
-    min-height: 60px;
+    min-height: 68px;
     justify-content: flex-end;
     border-bottom: 2px solid #c98e34;
     background: #3f3f43;
     box-shadow: 0 4px 18px rgba(29, 27, 25, .16);
-    padding: 5px clamp(16px, 4vw, 56px) 4px;
+    padding: 10px clamp(16px, 4vw, 56px);
 }
 
 .barra-inicio .enlaces-superiores {
@@ -48,23 +51,27 @@
     margin-left: auto;
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
 }
 
 .barra-inicio .enlaces-superiores a {
     height: auto;
-    min-height: 40px;
+    min-height: 44px;
     border: 1px solid transparent;
     border-radius: 999px;
     background: transparent;
     color: #efe2cf;
-    padding: 6px 18px;
-    font-size: 14.5px;
+    padding: 8px 16px;
+    font-size: 14px;
     font-weight: 600;
     transition: background-color .18s ease, color .18s ease, transform .18s ease;
 }
 
-.barra-inicio .enlaces-superiores a:hover,
+.barra-inicio .enlaces-superiores a:hover {
+    background: #c98e34;
+    color: #1d1b18;
+}
+
 .barra-inicio .enlaces-superiores a[aria-current="page"] {
     border-color: #c98e34;
     background: #c98e34;
@@ -83,49 +90,17 @@
 .barra-inicio .navbar-bookverse {
     width: 100%;
     padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
 }
 
 .barra-inicio .navbar-marca {
-    padding: 0;
-    margin: 0 12px 0 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+    color: #f3e7d4;
+        font-size: 20px;
+    font-weight: 700;
     text-decoration: none;
 }
 
 .barra-inicio .navbar-marca:hover {
     color: #d7b16e;
-}
-
-.barra-inicio .navbar-marca img,
-.barra-inicio .navbar-marca img.logo-abierto {
-    display: block;
-    width: auto;
-    height: 54px;
-}
-
-.barra-inicio .marca-texto {
-    font-family: 'Palatino Linotype', 'Book Antiqua', Baskerville, Didot, Georgia, serif;
-    font-style: italic;
-    font-weight: 700;
-    font-size: 26px;
-    letter-spacing: -0.9px;
-    color: #efe2cf;
-    line-height: 1;
-    white-space: nowrap;
-    transition: color .18s ease;
-}
-
-.barra-inicio .marca-acento {
-    color: #c98e34;
-}
-
-.barra-inicio .navbar-marca:hover .marca-texto {
-    color: #ffffff;
 }
 
 .barra-inicio .navbar-toggler {
@@ -146,8 +121,8 @@
         margin-left: 0;
         flex-direction: column;
         align-items: stretch;
-        gap: 4px;
-        padding: 6px 0 2px;
+        gap: 2px;
+        padding: 8px 0 2px;
     }
 
     .barra-inicio .enlaces-superiores .nav-link {
@@ -156,8 +131,7 @@
         justify-content: flex-start;
         justify-items: start;
         border-radius: 6px;
-        padding: 8px 14px;
-        font-size: 14px;
+        padding: 9px 12px;
     }
 
     .barra-inicio .enlaces-superiores .nav-link:hover,
@@ -168,21 +142,7 @@
 
 @media (max-width: 680px) {
     .barra-inicio {
-        padding: 4px 12px;
-    }
-
-    .barra-inicio .navbar-marca {
-        gap: 3px;
-    }
-
-    .barra-inicio .navbar-marca img,
-    .barra-inicio .navbar-marca img.logo-abierto {
-        height: 46px;
-    }
-
-    .barra-inicio .marca-texto {
-        font-size: 21px;
-        letter-spacing: -0.7px;
+        padding: 8px 12px;
     }
 
     .barra-inicio .enlaces-superiores {
@@ -190,8 +150,8 @@
     }
 
     .barra-inicio .enlaces-superiores a {
-        min-height: 36px;
-        padding: 6px 12px;
-        font-size: 12.5px;
+        min-height: 38px;
+        padding: 7px 10px;
+        font-size: 12px;
     }
 }
