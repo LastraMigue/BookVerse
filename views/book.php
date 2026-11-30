@@ -4,6 +4,9 @@ require_once __DIR__ . '/../includes/libros.php';
 require_once __DIR__ . '/../includes/resenas.php';
 require_once __DIR__ . '/../includes/lista.php';
 
+// Las acciones de esta página (listas y reseñas) son de lector: el administrador vuelve a moderación.
+verificarAccesoPaginaPublica();
+
 $usuarioActual = obtenerUsuarioAutenticado();
 $usuarioId = $usuarioActual ? (int)$usuarioActual['id'] : null;
 
