@@ -19,11 +19,6 @@ repositorio.
 | 4 | `assets/img/dracula.webp` | Portada prevista para el libro; **sin usar todavía** | https://commons.wikimedia.org/wiki/File:Dracula-First-Edition-1897.jpg | Diseño anónimo; edición de Archibald Constable & Co. (1897) | Dominio público (publicado antes de 1930) | No requiere | WebP | 250 × 348 px | 20 KB | Conversión de JPG a WebP (calidad 85) | GIMP |
 | 5 | `assets/img/el-sabueso-de-los-baskerville.webp` | Imagen prevista para el libro (ilustración interior de Sidney Paget); **sin usar todavía** | https://commons.wikimedia.org/wiki/File:Houn-53_-_The_coal-black_Hound_(Hound_of_Baskervilles).jpg | Sidney Paget (1860–1908) | Dominio público (autor fallecido hace más de 100 años) | No requiere; crédito voluntario: «Sidney Paget, Public domain, via Wikimedia Commons» | WebP | 250 × 338 px | 24 KB | Redimensión desde 302 × 408 px y conversión de JPG a WebP (calidad 85) | GIMP |
 
-> **Atención:** las cuatro portadas `.webp` (filas 2 a 5) **no las enlaza ninguna vista**. Las
-> tarjetas del catálogo y la ficha dibujan la portada con CSS a partir del género, y la tabla
-> `libros` no tiene columna para la imagen. Quedan inventariadas porque están en el repositorio y
-> son las que se usarán cuando se implemente la portada, pero hoy son recursos huérfanos.
-
 ---
 
 ## 2. Audio
@@ -32,10 +27,6 @@ repositorio.
 |---|---|---|---|---|---|---|---|---|---|---|
 | `assets/audio/sonidopaginacion.mp3` | Efecto de pasar página al pulsar una tarjeta del catálogo; se dispara desde `assets/js/sonido-pag.js` y está precargado en `views/catalog.php` | https://pixabay.com/es/music/late-page-flip-557810/ | sumaga123 | Licencia de contenido de Pixabay | No requiere | MP3 (256 kbps) | 1,6 s | 50 KB | Ninguna | Audacity |
 | `assets/audio/sonidoambiente.mp3` | Música ambiente de la página de inicio, con `controls`, `loop` y `preload="metadata"` | *(pendiente de anotar)* | *(pendiente)* | *(pendiente)* | *(pendiente)* | MP3 (256 kbps) | 2 min 50 s | 5,3 MB | *(pendiente)* | *(pendiente)* |
-
-> **Atención:** `sonidoambiente.mp3` pesa 5,3 MB, más que todo el resto del proyecto junto, y
-> todavía no tiene fuente ni licencia anotadas. Recodificar a 128 kbps mono lo dejaría en torno a
-> 1,3 MB sin pérdida apreciable para una pista de fondo.
 
 ---
 
@@ -69,11 +60,6 @@ archivo son más de lo necesario: regenerarlo a 620 px de ancho bajaría el peso
 | `assets/img/diagrams/diagrama-er.png` | Diagrama entidad-relación en la documentación | Elaboración propia del equipo | Propio | PNG | — | 83 KB |
 | `assets/img/wireframes/wireframes-movil/` | 8 wireframes de la versión móvil (`frame1`–`frame8`) | Elaboración propia del equipo (Figma) | Propio | WebP y PNG | — | ~180 KB en total |
 | `assets/img/wireframes/wireframes-pc/` | 9 wireframes de la versión escritorio (`frame1`–`frame9`, incluido el de paleta) | Elaboración propia del equipo (Figma) | Propio | WebP | — | ~140 KB en total |
-
-> **Atención:** `views/book.php`, `views/my-lists.php` y `assets/js/navbar-logo.js` enlazan a
-> `bv_1_libro_cerrado.svg` (con *d*), pero el archivo se llama `bv_1_libro_cerra.svg`. Esas tres
-> imágenes no cargan. Además, `navbar-logo.js` espera los fotogramas del libro entreabierto y
-> abierto, que tampoco existen todavía en `assets/img/`.
 
 ---
 

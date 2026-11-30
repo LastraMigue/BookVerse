@@ -3,12 +3,6 @@
 Documento de diseño de **BookVerse**: a quién va dirigida la aplicación, cómo se navega por ella y
 qué decisiones de aspecto se han tomado.
 
-Responsable: **Integrante 3 — Interfaz y diseño (DIW)**.
-
-- **Prototipo en Figma:** [Wireframes de la plataforma lectora](https://www.figma.com/make/UIoSnVJejjzYC8s7mosjer/Wireframes-deplataforma-lectora?code-node-id=0-6&p=f&t=iuisifShVjXlhJFW-0&fullscreen=1&previewroute=%2F%23header)
-- **Wireframes exportados:** `assets/img/wireframes/wireframes-movil/` y `wireframes-pc/`
-- **Documento de diseño (PDF):** [`docs/PDFs/design document.pdf`](PDFs/design%20document.pdf)
-
 ---
 
 ## 1. Público objetivo

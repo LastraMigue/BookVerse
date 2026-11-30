@@ -295,16 +295,3 @@ Nombres de archivo actualizados a los del proyecto (`auth/`, `views/`).
 | P-29 | Añadir un libro a una lista desde la ficha | El libro aparece en Mis listas | `book.php` procesa la acción `anadir_lista` y `lista.php` hace el `INSERT` — **INC-07 resuelta** | OK | |
 | P-30 | Navbar con sesión y sin sesión | Menú correcto según el perfil | Cambiado respecto al borrador: **ya no hay menú «Ajustes»**. Sin sesión: Inicio · Catálogo · Proponer un libro · Mis listas · Iniciar sesión. Con sesión: lo mismo más «Hola, *nombre*» y Cerrar sesión. Administrador: Inicio · Moderación · Cerrar sesión | OK | |
 
-**Resumen previsto:** 25 OK, 3 KO (P-19, P-26, P-27) y 2 parciales (P-22, P-24).
-
-### Pruebas que convendría añadir
-
-| ID | Flujo | Resultado esperado |
-| --- | --- | --- |
-| P-31 | Escribir una segunda reseña sobre el mismo libro | El formulario edita la existente, no crea otra (clave `uq_usuario_libro`) |
-| P-32 | Enviar una reseña con valoración 0 o 9 manipulando el POST | La rechaza el servidor y, en último término, el `CHECK` de la tabla |
-| P-33 | Borrar la reseña de otro usuario cambiando el id | No ocurre nada: el `usuario_id` de la sesión va en el `WHERE` |
-| P-34 | Añadir dos veces el mismo libro a las listas | Lo impide la clave primaria compuesta |
-| P-35 | Proponer un libro con un ISBN ya existente | Error «Ya existe un libro registrado con ese ISBN» |
-| P-36 | Abrir `book.php?id=` de un libro pendiente | No se muestra: todas las consultas públicas filtran por `estado = 'publicado'` |
-| P-37 | Enviar un POST a `administration.php` sin ser admin | Lo corta la segunda llamada a `exigirAdmin()` dentro del bloque POST |
