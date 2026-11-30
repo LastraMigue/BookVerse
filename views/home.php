@@ -78,7 +78,22 @@ require_once __DIR__ . '/../includes/auth.php';
                     </article>
                 </div>
             </div>
+           
         </section>
+         
+
+        <section style="padding: 34px 20px 40px;">
+
+            <div class="encabezado-seccion-inicio">
+                
+                <h2 id="titulo-descubre">Ambiente de lectura<br> <em>a tu manera.</em></h2>
+                <br>
+                <audio src="../assets/audio/sonidoambiente.mp3" controls loop preload="metadata"
+                    style="display: block; width: 100%;"></audio>
+            </div>
+        </section>
+        
+
     </main>
 
     <footer class="pie-inicio">

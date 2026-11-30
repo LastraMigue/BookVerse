@@ -8,6 +8,9 @@
 @import url("my-lists.css");
 @import url("library-navigation.css");
 @import url("navigation-bar.css");
+@import url("gif.css");
+@import url("logo-nav.css");
+@import url("video-hero.css");
 
 * {
     box-sizing: border-box;
