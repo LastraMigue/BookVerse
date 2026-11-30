@@ -9,11 +9,11 @@ $nombre = '';
 $email = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nombre = trim($_POST['nombre'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $password = $_POST['password'] ?? '';
-    $confirmPassword = $_POST['confirm_password'] ?? '';
-    $terms = isset($_POST['terms']);
+    $nombre = trim((string)(filter_input(INPUT_POST, 'nombre') ?? ''));
+    $email = trim((string)(filter_input(INPUT_POST, 'email') ?? ''));
+    $password = (string)(filter_input(INPUT_POST, 'password') ?? '');
+    $confirmPassword = (string)(filter_input(INPUT_POST, 'confirm_password') ?? '');
+    $terms = filter_input(INPUT_POST, 'terms') !== null;
 
     if (empty($nombre)) {
         $errores[] = "Por favor, introduce tu nombre.";
@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($errores)) {
         try {
-            $passwordHash = password_hash($password, PASSWORD_BCRYPT);
+            $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
             // SEGURIDAD: es_admin forzado a 0 siempre
             $sql = "INSERT INTO usuarios (nombre, email, password_hash, es_admin, fecha_registro)
@@ -89,6 +89,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Crear cuenta | BookVerse</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/base.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script defer src="../form-validations.js"></script>
 </head>
 <body class="pagina-acceso">
     <?php include '../includes/navbar.php'; ?>
@@ -142,8 +144,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <p class="enlace-registro">¿Ya tienes una cuenta? <a href="login.php">Inicia sesión</a></p>
         </section>
     </main>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../form-validations.js"></script>
 </body>
 </html>
