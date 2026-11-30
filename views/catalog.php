@@ -136,5 +136,6 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
         </main>
     </section>
     <?php include '../includes/footer.php'; ?>
+    <script src="../assets/js/sonido-pag.js"></script>
 </body>
 </html>
