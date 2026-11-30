@@ -3,6 +3,47 @@
 
 require_once __DIR__ . '/conexion.php';
 
+// Devuelve el archivo de portada de un libro, o null si no tiene imagen propia.
+// La imagen se busca en assets/img/ por el titulo convertido a slug:
+// «Cien anos de soledad» -> cien-anos-de-soledad.webp
+// Para anadir una portada nueva basta con dejar el archivo ahi con ese nombre;
+// los libros sin imagen siguen usando la portada generada con CSS.
+function obtenerPortadaLibro(?string $titulo): ?string
+{
+    if ($titulo === null || trim($titulo) === '') {
+        return null;
+    }
+
+    // Tabla propia en vez de iconv: en Windows la transliteracion de iconv
+    // devuelve cosas como «Dr'acula» y el nombre del archivo no coincidiria.
+    $acentos = [
+        'á'=>'a','à'=>'a','ä'=>'a','â'=>'a','ã'=>'a','å'=>'a',
+        'é'=>'e','è'=>'e','ë'=>'e','ê'=>'e',
+        'í'=>'i','ì'=>'i','ï'=>'i','î'=>'i',
+        'ó'=>'o','ò'=>'o','ö'=>'o','ô'=>'o','õ'=>'o',
+        'ú'=>'u','ù'=>'u','ü'=>'u','û'=>'u',
+        'ñ'=>'n','ç'=>'c',
+        'Á'=>'a','À'=>'a','Ä'=>'a','Â'=>'a','Ã'=>'a','Å'=>'a',
+        'É'=>'e','È'=>'e','Ë'=>'e','Ê'=>'e',
+        'Í'=>'i','Ì'=>'i','Ï'=>'i','Î'=>'i',
+        'Ó'=>'o','Ò'=>'o','Ö'=>'o','Ô'=>'o','Õ'=>'o',
+        'Ú'=>'u','Ù'=>'u','Ü'=>'u','Û'=>'u',
+        'Ñ'=>'n','Ç'=>'c',
+    ];
+
+    $slug = strtr($titulo, $acentos);
+    $slug = function_exists('mb_strtolower') ? mb_strtolower($slug, 'UTF-8') : strtolower($slug);
+    $slug = preg_replace('/[^a-z0-9]+/', '-', $slug);
+    $slug = trim((string)$slug, '-');
+
+    if ($slug === '') {
+        return null;
+    }
+
+    $archivo = $slug . '.webp';
+    return is_file(dirname(__DIR__) . '/assets/img/' . $archivo) ? $archivo : null;
+}
+
 function obtenerGeneros(PDO $pdo): array
 {
     try {
@@ -146,7 +187,7 @@ function proponerLibro(PDO $pdo, array $datos, int $usuarioId): array
 function obtenerLibrosPublicados(PDO $pdo, ?string $busqueda = null, ?int $generoId = null, ?string $autor = null): array
 {
     try {
-        $sql = "SELECT l.id, l.titulo, l.autor, l.isbn, l.descripcion, l.portada, l.genero_id, l.fecha_envio,
+        $sql = "SELECT l.id, l.titulo, l.autor, l.isbn, l.descripcion, l.genero_id, l.fecha_envio,
                        g.nombre AS genero_nombre,
                        r.media AS media_valoracion,
                        COALESCE(r.total, 0) AS total_resenas
@@ -191,7 +232,7 @@ function obtenerLibrosPublicados(PDO $pdo, ?string $busqueda = null, ?int $gener
 function obtenerLibroPublicadoPorId(PDO $pdo, int $libroId): ?array
 {
     try {
-        $sql = "SELECT l.id, l.titulo, l.autor, l.isbn, l.descripcion, l.portada, l.genero_id, l.fecha_envio,
+        $sql = "SELECT l.id, l.titulo, l.autor, l.isbn, l.descripcion, l.genero_id, l.fecha_envio,
                        g.nombre AS genero_nombre
                 FROM libros l
                 INNER JOIN generos g ON l.genero_id = g.id

@@ -155,7 +155,7 @@ if ($libro !== null) {
                                 <div class="book-summary">
                                     <div class="detail-cover">
                                         <img class="illustrated-cover"
-                                             src="../assets/img/<?= !empty($libro['portada']) ? htmlspecialchars($libro['portada'], ENT_QUOTES, 'UTF-8') : 'bv_1_libro_cerra.svg' ?>"
+                                             src="../assets/img/<?= htmlspecialchars(obtenerPortadaLibro($libro['titulo']) ?? 'bv_1_libro_cerra.svg', ENT_QUOTES, 'UTF-8') ?>"
                                              alt="Portada de <?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?>">
                                     </div>
                                     <div class="summary-info">

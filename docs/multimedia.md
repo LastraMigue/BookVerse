@@ -11,6 +11,14 @@ repositorio.
 
 ## 1. Imágenes
 
+Las portadas se muestran en el catálogo, la ficha y las listas. **El pie de página de la web
+acredita su procedencia**: dominio público de Wikimedia Commons para las portadas y licencia de
+contenido de Pixabay para las fotografías, el audio y el vídeo.
+
+`includes/libros.php` las localiza por el título del libro convertido a nombre de archivo
+(«Cien años de soledad» → `cien-anos-de-soledad.webp`), así que no hace falta ninguna columna en la
+base de datos.
+
 | # | Archivo | Uso | Fuente | Autoría | Licencia | Atribución | Formato | Dimensiones | Peso | Modificaciones | Herramienta |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | `assets/img/madera-hero.webp` | Fondo decorativo del hero en `views/home.php` (`alt=""`, `aria-hidden`) | https://pixabay.com/es/photos/clásico-madera-textura-de-madera-1557993/ | AS_Photography | CC0 | No requiere | WebP | 1920 × 800 px | 127 KB | Recorte a 2,4:1, redimensión desde 3423 × 2282 px y conversión de PNG a WebP (calidad 80) | GIMP |

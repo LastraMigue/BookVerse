@@ -92,9 +92,14 @@ propio pone encima la identidad del proyecto.
 
 - **Papel sobre fondo cálido.** El contenido vive dentro de un panel color papel con borde fino y
   sombra suave: parece una hoja apoyada sobre una mesa y separa bien el contenido del marco.
-- **Portadas dibujadas con CSS.** Cada tarjeta pinta un rectángulo con el color de su género y
-  encima el título y el autor. Así no hay que gestionar archivos subidos ni licencias de portadas, y
-  el catálogo se ve uniforme.
+- **Portada real cuando existe, dibujada cuando no.** Los libros que tienen imagen la muestran; el
+  resto pinta un rectángulo con el color de su género y encima el título y el autor, de modo que el
+  catálogo nunca queda con huecos.
+  La imagen no se guarda en la base de datos: `obtenerPortadaLibro()` convierte el título en un
+  nombre de archivo («Drácula» → `dracula.webp`) y la usa si existe en `assets/img/`. Añadir una
+  portada nueva es dejar el archivo ahí con ese nombre, sin tocar el SQL ni el código.
+  Todas las portadas son de dominio público; el pie de página lo acredita y el detalle está en
+  [`multimedia.md`](multimedia.md).
 - **Estrellas y número de reseñas juntos.** Se muestra la media junto al total, para que una sola
   reseña de 5 no se lea como un consenso.
 - **Estados con color y texto.** Pendiente, publicado, rechazado; por leer, leyendo, leído. El color
