@@ -1,11 +1,19 @@
 <?php
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/lista.php';
+require_once __DIR__ . '/../includes/libros.php';
 
 exigirSesion(obtenerBaseUrl() . '/views/my-lists.php');
 
 $usuarioActual = obtenerUsuarioAutenticado();
 $usuarioId = (int)$usuarioActual['id'];
+
+// Filtros de la lista que llegan por GET: título (q), género y autor
+$busqueda = trim($_GET['q'] ?? '');
+$autorFiltro = trim($_GET['autor'] ?? '');
+$generoIdFiltro = filter_input(INPUT_GET, 'genero', FILTER_VALIDATE_INT) ?: null;
+$hayFiltros = $busqueda !== '' || $autorFiltro !== '' || $generoIdFiltro !== null;
+$generos = obtenerGeneros($pdo);
 
 $mensajeExito = '';
 $mensajeError = '';
@@ -44,7 +52,13 @@ if (isset($_GET['mensaje'])) {
     }
 }
 
-$listaUsuario = obtenerListaUsuario($pdo, $usuarioId);
+$listaUsuario = obtenerListaUsuario(
+    $pdo,
+    $usuarioId,
+    $busqueda !== '' ? $busqueda : null,
+    $generoIdFiltro,
+    $autorFiltro !== '' ? $autorFiltro : null
+);
 
 $listasAgrupadas = [
     'quiero_leer' => [],
@@ -132,6 +146,21 @@ $totalGuardados = count($listaUsuario);
                 </aside>
 
                 <section class="panel-main" id="all-lists" aria-label="Tus listas de lectura">
+                    <form class="filter-bar mb-4" role="search" action="my-lists.php" method="get">
+                        <input class="form-control" type="search" name="q" value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>" aria-label="Buscar en tus listas por título" placeholder="Título">
+                        <select class="form-select" name="genero" aria-label="Filtrar tus listas por género">
+                            <option value="">Todos los géneros</option>
+                            <?php foreach ($generos as $genero): ?>
+                                <option value="<?= (int)$genero['id'] ?>" <?= $generoIdFiltro === (int)$genero['id'] ? 'selected' : '' ?>><?= htmlspecialchars($genero['nombre'], ENT_QUOTES, 'UTF-8') ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <input class="form-control" type="search" name="autor" value="<?= htmlspecialchars($autorFiltro, ENT_QUOTES, 'UTF-8') ?>" aria-label="Buscar en tus listas por autor" placeholder="Autor">
+                        <button class="btn btn-main" type="submit">Buscar</button>
+                        <?php if ($hayFiltros): ?>
+                            <a class="btn btn-line" href="my-lists.php">Quitar filtros</a>
+                        <?php endif; ?>
+                    </form>
+
                     <?php if ($mensajeExito !== ''): ?>
                         <div class="alert alert-success" role="alert">
                             <?= htmlspecialchars($mensajeExito, ENT_QUOTES, 'UTF-8') ?>

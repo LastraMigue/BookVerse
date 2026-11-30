@@ -13,8 +13,17 @@
     box-shadow: var(--shadow-panel);
 }
 
-.catalog-search {
-    width: min(100%, 460px);
+/* Barra de búsqueda y filtros (catálogo y mis listas) */
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.filter-bar .form-control,
+.filter-bar .form-select {
+    width: auto;
+    flex: 1 1 140px;
 }
 
 .panel-body {
@@ -156,7 +165,7 @@
         margin-top: 12px;
     }
 
-    .catalog-search {
+    .filter-bar {
         width: 100%;
     }
 

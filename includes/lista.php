@@ -3,18 +3,37 @@
 
 require_once __DIR__ . '/conexion.php';
 
-function obtenerListaUsuario(PDO $pdo, int $usuarioId): array
+// Filtros opcionales: título, género y autor; solo se aplican los que vienen rellenos.
+function obtenerListaUsuario(PDO $pdo, int $usuarioId, ?string $busqueda = null, ?int $generoId = null, ?string $autor = null): array
 {
     try {
         $sql = "SELECT l.id AS libro_id, l.titulo, l.autor, g.nombre AS genero, ll.estado, ll.fecha
                 FROM lista_lecturas ll
                 INNER JOIN libros l ON ll.libro_id = l.id
                 LEFT JOIN generos g ON l.genero_id = g.id
-                WHERE ll.usuario_id = :usuario_id
-                ORDER BY ll.fecha DESC";
+                WHERE ll.usuario_id = :usuario_id";
+
+        $params = [':usuario_id' => $usuarioId];
+
+        if ($busqueda !== null && trim($busqueda) !== '') {
+            $sql .= " AND l.titulo LIKE :busqueda";
+            $params[':busqueda'] = '%' . trim($busqueda) . '%';
+        }
+
+        if ($generoId !== null && $generoId > 0) {
+            $sql .= " AND l.genero_id = :genero_id";
+            $params[':genero_id'] = $generoId;
+        }
+
+        if ($autor !== null && trim($autor) !== '') {
+            $sql .= " AND l.autor LIKE :autor";
+            $params[':autor'] = '%' . trim($autor) . '%';
+        }
+
+        $sql .= " ORDER BY ll.fecha DESC";
 
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([':usuario_id' => $usuarioId]);
+        $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {
         error_log("Error al obtener lista de lecturas: " . $e->getMessage());
