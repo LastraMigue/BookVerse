@@ -16,6 +16,7 @@
 /** Algo@algo.algo, sin espacios. */
 export const PATRON_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Objeto con un método por cada tipo de regla
 export const Reglas = {
   /**
    * El campo no puede quedar vacío.
