@@ -12,27 +12,32 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/conexion.php';
 
-// Ruta web de la raíz del proyecto (por ejemplo "/BookVerse"), calculada a partir de la página que se
-// está ejecutando. No depende de config.php, así funciona en cualquier carpeta de cada compañero.
+/**
+ * Calcula la ruta web de la raíz del proyecto, por ejemplo "/BookVerse".
+ * Se saca de la página que se está ejecutando y no de config.php, así funciona igual
+ * en la carpeta de cada compañero.
+ *
+ * @return string Ruta sin barra final, o cadena vacía si el proyecto está en la raíz del servidor.
+ */
 function obtenerBaseUrl(): string
 {
-    static $base = null;
+    $raizProyecto = str_replace('\\', '/', realpath(__DIR__ . '/..'));
+    $carpetaPagina = str_replace('\\', '/', realpath(dirname($_SERVER['SCRIPT_FILENAME'])));
 
-    if ($base === null) {
-        $raizProyecto = str_replace('\\', '/', realpath(__DIR__ . '/..'));
-        $carpetaPagina = str_replace('\\', '/', realpath(dirname($_SERVER['SCRIPT_FILENAME'])));
+    // Niveles entre la página y la raíz: 0 para index.php, 1 para views/ y auth/
+    $relativa = trim(substr($carpetaPagina, strlen($raizProyecto)), '/');
+    $niveles = $relativa === '' ? 0 : substr_count($relativa, '/') + 1;
 
-        // Niveles entre la página y la raíz: 0 para index.php, 1 para views/ y auth/
-        $relativa = trim(substr($carpetaPagina, strlen($raizProyecto)), '/');
-        $niveles = $relativa === '' ? 0 : substr_count($relativa, '/') + 1;
-
-        $base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'], $niveles + 1)), '/');
-    }
-
-    return $base;
+    return rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'], $niveles + 1)), '/');
 }
 
-// Solo rutas de este proyecto: "//otra-web.com" o "/\otra-web.com" saldrían fuera.
+/**
+ * Comprueba que una URL de redirección apunte dentro del proyecto.
+ * Evita que un enlace como login.php?redirect=//otra-web.com mande al usuario fuera.
+ *
+ * @param string $url Ruta recibida en el parámetro redirect.
+ * @return bool true si es una ruta del propio proyecto.
+ */
 function esRedireccionInterna(string $url): bool
 {
     $base = obtenerBaseUrl() . '/';
@@ -42,7 +47,13 @@ function esRedireccionInterna(string $url): bool
         && !str_contains($url, '\\');
 }
 
-// Regenerar el ID al iniciar sesión evita la fijación de sesión.
+/**
+ * Guarda en la sesión los datos mínimos del usuario que acaba de entrar.
+ * Antes cambia el identificador de sesión para evitar la fijación de sesión.
+ *
+ * @param array $usuario Fila de la tabla usuarios (id, nombre, email, es_admin, fecha_registro).
+ * @return void
+ */
 function iniciarSesionUsuario(array $usuario): void
 {
     session_regenerate_id(true);
@@ -56,6 +67,11 @@ function iniciarSesionUsuario(array $usuario): void
     ];
 }
 
+/**
+ * Cierra la sesión por completo: vacía los datos, caduca la cookie y destruye la sesión.
+ *
+ * @return void
+ */
 function cerrarSesionUsuario(): void
 {
     $_SESSION = [];
@@ -76,28 +92,55 @@ function cerrarSesionUsuario(): void
     session_destroy();
 }
 
+/**
+ * Devuelve los datos del usuario con sesión iniciada.
+ *
+ * @return array|null Datos guardados en iniciarSesionUsuario(), o null si nadie ha entrado.
+ */
 function obtenerUsuarioAutenticado(): ?array
 {
     return $_SESSION['usuario'] ?? null;
 }
 
+/**
+ * Devuelve el id del usuario con sesión iniciada.
+ *
+ * @return int|null Id del usuario, o null si no hay sesión.
+ */
 function obtenerUsuarioIdSesion(): ?int
 {
     $usuario = obtenerUsuarioAutenticado();
     return $usuario ? (int)$usuario['id'] : null;
 }
 
+/**
+ * Indica si hay un usuario con sesión iniciada.
+ *
+ * @return bool
+ */
 function estaAutenticado(): bool
 {
     return isset($_SESSION['usuario']) && is_array($_SESSION['usuario']) && !empty($_SESSION['usuario']['id']);
 }
 
+/**
+ * Indica si el usuario con sesión es el administrador.
+ *
+ * @return bool false también cuando no hay sesión.
+ */
 function esAdmin(): bool
 {
     return estaAutenticado() && !empty($_SESSION['usuario']['es_admin']);
 }
 
-// El administrador no usa las páginas de lector, así que se le manda a moderación.
+/**
+ * Protege las páginas de lector. Sin sesión manda al login (recordando a dónde quería ir);
+ * si entra el administrador, lo devuelve a moderación porque no usa estas páginas.
+ * Si redirige, corta la ejecución con exit.
+ *
+ * @param string|null $urlRetorno Página a la que volver después de iniciar sesión.
+ * @return void
+ */
 function exigirSesion(?string $urlRetorno = null): void
 {
     $base = obtenerBaseUrl();
@@ -114,6 +157,12 @@ function exigirSesion(?string $urlRetorno = null): void
     }
 }
 
+/**
+ * Protege el panel de moderación: sin sesión manda al login y a un lector, al catálogo.
+ * Si redirige, corta la ejecución con exit.
+ *
+ * @return void
+ */
 function exigirAdmin(): void
 {
     $base = obtenerBaseUrl();
@@ -129,7 +178,11 @@ function exigirAdmin(): void
     }
 }
 
-// Para login y registro: quien ya tiene sesión no necesita verlos.
+/**
+ * Para login y registro: quien ya tiene sesión no necesita verlos y se le manda a su página.
+ *
+ * @return void
+ */
 function redirigirSiAutenticado(): void
 {
     $base = obtenerBaseUrl();
@@ -144,7 +197,12 @@ function redirigirSiAutenticado(): void
     }
 }
 
-// El administrador solo usa el panel de moderación.
+/**
+ * Saca al administrador de las páginas de lector (catálogo y ficha) y lo lleva a moderación.
+ * Los visitantes y los lectores pasan sin cambios.
+ *
+ * @return void
+ */
 function verificarAccesoPaginaPublica(): void
 {
     $base = obtenerBaseUrl();

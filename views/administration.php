@@ -12,34 +12,57 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exigirAdmin();
 
     $accion = (string)(filter_input(INPUT_POST, 'accion') ?? '');
-    if ($accion === 'eliminar_libro') {
-        $libroId = filter_input(INPUT_POST, 'libro_id', FILTER_VALIDATE_INT);
-        if (!$libroId || $libroId <= 0) {
-            $mensajeError = "ID de libro no válido.";
-        } else {
-            $res = eliminarLibroCompleto($pdo, (int)$libroId);
-            if ($res['exito']) {
-                header('Location: administration.php?mensaje=libro_eliminado#published');
-                exit;
-            }
-            $mensajeError = $res['mensaje'];
+    $libroId = filter_input(INPUT_POST, 'libro_id', FILTER_VALIDATE_INT);
+
+    if (!$libroId || $libroId <= 0) {
+        $mensajeError = "ID de libro no válido.";
+    } elseif ($accion === 'eliminar_libro') {
+        $res = eliminarLibroCompleto($pdo, (int)$libroId);
+        if ($res['exito']) {
+            header('Location: administration.php?mensaje=libro_eliminado#published');
+            exit;
         }
+        $mensajeError = $res['mensaje'];
+    } elseif ($accion === 'aprobar' || $accion === 'rechazar') {
+        $res = moderarLibro($pdo, (int)$libroId, $accion);
+        if ($res['exito']) {
+            $destino = $accion === 'aprobar' ? 'libro_aprobado#published' : 'libro_rechazado#pending';
+            header('Location: administration.php?mensaje=' . $destino);
+            exit;
+        }
+        $mensajeError = $res['mensaje'];
+    } else {
+        $mensajeError = "Acción no válida.";
     }
 }
 
-if (isset($_GET['mensaje'])) {
-    if ($_GET['mensaje'] === 'libro_actualizado') {
-        $mensajeExito = "Los datos del libro se han actualizado correctamente.";
-    } elseif ($_GET['mensaje'] === 'libro_eliminado') {
-        $mensajeExito = "Libro eliminado correctamente junto con sus reseñas y listas.";
-    }
-}
+$mensajesExito = [
+    'libro_actualizado' => 'Los datos del libro se han actualizado correctamente.',
+    'libro_eliminado'   => 'Libro eliminado correctamente junto con sus reseñas y listas.',
+    'libro_aprobado'    => 'Propuesta aprobada: el libro ya aparece en el catálogo.',
+    'libro_rechazado'   => 'Propuesta rechazada: no se publicará en el catálogo.',
+];
+$mensajeExito = $mensajesExito[$_GET['mensaje'] ?? ''] ?? '';
 
 if (isset($_GET['error']) && $_GET['error'] === 'libro_no_encontrado') {
-    $mensajeError = "No se encontró el libro publicado solicitado.";
+    $mensajeError = "No se encontró el libro solicitado.";
 }
 
+$librosPendientes = obtenerLibrosPendientes($pdo);
 $librosPublicados = obtenerLibrosPublicados($pdo);
+
+/**
+ * Fecha corta en español, «15 nov. 2026», sin depender de la configuración regional del servidor.
+ *
+ * @param string $fecha Fecha de la base de datos (Y-m-d H:i:s).
+ * @return string
+ */
+function fechaCorta(string $fecha): string
+{
+    $meses = ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'];
+    $marca = strtotime($fecha);
+    return date('j', $marca) . ' ' . $meses[(int)date('n', $marca) - 1] . ' ' . date('Y', $marca);
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -49,11 +72,12 @@ $librosPublicados = obtenerLibrosPublicados($pdo);
     <meta name="description" content="Revisa las propuestas de libros de BookVerse.">
     <title>Administración | BookVerse</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/styles.css?v=<?= filemtime(__DIR__ . '/../css/styles.css') ?>">
-    <link rel="stylesheet" href="../css/base/dark.css?v=<?= filemtime(__DIR__ . '/../css/base/dark.css') ?>">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/styles.css?v=<?= filemtime(__DIR__ . '/../assets/css/styles.css') ?>">
+    <link rel="stylesheet" href="../assets/css/base/dark.css?v=<?= filemtime(__DIR__ . '/../assets/css/base/dark.css') ?>">
     <script src="../assets/js/theme.js?v=<?= filemtime(__DIR__ . '/../assets/js/theme.js') ?>"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script defer src="../assets/js/form-validations.js"></script>
+    <script type="module" src="../assets/js/form-validations.js?v=<?= filemtime(__DIR__ . '/../assets/js/form-validations.js') ?>"></script>
 </head>
 <body class="panel-page admin-page">
     <?php include '../includes/navbar.php'; ?>
@@ -67,7 +91,7 @@ $librosPublicados = obtenerLibrosPublicados($pdo);
                 'titulo' => 'Panel de moderación',
                 'texto'  => 'Revisa las propuestas nuevas y mantén al día el catálogo.',
                 'datos'  => [
-                    [3, 'pendientes'],
+                    [count($librosPendientes), 'pendientes'],
                     [count($librosPublicados), 'publicados'],
                 ],
             ];
@@ -81,7 +105,7 @@ $librosPublicados = obtenerLibrosPublicados($pdo);
                     <nav aria-label="Secciones de administración">
                         <a class="is-selected" href="#pending">
                             <span>Por revisar</span>
-                            <b>3</b>
+                            <b><?= count($librosPendientes) ?></b>
                         </a>
                         <a href="#published">
                             <span>Libros publicados</span>
@@ -111,66 +135,47 @@ $librosPublicados = obtenerLibrosPublicados($pdo);
                             <span class="tag tag-warning">Pendiente de revisión</span>
                         </div>
 
-                        <article class="box moderation-card">
-                            <img class="cover-thumbnail" src="../assets/img/bv_1_libro_cerra.svg" alt="" width="40" height="54">
-                            <div class="moderation-info">
-                                <div class="title-and-status d-flex flex-wrap align-items-center gap-2">
-                                    <h3>Neuromante</h3>
-                                    <span class="tag tag-warning">Pendiente</span>
-                                </div>
-                                <p class="moderation-author">William Gibson</p>
-                                <p class="moderation-detail"><strong>ISBN</strong> 978-8445074091</p>
-                                <p class="moderation-origin">Propuesto por <strong>Lector de prueba</strong><span aria-hidden="true">·</span>15 nov. 2026</p>
+                        <?php if (empty($librosPendientes)): ?>
+                            <div class="alert alert-info" role="status">
+                                No hay propuestas pendientes de revisar.
                             </div>
-                            <div class="moderation-actions d-flex flex-shrink-0 flex-wrap justify-content-start justify-content-sm-end gap-2" aria-label="Acciones para Neuromante">
-                                <button class="btn btn-sm btn-ok" type="button">Aprobar</button>
-                                <button class="btn btn-sm btn-line" type="button">Editar</button>
-                                <button class="btn btn-sm btn-danger-solid" type="button">Rechazar</button>
-                            </div>
-                        </article>
-
-                        <article class="box moderation-card">
-                            <img class="cover-thumbnail" src="../assets/img/bv_1_libro_cerra.svg" alt="" width="40" height="54">
-                            <div class="moderation-info">
-                                <div class="title-and-status d-flex flex-wrap align-items-center gap-2">
-                                    <h3>Fahrenheit 451</h3>
-                                    <span class="tag tag-warning">Pendiente</span>
-                                </div>
-                                <p class="moderation-author">Ray Bradbury</p>
-                                <p class="moderation-detail"><strong>ISBN</strong> 978-8445077634</p>
-                                <p class="moderation-origin">Propuesto por <strong>Clara Vidal</strong><span aria-hidden="true">·</span>16 nov. 2026</p>
-                            </div>
-                            <div class="moderation-actions d-flex flex-shrink-0 flex-wrap justify-content-start justify-content-sm-end gap-2" aria-label="Acciones para Fahrenheit 451">
-                                <button class="btn btn-sm btn-ok" type="button">Aprobar</button>
-                                <button class="btn btn-sm btn-line" type="button">Editar</button>
-                                <button class="btn btn-sm btn-danger-solid" type="button">Rechazar</button>
-                            </div>
-                        </article>
-
-                        <article class="box moderation-card">
-                            <img class="cover-thumbnail" src="../assets/img/bv_1_libro_cerra.svg" alt="" width="40" height="54">
-                            <div class="moderation-info">
-                                <div class="title-and-status d-flex flex-wrap align-items-center gap-2">
-                                    <h3>El problema de los tres cuerpos</h3>
-                                    <span class="tag tag-warning">Pendiente</span>
-                                </div>
-                                <p class="moderation-author">Cixin Liu</p>
-                                <p class="moderation-detail"><strong>ISBN</strong> 978-8466659734</p>
-                                <p class="moderation-origin">Propuesto por <strong>Marcos Ruiz</strong><span aria-hidden="true">·</span>17 nov. 2026</p>
-                            </div>
-                            <div class="moderation-actions d-flex flex-shrink-0 flex-wrap justify-content-start justify-content-sm-end gap-2" aria-label="Acciones para El problema de los tres cuerpos">
-                                <button class="btn btn-sm btn-ok" type="button">Aprobar</button>
-                                <button class="btn btn-sm btn-line" type="button">Editar</button>
-                                <button class="btn btn-sm btn-danger-solid" type="button">Rechazar</button>
-                            </div>
-                        </article>
+                        <?php else: ?>
+                            <?php foreach ($librosPendientes as $libro): ?>
+                                <?php $tituloSeguro = htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8'); ?>
+                                <article class="box moderation-card">
+                                    <img class="cover-thumbnail" src="../assets/img/<?= htmlspecialchars(obtenerPortadaLibro($libro['titulo'], (int)$libro['id']) ?? 'logo.svg', ENT_QUOTES, 'UTF-8') ?>" alt="" width="40" height="54">
+                                    <div class="moderation-info">
+                                        <div class="title-and-status d-flex flex-wrap align-items-center gap-2">
+                                            <h3><?= $tituloSeguro ?></h3>
+                                            <span class="tag tag-warning">Pendiente</span>
+                                        </div>
+                                        <p class="moderation-author"><?= htmlspecialchars($libro['autor'], ENT_QUOTES, 'UTF-8') ?></p>
+                                        <p class="moderation-detail"><strong>ISBN</strong> <?= htmlspecialchars($libro['isbn'], ENT_QUOTES, 'UTF-8') ?><span aria-hidden="true"> · </span><?= htmlspecialchars($libro['genero_nombre'], ENT_QUOTES, 'UTF-8') ?></p>
+                                        <p class="moderation-origin">Propuesto por <strong><?= htmlspecialchars($libro['propuesto_por'], ENT_QUOTES, 'UTF-8') ?></strong><span aria-hidden="true">·</span><?= htmlspecialchars(fechaCorta($libro['fecha_envio']), ENT_QUOTES, 'UTF-8') ?></p>
+                                    </div>
+                                    <div class="moderation-actions d-flex flex-shrink-0 flex-wrap justify-content-start justify-content-sm-end gap-2" aria-label="Acciones para <?= $tituloSeguro ?>">
+                                        <form method="post" action="administration.php" class="d-inline">
+                                            <input type="hidden" name="accion" value="aprobar">
+                                            <input type="hidden" name="libro_id" value="<?= (int)$libro['id'] ?>">
+                                            <button class="btn btn-sm btn-ok" type="submit">Aprobar</button>
+                                        </form>
+                                        <a class="btn btn-sm btn-line" href="book-form.php?edit_id=<?= (int)$libro['id'] ?>">Editar</a>
+                                        <form method="post" action="administration.php" class="d-inline" data-confirm="¿Rechazar esta propuesta? No se publicará en el catálogo.">
+                                            <input type="hidden" name="accion" value="rechazar">
+                                            <input type="hidden" name="libro_id" value="<?= (int)$libro['id'] ?>">
+                                            <button class="btn btn-sm btn-danger-solid" type="submit">Rechazar</button>
+                                        </form>
+                                    </div>
+                                </article>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                     </section>
 
                     <section class="mt-5" id="published" aria-labelledby="published-title">
                         <div class="moderation-list-header d-flex align-items-start align-items-sm-center justify-content-between gap-3 mb-3">
                             <div>
                                 <h2 class="section-title" id="published-title">Libros publicados</h2>
-                                <p>Elimina un libro si ya no debe estar en el catálogo.</p>
+                                <p>Edita los datos de un libro o elimínalo si ya no debe estar en el catálogo.</p>
                             </div>
                             <span class="tag tag-success">En catálogo</span>
                         </div>
@@ -182,7 +187,7 @@ $librosPublicados = obtenerLibrosPublicados($pdo);
                         <?php else: ?>
                             <?php foreach ($librosPublicados as $libro): ?>
                                 <article class="box moderation-card">
-                                    <img class="cover-thumbnail" src="../assets/img/bv_1_libro_cerra.svg" alt="" width="40" height="54">
+                                    <img class="cover-thumbnail" src="../assets/img/<?= htmlspecialchars(obtenerPortadaLibro($libro['titulo'], (int)$libro['id']) ?? 'logo.svg', ENT_QUOTES, 'UTF-8') ?>" alt="" width="40" height="54">
                                     <div class="moderation-info">
                                         <div class="title-and-status d-flex flex-wrap align-items-center gap-2">
                                             <h3><?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?></h3>
@@ -192,6 +197,7 @@ $librosPublicados = obtenerLibrosPublicados($pdo);
                                         <p class="moderation-detail"><strong>ISBN</strong> <?= htmlspecialchars($libro['isbn'], ENT_QUOTES, 'UTF-8') ?></p>
                                     </div>
                                     <div class="moderation-actions d-flex flex-shrink-0 flex-wrap justify-content-start justify-content-sm-end gap-2" aria-label="Acciones para <?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?>">
+                                        <a class="btn btn-sm btn-line" href="book-form.php?edit_id=<?= (int)$libro['id'] ?>">Editar</a>
                                         <form method="post" action="administration.php" data-confirm="¿Seguro que deseas eliminar este libro? También se borrarán sus reseñas y sus entradas en listas de lectura." class="d-inline">
                                             <input type="hidden" name="accion" value="eliminar_libro">
                                             <input type="hidden" name="libro_id" value="<?= (int)$libro['id'] ?>">

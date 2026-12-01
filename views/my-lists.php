@@ -93,7 +93,12 @@ $gruposConfig = [
 
 // Los contadores cuentan toda la biblioteca, no solo lo que pasa el filtro.
 $listaCompleta = $hayFiltros ? obtenerListaUsuario($pdo, $usuarioId) : $listaUsuario;
-$totalesPorEstado = array_count_values(array_column($listaCompleta, 'estado'));
+$totalesPorEstado = ['quiero_leer' => 0, 'leyendo' => 0, 'leido' => 0];
+foreach ($listaCompleta as $item) {
+    if (isset($totalesPorEstado[$item['estado']])) {
+        $totalesPorEstado[$item['estado']]++;
+    }
+}
 $totalGuardados = count($listaCompleta);
 ?>
 <!DOCTYPE html>
@@ -104,11 +109,12 @@ $totalGuardados = count($listaCompleta);
     <meta name="description" content="Organiza tus próximas lecturas y vuelve a los libros que más te gustan en BookVerse.">
     <title>Mis listas | BookVerse</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/styles.css?v=<?= filemtime(__DIR__ . '/../css/styles.css') ?>">
-    <link rel="stylesheet" href="../css/base/dark.css?v=<?= filemtime(__DIR__ . '/../css/base/dark.css') ?>">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/styles.css?v=<?= filemtime(__DIR__ . '/../assets/css/styles.css') ?>">
+    <link rel="stylesheet" href="../assets/css/base/dark.css?v=<?= filemtime(__DIR__ . '/../assets/css/base/dark.css') ?>">
     <script src="../assets/js/theme.js?v=<?= filemtime(__DIR__ . '/../assets/js/theme.js') ?>"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script defer src="../assets/js/form-validations.js"></script>
+    <script type="module" src="../assets/js/form-validations.js?v=<?= filemtime(__DIR__ . '/../assets/js/form-validations.js') ?>"></script>
 </head>
 <body class="panel-page lists-page">
     <?php include '../includes/navbar.php'; ?>
@@ -150,14 +156,14 @@ $totalGuardados = count($listaCompleta);
 
                 <section class="panel-main" id="all-lists" aria-label="Tus listas de lectura">
                     <form class="filter-bar mb-4" role="search" action="my-lists.php" method="get">
-                        <input class="form-control" type="search" name="q" value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>" aria-label="Buscar en tus listas por título" placeholder="Título">
+                        <input class="form-control" type="search" name="q" maxlength="100" value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>" aria-label="Buscar en tus listas por título" placeholder="Título">
                         <select class="form-select" name="genero" aria-label="Filtrar tus listas por género">
                             <option value="">Todos los géneros</option>
                             <?php foreach ($generos as $genero): ?>
                                 <option value="<?= (int)$genero['id'] ?>" <?= $generoIdFiltro === (int)$genero['id'] ? 'selected' : '' ?>><?= htmlspecialchars($genero['nombre'], ENT_QUOTES, 'UTF-8') ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <input class="form-control" type="search" name="autor" value="<?= htmlspecialchars($autorFiltro, ENT_QUOTES, 'UTF-8') ?>" aria-label="Buscar en tus listas por autor" placeholder="Autor">
+                        <input class="form-control" type="search" name="autor" maxlength="100" value="<?= htmlspecialchars($autorFiltro, ENT_QUOTES, 'UTF-8') ?>" aria-label="Buscar en tus listas por autor" placeholder="Autor">
                         <button class="btn btn-main" type="submit">Buscar</button>
                         <?php if ($hayFiltros): ?>
                             <a class="btn btn-line" href="my-lists.php">Quitar filtros</a>
@@ -197,7 +203,9 @@ $totalGuardados = count($listaCompleta);
                                         <?php foreach ($librosGrupo as $item): ?>
                                             <div class="list-item">
                                                 <a class="list-book" href="book.php?id=<?= (int)$item['libro_id'] ?>">
-                                                    <img class="cover-thumbnail" src="../assets/img/bv_1_libro_cerra.svg" alt="">
+                                                    <img class="cover-thumbnail"
+                                                         src="../assets/img/<?= htmlspecialchars(obtenerPortadaLibro($item['titulo'], (int)$item['libro_id']) ?? 'logo.svg', ENT_QUOTES, 'UTF-8') ?>"
+                                                         alt="" loading="lazy">
                                                     <span class="thumbnail-info">
                                                         <strong><?= htmlspecialchars($item['titulo'], ENT_QUOTES, 'UTF-8') ?></strong>
                                                         <small><?= htmlspecialchars($item['autor'], ENT_QUOTES, 'UTF-8') ?></small>

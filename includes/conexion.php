@@ -35,6 +35,11 @@ try {
     die("Error al conectar con la base de datos. Por favor, asegúrese de haber importado 'docs/sql/schema.sql' y de que el servicio MySQL esté iniciado en XAMPP.");
 }
 
+/**
+ * Devuelve la conexión PDO abierta al cargar este archivo.
+ *
+ * @return PDO
+ */
 function obtenerConexion(): PDO
 {
     global $pdo;

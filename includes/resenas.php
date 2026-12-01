@@ -3,6 +3,13 @@
 
 require_once __DIR__ . '/conexion.php';
 
+/**
+ * Reseñas de un libro con el nombre de quien las escribió, de la más reciente a la más antigua.
+ *
+ * @param PDO $pdo
+ * @param int $libroId
+ * @return array Filas de reseñas sin escapar (ver escaparResenasParaVista()).
+ */
 function obtenerResenasPorLibro(PDO $pdo, int $libroId): array
 {
     try {
@@ -22,6 +29,14 @@ function obtenerResenasPorLibro(PDO $pdo, int $libroId): array
     }
 }
 
+/**
+ * Media de puntuaciones y número de reseñas de un libro. La media no se guarda en la
+ * base de datos: se calcula cada vez con AVG para que nunca se quede desfasada.
+ *
+ * @param PDO $pdo
+ * @param int $libroId
+ * @return array ['total' => int, 'media' => float|null]
+ */
 function obtenerMediaValoracion(PDO $pdo, int $libroId): array
 {
     try {
@@ -44,6 +59,14 @@ function obtenerMediaValoracion(PDO $pdo, int $libroId): array
     }
 }
 
+/**
+ * Busca la reseña que un usuario ha escrito sobre un libro.
+ *
+ * @param PDO $pdo
+ * @param int $libroId
+ * @param int $usuarioId
+ * @return array|null La reseña, o null si todavía no ha escrito ninguna.
+ */
 function obtenerResenaDeUsuario(PDO $pdo, int $libroId, int $usuarioId): ?array
 {
     try {
@@ -64,11 +87,26 @@ function obtenerResenaDeUsuario(PDO $pdo, int $libroId, int $usuarioId): ?array
     }
 }
 
+/**
+ * Indica si un usuario ya ha escrito reseña de un libro.
+ *
+ * @param PDO $pdo
+ * @param int $libroId
+ * @param int $usuarioId
+ * @return bool
+ */
 function usuarioYaReseno(PDO $pdo, int $libroId, int $usuarioId): bool
 {
     return obtenerResenaDeUsuario($pdo, $libroId, $usuarioId) !== null;
 }
 
+/**
+ * Valida la puntuación (entera de 1 a 5) y el comentario de una reseña.
+ *
+ * @param mixed $valoracion Llega del formulario como texto.
+ * @param mixed $texto
+ * @return array ['valido' => bool, 'errores' => string[], 'valoracion' => int, 'texto' => string]
+ */
 function validarDatosResena($valoracion, $texto): array
 {
     $errores = [];
@@ -83,6 +121,8 @@ function validarDatosResena($valoracion, $texto): array
         $errores[] = "El comentario de la reseña es obligatorio.";
     } elseif (mb_strlen($textoLimpio) < 5) {
         $errores[] = "El comentario debe tener al menos 5 caracteres.";
+    } elseif (mb_strlen($textoLimpio) > 1000) {
+        $errores[] = "El comentario no puede superar los 1000 caracteres.";
     }
 
     return [
@@ -93,7 +133,17 @@ function validarDatosResena($valoracion, $texto): array
     ];
 }
 
-// Una reseña por usuario y libro: si ya existe, se actualiza.
+/**
+ * Guarda la reseña de un usuario: si ya tenía una para ese libro, la actualiza.
+ * Solo admite libros publicados.
+ *
+ * @param PDO    $pdo
+ * @param int    $libroId
+ * @param int    $usuarioId
+ * @param int    $valoracion
+ * @param string $texto
+ * @return array ['exito' => bool, 'mensaje' => string]
+ */
 function guardarOActualizarResena(PDO $pdo, int $libroId, int $usuarioId, int $valoracion, string $texto): array
 {
     $validacion = validarDatosResena($valoracion, $texto);
@@ -157,7 +207,15 @@ function guardarOActualizarResena(PDO $pdo, int $libroId, int $usuarioId, int $v
     }
 }
 
-// El usuario_id en el WHERE impide borrar reseñas ajenas.
+/**
+ * Borra una reseña solo si es del usuario de la sesión: el usuario_id va en el WHERE,
+ * así que cambiar el id en la petición no permite borrar la de otro.
+ *
+ * @param PDO $pdo
+ * @param int $resenaId
+ * @param int $usuarioId
+ * @return array ['exito' => bool, 'mensaje' => string]
+ */
 function eliminarResenaPropia(PDO $pdo, int $resenaId, int $usuarioId): array
 {
     try {
@@ -188,11 +246,19 @@ function eliminarResenaPropia(PDO $pdo, int $resenaId, int $usuarioId): array
     }
 }
 
-// Devuelve las reseñas ya escapadas: la vista las imprime sin volver a escapar.
+/**
+ * Prepara las reseñas para imprimirlas: escapa los textos con htmlspecialchars y convierte
+ * los ids a número. La vista las imprime tal cual, sin volver a escapar.
+ *
+ * @param array $resenas Filas de obtenerResenasPorLibro().
+ * @return array Las mismas reseñas listas para el HTML.
+ */
 function escaparResenasParaVista(array $resenas): array
 {
-    return array_map(function ($r) {
-        return [
+    $escapadas = [];
+
+    foreach ($resenas as $r) {
+        $escapadas[] = [
             'id'               => (int)$r['id'],
             'libro_id'         => (int)$r['libro_id'],
             'usuario_id'       => (int)$r['usuario_id'],
@@ -202,9 +268,18 @@ function escaparResenasParaVista(array $resenas): array
             'texto_formateado' => nl2br(htmlspecialchars((string)($r['texto'] ?? ''), ENT_QUOTES, 'UTF-8')),
             'fecha'            => htmlspecialchars((string)($r['fecha'] ?? ''), ENT_QUOTES, 'UTF-8')
         ];
-    }, $resenas);
+    }
+
+    return $escapadas;
 }
 
+/**
+ * Texto de la valoración media, por ejemplo «4,5 de 5 · 2 valoraciones».
+ *
+ * @param float|null $media
+ * @param int        $total Número de reseñas.
+ * @return string
+ */
 function renderizarTextoMedia(?float $media, int $total): string
 {
     if ($total === 0 || $media === null) {
@@ -214,14 +289,23 @@ function renderizarTextoMedia(?float $media, int $total): string
     return number_format($media, 1, ',', '.') . " de 5 · " . $textoValoraciones;
 }
 
-// Redondea la media a estrellas enteras, por ejemplo 3,6 da ★★★★☆.
+/**
+ * Convierte la media en cinco estrellas redondeando, por ejemplo 3,6 da ★★★★☆.
+ *
+ * @param float|null $media
+ * @return string Cinco caracteres entre ★ y ☆.
+ */
 function renderizarEstrellasVisuales(?float $media): string
 {
     if ($media === null || $media <= 0) {
         return "☆☆☆☆☆";
     }
-    $redondeado = (int)round($media);
-    $estrellasLlenas = min(5, max(0, $redondeado));
-    $estrellasVacias = 5 - $estrellasLlenas;
-    return str_repeat("★", $estrellasLlenas) . str_repeat("☆", $estrellasVacias);
+    $llenas = (int)round($media);
+    $estrellas = '';
+
+    for ($i = 1; $i <= 5; $i++) {
+        $estrellas .= $i <= $llenas ? '★' : '☆';
+    }
+
+    return $estrellas;
 }

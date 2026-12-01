@@ -4,6 +4,9 @@ require_once __DIR__ . '/../includes/libros.php';
 require_once __DIR__ . '/../includes/resenas.php';
 require_once __DIR__ . '/../includes/lista.php';
 
+// Las acciones de esta página (listas y reseñas) son de lector: el administrador vuelve a moderación.
+verificarAccesoPaginaPublica();
+
 $usuarioActual = obtenerUsuarioAutenticado();
 $usuarioId = $usuarioActual ? (int)$usuarioActual['id'] : null;
 
@@ -103,11 +106,12 @@ if ($libro !== null) {
     <meta name="description" content="Consulta detalles, sinopsis y reseñas de libros publicados en BookVerse.">
     <title><?= $libro ? htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') . ' | BookVerse' : 'Libro no disponible | BookVerse' ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/styles.css?v=<?= filemtime(__DIR__ . '/../css/styles.css') ?>">
-    <link rel="stylesheet" href="../css/base/dark.css?v=<?= filemtime(__DIR__ . '/../css/base/dark.css') ?>">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/styles.css?v=<?= filemtime(__DIR__ . '/../assets/css/styles.css') ?>">
+    <link rel="stylesheet" href="../assets/css/base/dark.css?v=<?= filemtime(__DIR__ . '/../assets/css/base/dark.css') ?>">
     <script src="../assets/js/theme.js?v=<?= filemtime(__DIR__ . '/../assets/js/theme.js') ?>"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script defer src="../assets/js/form-validations.js"></script>
+    <script type="module" src="../assets/js/form-validations.js?v=<?= filemtime(__DIR__ . '/../assets/js/form-validations.js') ?>"></script>
 </head>
 <body class="panel-page detail-page">
     <?php include '../includes/navbar.php'; ?>
@@ -151,7 +155,9 @@ if ($libro !== null) {
                                 </nav>
                                 <div class="book-summary">
                                     <div class="detail-cover">
-                                        <img class="illustrated-cover" src="../assets/img/bv_1_libro_cerra.svg" alt="Portada de <?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?>">
+                                        <img class="illustrated-cover"
+                                             src="../assets/img/<?= htmlspecialchars(obtenerPortadaLibro($libro['titulo'], (int)$libro['id']) ?? 'logo.svg', ENT_QUOTES, 'UTF-8') ?>"
+                                             alt="Portada de <?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?>">
                                     </div>
                                     <div class="summary-info">
                                         <h1><?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?></h1>
@@ -241,7 +247,7 @@ if ($libro !== null) {
                                             <h5 class="modal-title" id="review-modal-label"><?= $miResena ? 'Editar mi reseña' : 'Añadir reseña' ?></h5>
                                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                                         </div>
-                                        <form method="POST" action="book.php?id=<?= (int)$libro['id'] ?>">
+                                        <form method="POST" action="book.php?id=<?= (int)$libro['id'] ?>" id="review-form" novalidate>
                                             <input type="hidden" name="accion" value="guardar_resena">
                                             <input type="hidden" name="libro_id" value="<?= (int)$libro['id'] ?>">
                                             <div class="modal-body">
@@ -258,7 +264,7 @@ if ($libro !== null) {
                                                 </div>
                                                 <div class="mb-3">
                                                     <label for="review-text" class="form-label">Tu opinión</label>
-                                                    <textarea name="texto" id="review-text" class="form-control" rows="4" placeholder="Escribe al menos 5 caracteres sobre lo que te ha parecido..." minlength="5" required><?= htmlspecialchars($miResena['texto'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+                                                    <textarea name="texto" id="review-text" class="form-control" rows="4" placeholder="Escribe al menos 5 caracteres sobre lo que te ha parecido..." minlength="5" maxlength="1000" required><?= htmlspecialchars($miResena['texto'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
                                                 </div>
                                             </div>
                                             <div class="modal-footer">
