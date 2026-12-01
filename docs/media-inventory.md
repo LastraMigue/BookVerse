@@ -70,8 +70,8 @@ archivo son más de lo necesario: regenerarlo a 620 px de ancho bajaría el peso
 
 | Archivo | Uso | Autoría | Licencia | Formato | Dimensiones | Peso | Herramienta |
 |---|---|---|---|---|---|---|---|
-| `assets/media/boton-anadir-lista.svg` | Botón animado «Añadir a mi lista», para la ficha del libro | Elaboración propia del equipo | Recurso propio, uso libre dentro del proyecto | SVG con CSS incrustado | 300 × 72 px (escalable) | 3,4 KB | **Figma** (diseño y exportación) + limpieza y animación a mano |
-| `assets/media/figma/boton-reposo-figma.svg` | Exportación original de Figma, sin tocar; se conserva como evidencia | Elaboración propia del equipo | Recurso propio | SVG | 300 × 72 px | 864 B | Figma |
+| `assets/media/add-to-list-button.svg` | Botón animado «Añadir a mi lista». Evidencia complementaria: no se usa en la web | Elaboración propia del equipo | Recurso propio, uso libre dentro del proyecto | SVG con CSS incrustado | 300 × 72 px (escalable) | 3,4 KB | **Figma** (diseño y exportación) + limpieza y animación a mano |
+| `docs/img/figma/add-to-list-button.png` | Captura de los dos estados del botón en Figma | Elaboración propia del equipo | Recurso propio | PNG | — | 19 KB | Figma |
 
 **Archivo de Figma:** «BookVerse — Botón Añadir a mi lista», con los dos estados sobre el mismo
 lienzo: reposo y activo.
@@ -86,7 +86,8 @@ signo más se convierte en una marca de verificación.
 
 ### Código que genera Figma
 
-Esto es lo que exporta Figma del estado de reposo, sin tocar nada:
+Esto es lo que exporta Figma del estado de reposo, sin tocar nada (no se guarda como archivo: el
+código completo es este):
 
 ```svg
 <svg width="300" height="72" viewBox="0 0 300 72" fill="none" xmlns="http://www.w3.org/2000/svg">

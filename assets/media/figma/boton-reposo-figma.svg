@@ -1,9 +1,0 @@
-<svg width="300" height="72" viewBox="0 0 300 72" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="300" height="72" rx="14" fill="#3F3F43"/>
-<path d="M55 17H25C23.3431 17 22 18.3431 22 20V54C22 55.6569 23.3431 57 25 57H55C56.6569 57 58 55.6569 58 54V20C58 18.3431 56.6569 17 55 17Z" fill="#FFFDF8" stroke-width="1.5" stroke="#1D1B18"/>
-<path d="M29 21H56V53H29V21Z" fill="#FFFDF8" stroke-width="1.2" stroke="#1D1B18"/>
-<path d="M28 17V57" stroke-width="1.6" stroke="#1D1B18"/>
-<path d="M77 36H91" stroke-width="2.4" stroke-linecap="round" stroke="#FFFDF8"/>
-<path d="M84 29V43" stroke-width="2.4" stroke-linecap="round" stroke="#FFFDF8"/>
-<text fill="#FFFDF8" style="white-space: pre" xml:space="preserve" font-family="Inter" font-size="15" font-weight="600" letter-spacing="0em"><tspan x="108" y="41.4545">A&#xf1;adir a mi lista</tspan></text>
-</svg>
