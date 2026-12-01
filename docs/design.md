@@ -142,7 +142,7 @@ modal; Bootstrap Icons se carga desde CDN para los iconos de sol y luna.
 
 Hay un botón con iconos Bootstrap de sol y luna en la cabecera. `theme.js` se carga antes que el
 resto para aplicar `data-theme` antes de que se vea la página. Si el usuario ya eligió un tema, se
-recupera de una cookie; si no, se usa la preferencia del sistema. `dark.css` combina la redefinición
+recupera de una cookie; si no, la web empieza en modo claro. `dark.css` combina la redefinición
 de variables con ajustes específicos para la cabecera, campos y componentes de Bootstrap.
 
 ## 6. Responsive

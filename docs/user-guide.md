@@ -33,7 +33,7 @@ oscuro y el de iniciar o cerrar sesión. En el móvil todo eso se recoge en el b
 
 ## 3. Crear una cuenta
 
-En **Crear cuenta** se pide nombre (2 a 100 caracteres), correo, contraseña de al menos 8
+En **Crear cuenta** se pide nombre (2 a 30 caracteres), correo (hasta 150), contraseña de 8 a 72
 caracteres, repetirla y marcar la casilla de aceptación. Si falta algo, sale la lista de errores
 encima del formulario sin enviarlo. Si todo está bien, vas al login con el aviso de que la cuenta
 se ha creado.
@@ -103,7 +103,7 @@ reseñas de otros lectores. Con sesión iniciada además se puede:
 
 - **Añadir a mi lista**, eligiendo antes si es «Por leer», «Leyendo» o «Leído».
 - **Añadir reseña:** se abre una ventana para elegir de 1 a 5 estrellas y escribir la opinión
-  (al menos 5 caracteres). Solo se puede escribir una por libro; después el botón pasa a
+  (de 5 a 1000 caracteres). Solo se puede escribir una por libro; después el botón pasa a
   «Editar mi reseña» y aparece la opción de eliminarla.
 
 ## 7. Mis listas
@@ -116,8 +116,8 @@ en cada una. Arriba hay un buscador por título, género y autor. En cada libro:
 
 ## 8. Proponer un libro
 
-Se rellena título, autor, género, ISBN y descripción, y opcionalmente una portada (JPG, PNG o WebP
-de hasta 2 MB). Al enviar, la propuesta queda **pendiente** y no aparece en el catálogo hasta que el
+Se rellena título (hasta 100 caracteres), autor (hasta 60), género, ISBN (hasta 20) y descripción
+(hasta 1500), y opcionalmente una portada (JPG, PNG o WebP de hasta 2 MB). Al enviar, la propuesta queda **pendiente** y no aparece en el catálogo hasta que el
 administrador la apruebe. Si el ISBN ya existe, avisa.
 
 ## 9. Panel del administrador
