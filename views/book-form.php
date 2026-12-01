@@ -2,6 +2,7 @@
 // Sesión, conexión y funciones de libros
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/libros.php';
+require_once __DIR__ . '/../includes/banner.php';
 
 // ¿Viene un edit_id? Entonces es el administrador editando
 $hayEditParam = isset($_GET['edit_id']) || isset($_POST['edit_id']);
@@ -132,15 +133,13 @@ $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
     <section class="shell">
         <main class="panel">
             <?php
-            // Datos del banner: el texto cambia si se edita o se propone
-            $banner = [
+            // Pinta el banner: el texto cambia si se edita o se propone
+            renderizarBanner([
                 'id'     => 'form-title',
                 'rotulo' => $hayEditParam ? 'Panel de administración' : 'Un moderador revisa cada propuesta',
                 'titulo' => $tituloPagina,
                 'texto'  => $hayEditParam ? ($libroEditar['estado'] === 'pendiente' ? 'Corrige los datos de la propuesta antes de aprobarla.' : 'Modifica los datos del libro publicado en el catálogo.') : 'Comparte los datos del libro que te gustaría ver en BookVerse.',
-            ];
-            // Pinta el banner
-            include '../includes/banner.php';
+            ]);
             ?>
 
             <div class="panel-main">
