@@ -1,13 +1,8 @@
 # Inventario multimedia
 
-Registro de todos los recursos multimedia de **BookVerse — Club de lectura**: de dónde sale cada
-uno, quién lo hizo, con qué licencia se usa, cómo hay que atribuirlo, en qué formato está y qué se
-le ha hecho.
-
-Los datos técnicos (dimensiones, duración y peso) están comprobados sobre los archivos reales del
-repositorio.
-
----
+Todas las imágenes, audios y vídeos que usa la web: de dónde los sacamos, de quién son, con qué
+licencia, en qué formato están y qué les hicimos. Los tamaños y pesos son los de los archivos
+reales.
 
 ## 1. Imágenes
 
@@ -15,17 +10,16 @@ Las portadas se muestran en el catálogo, la ficha y las listas. **El pie de pá
 acredita su procedencia**: dominio público de Wikimedia Commons para las portadas y licencia de
 contenido de Pixabay para las fotografías, el audio y el vídeo.
 
-`includes/libros.php` las localiza por el título del libro convertido a nombre de archivo
-(«Cien años de soledad» → `cien-anos-de-soledad.webp`), así que no hace falta ninguna columna en la
-base de datos.
+La web encuentra cada portada por el título del libro («Cien años de soledad» →
+`cien-anos-de-soledad.webp`), así que no hace falta guardarla en la base de datos.
 
 | # | Archivo | Uso | Fuente | Autoría | Licencia | Atribución | Formato | Dimensiones | Peso | Modificaciones | Herramienta |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `assets/img/madera-hero.webp` | Fondo decorativo del hero en `views/home.php` (`alt=""`, `aria-hidden`) | https://pixabay.com/es/photos/clásico-madera-textura-de-madera-1557993/ | AS_Photography | CC0 | No requiere | WebP | 1920 × 800 px | 127 KB | Recorte a 2,4:1, redimensión desde 3423 × 2282 px y conversión de PNG a WebP (calidad 80) | GIMP |
-| 2 | `assets/img/cien-anos-de-soledad.webp` | Portada del libro en el catálogo, la ficha y las listas | https://commons.wikimedia.org/wiki/File:Cien_años_de_soledad.png | Luis Rivera | Dominio público (PD-textlogo) | No requiere | WebP | 250 × 344 px | 8 KB | Conversión de PNG a WebP (calidad 85) | GIMP |
-| 3 | `assets/img/orgullo-y-prejuicio.webp` | Portada del libro en el catálogo, la ficha y las listas | https://commons.wikimedia.org/wiki/File:PrideAndPrejudiceTitlePage.jpg | Jane Austen (1775–1817) | Dominio público (autor fallecido hace más de 100 años) | No requiere; crédito recomendado: «Jane Austen, Public domain, via Wikimedia Commons» | WebP | 250 × 404 px | 20 KB | Conversión de JPG a WebP (calidad 85) | GIMP |
-| 4 | `assets/img/dracula.webp` | Portada del libro en el catálogo, la ficha y las listas | https://commons.wikimedia.org/wiki/File:Dracula-First-Edition-1897.jpg | Diseño anónimo; edición de Archibald Constable & Co. (1897) | Dominio público (publicado antes de 1930) | No requiere | WebP | 250 × 348 px | 20 KB | Conversión de JPG a WebP (calidad 85) | GIMP |
-| 5 | `assets/img/el-sabueso-de-los-baskerville.webp` | Imagen del libro en el catálogo, la ficha y las listas (ilustración interior de Sidney Paget) | https://commons.wikimedia.org/wiki/File:Houn-53_-_The_coal-black_Hound_(Hound_of_Baskervilles).jpg | Sidney Paget (1860–1908) | Dominio público (autor fallecido hace más de 100 años) | No requiere; crédito voluntario: «Sidney Paget, Public domain, via Wikimedia Commons» | WebP | 250 × 338 px | 24 KB | Redimensión desde 302 × 408 px y conversión de JPG a WebP (calidad 85) | GIMP |
+| 1 | `assets/img/hero-wood.webp` | Fondo decorativo del hero en `views/home.php` (`alt=""`, `aria-hidden`) | https://pixabay.com/es/photos/clásico-madera-textura-de-madera-1557993/ | AS_Photography | CC0 | No requiere | WebP | 1920 × 800 px | 127 KB | Recorte a 2,4:1, redimensión desde 3423 × 2282 px y conversión de PNG a WebP (calidad 80) | GIMP |
+| 2 | `assets/img/covers/cien-anos-de-soledad.webp` | Portada del libro en el catálogo, la ficha y las listas | https://commons.wikimedia.org/wiki/File:Cien_años_de_soledad.png | Luis Rivera | Dominio público (PD-textlogo) | No requiere | WebP | 250 × 344 px | 8 KB | Conversión de PNG a WebP (calidad 85) | GIMP |
+| 3 | `assets/img/covers/orgullo-y-prejuicio.webp` | Portada del libro en el catálogo, la ficha y las listas | https://commons.wikimedia.org/wiki/File:PrideAndPrejudiceTitlePage.jpg | Jane Austen (1775–1817) | Dominio público (autor fallecido hace más de 100 años) | No requiere; crédito recomendado: «Jane Austen, Public domain, via Wikimedia Commons» | WebP | 250 × 404 px | 20 KB | Conversión de JPG a WebP (calidad 85) | GIMP |
+| 4 | `assets/img/covers/dracula.webp` | Portada del libro en el catálogo, la ficha y las listas | https://commons.wikimedia.org/wiki/File:Dracula-First-Edition-1897.jpg | Diseño anónimo; edición de Archibald Constable & Co. (1897) | Dominio público (publicado antes de 1930) | No requiere | WebP | 250 × 348 px | 20 KB | Conversión de JPG a WebP (calidad 85) | GIMP |
+| 5 | `assets/img/covers/el-sabueso-de-los-baskerville.webp` | Imagen del libro en el catálogo, la ficha y las listas (ilustración interior de Sidney Paget) | https://commons.wikimedia.org/wiki/File:Houn-53_-_The_coal-black_Hound_(Hound_of_Baskervilles).jpg | Sidney Paget (1860–1908) | Dominio público (autor fallecido hace más de 100 años) | No requiere; crédito voluntario: «Sidney Paget, Public domain, via Wikimedia Commons» | WebP | 250 × 338 px | 24 KB | Redimensión desde 302 × 408 px y conversión de JPG a WebP (calidad 85) | GIMP |
 
 ---
 
@@ -53,7 +47,7 @@ navegadores lo permitan y para no sorprender a quien entra.
 
 | Archivo | Uso | Imágenes de origen | Autoría | Licencia | Formato | Fotogramas | Peso | Cómo se hizo | Herramienta |
 |---|---|---|---|---|---|---|---|---|---|
-| `assets/media/bookverse.gif` | Animación de lectura en la presentación del catálogo (`views/catalog.php`), a la derecha del titular | Ninguna: no se parte de fotografías ni de recursos de terceros, el dibujo se genera por código | Elaboración propia del equipo (asistida por IA) | Recurso propio, uso libre dentro del proyecto | GIF animado, 640 × 480 px | 12 fotogramas en bucle | 99 KB | Libro dibujado con formas geométricas y animado fotograma a fotograma: en cada uno la página avanza un poco y el libro se balancea. Después se unen los 12 en un GIF que se repite sin fin | Python con la librería Pillow |
+| `assets/media/bookverse.gif` | Animación del libro abriéndose en el banner de las páginas interiores (`includes/banner.php`: catálogo, Mis listas, proponer un libro y moderación) | 12 imágenes fijas del libro, cada una con la página un poco más avanzada, generadas con IA | Elaboración propia del equipo con ayuda de IA | Recurso propio, uso libre dentro del proyecto | GIF animado, 640 × 480 px | 12 fotogramas en bucle | 99 KB | Primero se pidió a una herramienta de IA generativa la secuencia de 12 imágenes fijas del libro; después, la misma IA unió esas imágenes en orden en un GIF que se repite sin fin | Herramienta de IA generativa (imágenes y montaje del GIF) |
 
 Se muestra a un máximo de 310 px de ancho (230 px por debajo de 680 px), así que los 640 × 480 del
 archivo son más de lo necesario: regenerarlo a 620 px de ancho bajaría el peso sin que se note.
@@ -64,15 +58,15 @@ archivo son más de lo necesario: regenerarlo a 620 px de ancho bajaría el peso
 
 | Archivo | Uso | Autoría | Licencia | Formato | Dimensiones | Peso |
 |---|---|---|---|---|---|---|
-| `assets/img/bv_1_libro_cerra.svg` | Logotipo de la cabecera (`includes/navbar.php`) y primer fotograma de la animación del logo | Manuel Jesús | Propio — uso exclusivo del proyecto | SVG | 310 × 316 px | 1,4 KB |
-| `docs/img/diagrams/diagrama-er.png` | Diagrama entidad-relación en la documentación | Elaboración propia del equipo | Propio | PNG | — | 83 KB |
-| `docs/img/wireframes/wireframes-movil/` | 8 wireframes de la versión móvil (`frame1`–`frame8`) | Elaboración propia del equipo (Figma) | Propio | WebP y PNG | — | ~180 KB en total |
-| `docs/img/wireframes/wireframes-pc/` | 9 wireframes de la versión escritorio (`frame1`–`frame9`, incluido el de paleta) | Elaboración propia del equipo (Figma) | Propio | WebP | — | ~140 KB en total |
+| `assets/img/logo.svg` | Logotipo de la cabecera (`includes/navbar.php`) y del pie de página (`includes/footer.php`) | Manuel Jesús | Propio — uso exclusivo del proyecto | SVG | 310 × 316 px | 1,4 KB |
+| `docs/img/diagrams/er-diagram.png` | Diagrama entidad-relación en la documentación | Elaboración propia del equipo | Propio | PNG | — | 83 KB |
+| `docs/img/wireframes/mobile/` | 7 wireframes de la versión móvil (`frame1`–`frame5`, `frame7` y `frame8`) | Elaboración propia del equipo (Figma) | Propio | WebP | — | ~100 KB en total |
+| `docs/img/wireframes/desktop/` | 8 wireframes de la versión escritorio (`frame1`–`frame5`, `frame7`, `frame8` y `frame9` con la paleta) | Elaboración propia del equipo (Figma) | Propio | WebP | — | ~140 KB en total |
 
 
 ---
 
-## 5 bis. Elemento interactivo (DIW RA4)
+## 6. Botón interactivo hecho en Figma
 
 | Archivo | Uso | Autoría | Licencia | Formato | Dimensiones | Peso | Herramienta |
 |---|---|---|---|---|---|---|---|
@@ -82,7 +76,7 @@ archivo son más de lo necesario: regenerarlo a 620 px de ancho bajaría el peso
 **Archivo de Figma:** «BookVerse — Botón Añadir a mi lista», con los dos estados sobre el mismo
 lienzo: reposo y activo.
 
-![Los dos estados del botón en Figma: arriba el de reposo, sobre fondo pizarra, con el libro cerrado y un signo más; abajo el activo, sobre fondo dorado, con el marcador dentro del libro y una marca de verificación](img/boton-anadir-lista-figma.png)
+![Los dos estados del botón en Figma: arriba el de reposo, sobre fondo pizarra, con el libro cerrado y un signo más; abajo el activo, sobre fondo dorado, con el marcador dentro del libro y una marca de verificación](img/figma/add-to-list-button.png)
 
 ### Qué hace
 
@@ -130,7 +124,7 @@ Lectura línea a línea:
 | Sin título ni descripción | Añadidos `<title>`, `<desc>` y `aria-labelledby` | Figma no exporta nada accesible |
 | Sin interacción | Añadido un `<style>` con `:hover`, `:focus-within` y `transition` | Figma exporta un dibujo quieto: la animación hay que escribirla |
 
-### Decisiones técnicas del archivo final
+### Cómo funciona el archivo final
 
 - Todo el movimiento son `transition` de CSS dentro del propio SVG, **sin JavaScript**.
 - Los estados se declaran una sola vez para `:hover` y `:focus-within`: funciona con ratón y con teclado.
@@ -142,11 +136,11 @@ Lectura línea a línea:
 
 Tiene que ir **en línea** en el HTML o dentro de un `<object>`. Con `<img src="...svg">` se ve, pero
 el navegador no le pasa los eventos y se queda en reposo. En línea, además, hereda las variables de
-`css/base/variables.css` y cambia con el tema.
+`assets/css/base/variables.css` y cambia con el tema.
 
 ---
 
-## 6. Tipografías
+## 7. Tipografías
 
 No se carga ninguna fuente externa: se usan pilas del sistema, lo que evita una petición más y el
 parpadeo de carga, y no hay licencia de terceros que gestionar.
