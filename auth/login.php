@@ -65,8 +65,8 @@ $urlRedirect = filter_input(INPUT_GET, 'redirect', FILTER_SANITIZE_URL);
     <meta name="description" content="Inicia sesión en BookVerse y continúa organizando tus próximas lecturas.">
     <title>Iniciar sesión | BookVerse</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/styles.css?v=<?= filemtime(__DIR__ . '/../css/styles.css') ?>">
-    <link rel="stylesheet" href="../css/base/dark.css?v=<?= filemtime(__DIR__ . '/../css/base/dark.css') ?>">
+    <link rel="stylesheet" href="../assets/css/styles.css?v=<?= filemtime(__DIR__ . '/../assets/css/styles.css') ?>">
+    <link rel="stylesheet" href="../assets/css/base/dark.css?v=<?= filemtime(__DIR__ . '/../assets/css/base/dark.css') ?>">
     <script src="../assets/js/theme.js?v=<?= filemtime(__DIR__ . '/../assets/js/theme.js') ?>"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script defer src="../assets/js/form-validations.js?v=<?= filemtime(__DIR__ . '/../assets/js/form-validations.js') ?>"></script>
@@ -80,7 +80,7 @@ $urlRedirect = filter_input(INPUT_GET, 'redirect', FILTER_SANITIZE_URL);
                 <p class="eyebrow">BookVerse</p>
                 <h1 class="page-title">Vuelve a tus listas de lectura.</h1>
                 <p class="lead-text">Con tu cuenta puedes guardar libros en tus listas, escribir reseñas y proponer títulos nuevos.</p>
-                <img src="../assets/img/bv_1_libro_cerra.svg" alt="" aria-hidden="true">
+                <img src="../assets/img/logo.svg" alt="" aria-hidden="true">
             </div>
         </aside>
 

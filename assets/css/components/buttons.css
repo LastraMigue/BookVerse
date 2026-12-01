@@ -1,0 +1,104 @@
+/* Variantes de botón sobre .btn de Bootstrap, usando sus variables (--bs-btn-*).
+   btn-main: acción principal sobre fondo claro. btn-gold: acción principal sobre fondo oscuro.
+   btn-line: acción secundaria (borde marrón). btn-ghost: secundaria sobre fondo oscuro (borde dorado). btn-ok y btn-danger-line: moderar. */
+.btn {
+    --bs-btn-font-size: var(--text-base);
+    --bs-btn-font-weight: 700;
+    --bs-btn-border-radius: var(--radius-sm);
+    --bs-btn-focus-shadow-rgb: 201, 142, 52;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn:focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+}
+
+.btn-sm {
+    --bs-btn-font-size: var(--text-sm);
+    min-height: 36px;
+}
+
+.btn-main {
+    --bs-btn-color: var(--color-on-dark);
+    --bs-btn-bg: var(--color-slate);
+    --bs-btn-border-color: var(--color-slate);
+    --bs-btn-hover-color: var(--color-on-dark);
+    --bs-btn-hover-bg: var(--color-slate-dark);
+    --bs-btn-hover-border-color: var(--color-slate-dark);
+    --bs-btn-active-color: var(--color-on-dark);
+    --bs-btn-active-bg: var(--color-slate-dark);
+    --bs-btn-active-border-color: var(--color-slate-dark);
+}
+
+.btn-gold {
+    --bs-btn-color: var(--color-ink);
+    --bs-btn-bg: var(--color-gold);
+    --bs-btn-border-color: var(--color-gold);
+    --bs-btn-hover-color: var(--color-ink);
+    --bs-btn-hover-bg: var(--color-gold-light);
+    --bs-btn-hover-border-color: var(--color-gold-light);
+    --bs-btn-active-color: var(--color-ink);
+    --bs-btn-active-bg: var(--color-gold-light);
+    --bs-btn-active-border-color: var(--color-gold-light);
+}
+
+.btn-line {
+    --bs-btn-color: var(--color-link);
+    --bs-btn-bg: var(--bg-paper);
+    --bs-btn-border-color: var(--color-link);
+    --bs-btn-border-width: 2px;
+    --bs-btn-hover-color: var(--color-on-dark);
+    --bs-btn-hover-bg: var(--color-link);
+    --bs-btn-hover-border-color: var(--color-link);
+    --bs-btn-active-color: var(--color-on-dark);
+    --bs-btn-active-bg: var(--color-link-hover);
+    --bs-btn-active-border-color: var(--color-link-hover);
+}
+
+.btn-ghost {
+    --bs-btn-color: var(--color-on-dark);
+    --bs-btn-border-color: var(--color-gold-light);
+    --bs-btn-border-width: 2px;
+    --bs-btn-hover-color: var(--color-ink);
+    --bs-btn-hover-bg: var(--color-gold-light);
+    --bs-btn-hover-border-color: var(--color-gold-light);
+    --bs-btn-active-color: var(--color-ink);
+    --bs-btn-active-bg: var(--color-gold-light);
+    --bs-btn-active-border-color: var(--color-gold-light);
+}
+
+.btn-ok {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--color-success);
+    --bs-btn-border-color: var(--color-success);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #31583a;
+    --bs-btn-hover-border-color: #31583a;
+    --bs-btn-active-bg: #31583a;
+}
+
+.btn-danger-line {
+    --bs-btn-color: var(--color-danger);
+    --bs-btn-bg: var(--bg-paper);
+    --bs-btn-border-color: #d7b4ad;
+    --bs-btn-hover-color: var(--color-danger);
+    --bs-btn-hover-bg: var(--bg-danger-soft);
+    --bs-btn-hover-border-color: var(--color-danger);
+    --bs-btn-active-bg: var(--bg-danger-soft);
+}
+
+.btn-danger-solid {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--color-danger);
+    --bs-btn-border-color: var(--color-danger);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #71392f;
+    --bs-btn-hover-border-color: #71392f;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #71392f;
+}

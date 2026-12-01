@@ -3,7 +3,7 @@ $baseUrlPie = obtenerBaseUrl();
 ?>
 <footer class="site-footer">
     <a class="footer-logo" href="<?= htmlspecialchars($baseUrlPie, ENT_QUOTES, 'UTF-8') ?>/views/home.php">
-        <img src="<?= htmlspecialchars($baseUrlPie, ENT_QUOTES, 'UTF-8') ?>/assets/img/bv_1_libro_cerra.svg" alt="" width="48" height="48">
+        <img src="<?= htmlspecialchars($baseUrlPie, ENT_QUOTES, 'UTF-8') ?>/assets/img/logo.svg" alt="" width="48" height="48">
         <span class="footer-brand">Book<span class="brand-highlight">Verse</span></span>
     </a>
     

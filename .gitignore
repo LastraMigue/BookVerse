@@ -34,3 +34,7 @@ node_modules/
 vendor/
 .sass-cache/
 *.css.map
+
+# Portadas que suben los usuarios desde el formulario (no se versionan)
+assets/img/uploads/*
+!assets/img/uploads/.gitkeep
