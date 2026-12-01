@@ -15,26 +15,20 @@ require_once __DIR__ . '/conexion.php';
 /**
  * Calcula la ruta web de la raíz del proyecto, por ejemplo "/BookVerse".
  * Se saca de la página que se está ejecutando y no de config.php, así funciona igual
- * en la carpeta de cada compañero. Se calcula una vez por petición y se guarda.
+ * en la carpeta de cada compañero.
  *
  * @return string Ruta sin barra final, o cadena vacía si el proyecto está en la raíz del servidor.
  */
 function obtenerBaseUrl(): string
 {
-    static $base = null;
+    $raizProyecto = str_replace('\\', '/', realpath(__DIR__ . '/..'));
+    $carpetaPagina = str_replace('\\', '/', realpath(dirname($_SERVER['SCRIPT_FILENAME'])));
 
-    if ($base === null) {
-        $raizProyecto = str_replace('\\', '/', realpath(__DIR__ . '/..'));
-        $carpetaPagina = str_replace('\\', '/', realpath(dirname($_SERVER['SCRIPT_FILENAME'])));
+    // Niveles entre la página y la raíz: 0 para index.php, 1 para views/ y auth/
+    $relativa = trim(substr($carpetaPagina, strlen($raizProyecto)), '/');
+    $niveles = $relativa === '' ? 0 : substr_count($relativa, '/') + 1;
 
-        // Niveles entre la página y la raíz: 0 para index.php, 1 para views/ y auth/
-        $relativa = trim(substr($carpetaPagina, strlen($raizProyecto)), '/');
-        $niveles = $relativa === '' ? 0 : substr_count($relativa, '/') + 1;
-
-        $base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'], $niveles + 1)), '/');
-    }
-
-    return $base;
+    return rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'], $niveles + 1)), '/');
 }
 
 /**

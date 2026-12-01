@@ -27,7 +27,7 @@ require_once __DIR__ . '/../includes/auth.php';
                 <p class="lead-text hero-description">Busca por título, guarda lo que quieres leer en tus listas y propón los libros que faltan. Un moderador revisa cada propuesta antes de que entre en el catálogo.</p>
                 <form class="hero-search-form" role="search" action="catalog.php" method="get">
                     <label class="visually-hidden" for="home-search">Buscar libros por título</label>
-                    <input class="form-control" id="home-search" name="q" type="search" placeholder="Busca un libro por su título">
+                    <input class="form-control" id="home-search" name="q" type="search" maxlength="100" placeholder="Busca un libro por su título">
                     <button class="hero-search-button" type="submit" aria-label="Buscar en el catálogo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></button>
                 </form>
                 <div class="hero-actions d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center gap-3 mt-3">

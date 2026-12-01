@@ -107,7 +107,7 @@ $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
     <link rel="stylesheet" href="../assets/css/base/dark.css?v=<?= filemtime(__DIR__ . '/../assets/css/base/dark.css') ?>">
     <script src="../assets/js/theme.js?v=<?= filemtime(__DIR__ . '/../assets/js/theme.js') ?>"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script defer src="../assets/js/form-validations.js?v=<?= filemtime(__DIR__ . '/../assets/js/form-validations.js') ?>"></script>
+    <script type="module" src="../assets/js/form-validations.js?v=<?= filemtime(__DIR__ . '/../assets/js/form-validations.js') ?>"></script>
 </head>
 <body class="panel-page form-page">
     <?php include '../includes/navbar.php'; ?>
@@ -143,10 +143,10 @@ $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
                     <div class="form-fields col-12 col-lg-7">
                         <h2>Datos del libro</h2>
                         <label class="form-label" for="title">Título</label>
-                        <input class="form-control" id="title" name="titulo" type="text" autocomplete="off" placeholder="Ej.: El nombre del viento" value="<?= htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8') ?>" required>
+                        <input class="form-control" id="title" name="titulo" type="text" autocomplete="off" maxlength="100" placeholder="Ej.: El nombre del viento" value="<?= htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8') ?>" required>
 
                         <label class="form-label" for="author">Autor o autora</label>
-                        <input class="form-control" id="author" name="autor" type="text" autocomplete="off" placeholder="Ej.: Patrick Rothfuss" value="<?= htmlspecialchars($autor, ENT_QUOTES, 'UTF-8') ?>" required>
+                        <input class="form-control" id="author" name="autor" type="text" autocomplete="off" maxlength="60" placeholder="Ej.: Patrick Rothfuss" value="<?= htmlspecialchars($autor, ENT_QUOTES, 'UTF-8') ?>" required>
 
                         <div class="field-row row g-3">
                             <div class="col-12 col-md-6">

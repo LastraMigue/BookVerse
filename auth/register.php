@@ -16,8 +16,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($nombre)) {
         $errores[] = "Por favor, introduce tu nombre.";
-    } elseif (mb_strlen($nombre) < 2 || mb_strlen($nombre) > 100) {
-        $errores[] = "El nombre debe tener entre 2 y 100 caracteres.";
+    } elseif (mb_strlen($nombre) < 2 || mb_strlen($nombre) > 30) {
+        $errores[] = "El nombre debe tener entre 2 y 30 caracteres.";
     }
 
     if (empty($email)) {
@@ -32,6 +32,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errores[] = "La contraseña es obligatoria.";
     } elseif (mb_strlen($password) < 8) {
         $errores[] = "La contraseña debe tener al menos 8 caracteres.";
+    } elseif (strlen($password) > 72) {
+        $errores[] = "La contraseña no puede superar los 72 caracteres.";
     }
 
     if ($password !== $confirmPassword) {
@@ -92,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="../assets/css/base/dark.css?v=<?= filemtime(__DIR__ . '/../assets/css/base/dark.css') ?>">
     <script src="../assets/js/theme.js?v=<?= filemtime(__DIR__ . '/../assets/js/theme.js') ?>"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script defer src="../assets/js/form-validations.js?v=<?= filemtime(__DIR__ . '/../assets/js/form-validations.js') ?>"></script>
+    <script type="module" src="../assets/js/form-validations.js?v=<?= filemtime(__DIR__ . '/../assets/js/form-validations.js') ?>"></script>
 </head>
 <body class="auth-page">
     <?php include '../includes/navbar.php'; ?>
@@ -124,16 +126,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <form class="auth-form d-grid gap-2" action="register.php" method="post" novalidate>
                 <label class="form-label" for="name">Nombre</label>
-                <input class="form-control" id="name" name="nombre" type="text" autocomplete="name" placeholder="Tu nombre" value="<?= htmlspecialchars($nombre, ENT_QUOTES, 'UTF-8') ?>" required>
+                <input class="form-control" id="name" name="nombre" type="text" autocomplete="name" minlength="2" maxlength="30" placeholder="Tu nombre" value="<?= htmlspecialchars($nombre, ENT_QUOTES, 'UTF-8') ?>" required>
 
                 <label class="form-label" for="email">Correo electrónico</label>
-                <input class="form-control" id="email" name="email" type="email" autocomplete="email" placeholder="tu@correo.com" value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>" required>
+                <input class="form-control" id="email" name="email" type="email" autocomplete="email" maxlength="150" placeholder="tu@correo.com" value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>" required>
 
                 <label class="form-label" for="password">Contraseña</label>
-                <input class="form-control" id="password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Al menos 8 caracteres" required>
+                <input class="form-control" id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Al menos 8 caracteres" required>
 
                 <label class="form-label" for="password-confirm">Confirma tu contraseña</label>
-                <input class="form-control" id="password-confirm" name="confirm_password" type="password" autocomplete="new-password" minlength="8" placeholder="Repite tu contraseña" required>
+                <input class="form-control" id="password-confirm" name="confirm_password" type="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Repite tu contraseña" required>
 
                 <label class="consent-option" for="terms">
                     <input class="form-check-input" id="terms" type="checkbox" name="terms" required>

@@ -29,7 +29,16 @@ $librosPublicados = obtenerLibrosPublicados(
  */
 function urlGenero(int $generoId, string $busqueda, string $autor): string
 {
-    return 'catalog.php?' . http_build_query(array_filter(['q' => $busqueda, 'autor' => $autor, 'genero' => $generoId]));
+    $url = 'catalog.php?genero=' . $generoId;
+
+    if ($busqueda !== '') {
+        $url .= '&q=' . urlencode($busqueda);
+    }
+    if ($autor !== '') {
+        $url .= '&autor=' . urlencode($autor);
+    }
+
+    return $url;
 }
 
 $mensajeExito = '';
@@ -42,7 +51,7 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Explora los libros publicados de BookVerse y encuentra tu próxima lectura favorita.">
+    <meta name="description" content="Catálogo de libros publicados en BookVerse, con filtros por título, género y autor.">
     <title>Catálogo de libros | BookVerse</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -79,7 +88,7 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
             <div class="panel-body">
                 <aside class="sidebar">
                     <div class="sidebar-head d-flex align-items-center justify-content-between gap-2 mb-3">
-                        <h2>Explora por género</h2>
+                        <h2>Libros por género</h2>
                         <span><a href="catalog.php">Todos</a></span>
                     </div>
                     <nav aria-label="Géneros del catálogo">
@@ -99,8 +108,8 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
                         <h2 class="section-title" id="results-title"><?= $hayFiltros ? 'Resultados de la búsqueda' : 'Todos los libros' ?></h2>
                         <form class="filter-bar" role="search" action="catalog.php" method="get">
-                            <input class="form-control" type="search" name="q" value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>" aria-label="Buscar por título" placeholder="Título">
-                            <input class="form-control" type="search" name="autor" value="<?= htmlspecialchars($autorFiltro, ENT_QUOTES, 'UTF-8') ?>" aria-label="Buscar por autor" placeholder="Autor">
+                            <input class="form-control" type="search" name="q" maxlength="100" value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>" aria-label="Buscar por título" placeholder="Título">
+                            <input class="form-control" type="search" name="autor" maxlength="100" value="<?= htmlspecialchars($autorFiltro, ENT_QUOTES, 'UTF-8') ?>" aria-label="Buscar por autor" placeholder="Autor">
                             <?php if ($generoIdFiltro !== null): ?>
                                 <input type="hidden" name="genero" value="<?= (int)$generoIdFiltro ?>">
                             <?php endif; ?>
@@ -154,6 +163,6 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
         </main>
     </section>
     <?php include '../includes/footer.php'; ?>
-    <script src="../assets/js/sonido-pag.js?v=<?= filemtime(__DIR__ . '/../assets/js/sonido-pag.js') ?>"></script>
+    <script type="module" src="../assets/js/sonido-pag.js?v=<?= filemtime(__DIR__ . '/../assets/js/sonido-pag.js') ?>"></script>
 </body>
 </html>
