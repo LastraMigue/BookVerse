@@ -76,7 +76,9 @@ Lo que cambiamos respecto a Figma:
 
 ### Colores
 
-La paleta la sacamos de Figma:
+La paleta parte de Figma y está implementada principalmente como variables CSS en
+`assets/css/base/variables.css`. `assets/css/base/dark.css` redefine esos tokens para el tema oscuro
+y añade ajustes puntuales para algunos componentes y para Bootstrap.
 
 <img src="img/wireframes/desktop/frame9-palette.webp" alt="Paleta de colores en Figma" width="640">
 
@@ -87,62 +89,76 @@ En el CSS todos los colores son variables, en `assets/css/base/variables.css`. E
 |---|---|---|---|
 | Fondo de la página | `--bg-page` | `#f5efe3` | `#191714` |
 | Paneles y tarjetas | `--bg-paper` | `#fffdf8` | `#221f1b` |
+| Superficie suave | `--bg-soft` | `#f8f3e9` | `#2a2621` |
 | Texto | `--color-text` | `#4f4a41` | `#dcd3c3` |
+| Texto secundario | `--color-text-muted` | `#6b665b` | `#aaa190` |
 | Títulos | `--color-heading` | `#333a3a` | `#f3ebdd` |
 | Enlaces | `--color-link` | `#835a1b` | `#e0b66d` |
-| Cabecera y botón principal | `--color-slate` | `#3f3f43` | `#4a4e54` |
+| Botón principal | `--color-slate` | `#3f3f43` | `#4a4e54` |
 | Dorado (marca y estrellas) | `--color-gold` | `#c98e34` | `#c98e34` |
 | Aprobar / éxito | `--color-success` | `#477451` | `#4a7d55` |
 | Rechazar, eliminar / error | `--color-danger` | `#914d42` | `#a5503f` |
 
-Comprobamos que el texto tenga buen contraste en los dos modos.
+La mayoría de colores compartidos usan estas variables; algunos componentes conservan valores
+locales para estados concretos. Los textos y fondos principales se revisan en ambos temas para
+mantener el contraste.
 
 ### Letra
 
-No cargamos fuentes de fuera, usamos las del sistema:
+No cargamos fuentes de texto externas; usamos las fuentes del sistema:
 
-- **Títulos:** Georgia (serif), para que tenga aire de libro.
-- **Texto y formularios:** Segoe UI o la fuente del sistema, que se lee bien en pantalla.
-- **Marca «BookVerse»:** Palatino en cursiva.
+- **Títulos:** Georgia, con Times New Roman y serif como alternativas.
+- **Texto y formularios:** Segoe UI, system-ui o Arial.
+- **Marca «BookVerse»:** Palatino en cursiva y negrita.
 
-Los tamaños van de 12 px (el mínimo) a 24 px.
+La escala común va de 12 a 24 px (`--text-xs` a `--text-2xl`). Los títulos de página y el titular
+del inicio usan tamaños fluidos con `clamp()` y pueden superar esa escala.
 
 ### Formas y componentes
 
-Bordes redondeados de 8, 12 y 16 px y sombras suaves. Los componentes que se repiten:
+Bordes redondeados de 8, 12 y 16 px (`--radius-sm`, `--radius`, `--radius-lg`), además de formas
+circulares o tipo píldora en componentes concretos. Se usan sombras suaves en paneles y estados
+hover. Los componentes que se repiten:
 
-- Botones: principal (`.btn-main`), dorado (`.btn-gold`), de línea (`.btn-line`), aprobar
-  (`.btn-ok`) y peligro (`.btn-danger-solid`).
+- Botones: principal (`.btn-main`), dorado (`.btn-gold`), de línea (`.btn-line`), fantasma
+  (`.btn-ghost`), aprobar (`.btn-ok`) y variables (`.btn-danger-line`,
+  `.btn-danger-solid`).
 - Tarjeta de libro del catálogo (`.book-card`) y tarjeta del panel de moderación (`.moderation-card`).
 - Cajas de la barra lateral (`.box`), etiquetas de estado (`.tag`) y alertas de Bootstrap.
 - El banner de las páginas interiores (`includes/banner.php`).
 
-Todos los botones y enlaces cambian al pasar el ratón y tienen un borde visible al llegar con el
-teclado.
+Los botones y componentes interactivos principales tienen estados hover y/o `:focus-visible` para
+que se puedan localizar con el teclado.
 
 ### Cómo está organizado el CSS
 
-Cada página enlaza `assets/css/styles.css`, que importa el resto en este orden: `base/`
-(variables y estilos generales), `layout/` (cabecera, panel y pie), `components/` (botones, cajas,
-textos) y `pages/` (una hoja por vista). `dark.css` se enlaza aparte. Bootstrap 5.3.3 lo usamos para
-la rejilla, el menú plegable y el modal, y encima va nuestro CSS.
+Cada página carga Bootstrap 5.3.3 y después `assets/css/styles.css`, que importa los estilos en este
+orden: `base/` (variables y reglas generales), `layout/` (cabecera, panel y pie), `components/`
+(tipografía, botones y cajas) y `pages/` (estilos de cada vista). `base/dark.css` se carga aparte,
+después de la hoja principal. Bootstrap aporta la rejilla y componentes como el menú plegable y el
+modal; Bootstrap Icons se carga desde CDN para los iconos de sol y luna.
 
 ## 5. Modo oscuro
 
-Hay un botón de sol y luna en la cabecera. `theme.js` se carga antes que el resto para poner el
-tema antes de que se vea la página. Si el usuario ya eligió uno, se usa ese (está guardado en una
-cookie); si no, el del sistema.
+Hay un botón con iconos Bootstrap de sol y luna en la cabecera. `theme.js` se carga antes que el
+resto para aplicar `data-theme` antes de que se vea la página. Si el usuario ya eligió un tema, se
+recupera de una cookie; si no, se usa la preferencia del sistema. `dark.css` combina la redefinición
+de variables con ajustes específicos para la cabecera, campos y componentes de Bootstrap.
 
 ## 6. Responsive
 
-Usamos Grid y Flexbox con estos cortes:
+Usamos Grid y Flexbox con breakpoints específicos por componente, no un único corte para toda la
+web:
 
-- **Hasta 992 px:** el menú se pliega en el botón de hamburguesa.
-- **Hasta 680 px:** la cabecera del catálogo pasa a una columna.
-- **Hasta 600 px:** todo a una columna, botones a todo el ancho y el pie apilado.
+- **Hasta 991,98 px:** la navegación se pliega en el botón de menú.
+- **Hasta 980 px:** la cuadrícula del catálogo pasa de tres columnas a dos; hasta 420 px pasa a una.
+- **Hasta 860 px:** el panel adapta la disposición de la barra lateral y el contenido.
+- **Hasta 760 px:** se ajusta la vista de autenticación.
+- **Hasta 680 px:** se compacta la cabecera.
+- **Hasta 600 px:** el banner interior y algunas estructuras, como el pie, se apilan.
 
-En escritorio las páginas tienen barra lateral y contenido; en móvil todo va uno debajo de otro.
-Las capturas de móvil y tableta están en el registro de pruebas de [`user-guide.md`](user-guide.md).
+En pantallas estrechas los componentes reducen columnas o se apilan según su función. Las capturas
+de móvil y tableta están en el registro de pruebas de [`user-guide.md`](user-guide.md).
 
 ## 7. Accesibilidad
 
@@ -151,7 +167,8 @@ Las capturas de móvil y tableta están en el registro de pruebas de [`user-guid
 - Las imágenes que solo decoran llevan `alt=""`; las demás, un texto que las describe.
 - Los estados llevan texto, no solo color.
 - El vídeo empieza en silencio y el audio y el vídeo tienen controles.
-- Si el sistema pide menos movimiento (`prefers-reduced-motion`), quitamos las animaciones.
+- `:focus-visible` hace visibles los focos de teclado en botones, navegación y tarjetas.
+- `prefers-reduced-motion` desactiva el movimiento hover de las tarjetas del catálogo.
 
 ## 8. Validación del CSS
 

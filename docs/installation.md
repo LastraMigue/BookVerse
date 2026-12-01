@@ -6,7 +6,7 @@ Cómo poner en marcha BookVerse desde cero en un ordenador con XAMPP.
 
 - XAMPP con Apache 2.4, PHP 8.2 y MariaDB 10.4 (es lo que hemos usado; con MySQL 8 también va).
 - Git.
-- Internet, porque Bootstrap 5.3.3 se carga desde su CDN.
+- Internet, porque Bootstrap 5.3.3 y Bootstrap Icons 1.11.3 se cargan desde sus CDN.
 
 ## 2. Descargar el proyecto
 

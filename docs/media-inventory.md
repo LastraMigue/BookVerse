@@ -153,5 +153,7 @@ parpadeo de carga, y no hay licencia de terceros que gestionar.
 
 Bootstrap 5.3.3 se carga desde `cdn.jsdelivr.net` (licencia MIT) para la rejilla y los componentes
 base; no se redistribuye ningún archivo suyo en el repositorio.
+Bootstrap Icons 1.11.3 también se carga desde `cdn.jsdelivr.net` (licencia MIT) para los iconos de
+la luna y el sol del selector de tema; tampoco se redistribuyen archivos suyos.
 
 ---

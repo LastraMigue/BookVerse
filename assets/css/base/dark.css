@@ -92,6 +92,8 @@
     border-radius: 50%;
     background: transparent;
     color: var(--color-gold-light);
+    font-size: 20px;
+    line-height: 1;
     cursor: pointer;
 }
 
