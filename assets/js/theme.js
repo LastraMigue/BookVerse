@@ -13,9 +13,13 @@ class GestorTema {
   static instancia;
 
   constructor() {
+    // Nombre de la cookie donde se guarda el tema
     this.nombreCookie = 'bookverse_tema';
+    // Cuántos días dura la cookie
     this.diasGuardado = 365;
+    // Tema guardado o, si no hay, el claro
     this.tema = this.leerCookie() || 'light';
+    // Lo aplica en cuanto se crea
     this.aplicar(this.tema);
   }
 
@@ -24,6 +28,7 @@ class GestorTema {
    * @returns {GestorTema}
    */
   static getInstance() {
+    // Solo se crea la primera vez; las demás se devuelve la misma
     if (!GestorTema.instancia) {
       GestorTema.instancia = new GestorTema();
     }
@@ -36,10 +41,13 @@ class GestorTema {
    * @returns {('light'|'dark'|null)} null si no hay cookie o tiene un valor raro.
    */
   leerCookie() {
+    // Separa las cookies una a una
     const cookies = document.cookie.split('; ');
 
     for (let i = 0; i < cookies.length; i++) {
+      // Parte cada cookie en nombre y valor
       const [clave, valor] = cookies[i].split('=');
+      // Si es la nuestra y tiene un valor válido, la devuelve
       if (clave === this.nombreCookie && (valor === 'light' || valor === 'dark')) {
         return valor;
       }
@@ -54,7 +62,9 @@ class GestorTema {
    * @param {('light'|'dark')} tema
    */
   guardarCookie(tema) {
+    // Días a segundos
     const segundos = Number(this.diasGuardado) * 24 * 60 * 60;
+    // Escribe la cookie; path=/ la hace válida en todas las páginas
     document.cookie = `${this.nombreCookie}=${tema}; max-age=${segundos}; path=/; SameSite=Lax`;
   }
 
@@ -64,7 +74,9 @@ class GestorTema {
    * @param {('light'|'dark')} tema
    */
   aplicar(tema) {
+    // Atributo para nuestros estilos (dark.css)
     document.documentElement.dataset.theme = tema;
+    // Atributo para los colores de Bootstrap
     document.documentElement.dataset.bsTheme = tema;
   }
 
@@ -78,7 +90,9 @@ class GestorTema {
    * @returns {('light'|'dark')} El tema nuevo.
    */
   cambiar() {
+    // Si era oscuro pasa a claro, y al revés
     this.tema = this.tema === 'dark' ? 'light' : 'dark';
+    // Lo aplica y lo guarda para la próxima visita
     this.aplicar(this.tema);
     this.guardarCookie(this.tema);
     return this.tema;
@@ -89,16 +103,20 @@ class GestorTema {
    * un lector de pantalla sepa en qué modo está.
    */
   prepararBoton() {
+    // Busca el botón de la cabecera; si no está, no hace nada
     const boton = document.querySelector('.theme-toggle');
     if (!boton) return;
 
+    // Pone el aria-pressed y el texto del botón según el tema actual
     const actualizarBoton = () => {
       const oscuro = this.tema === 'dark';
       boton.setAttribute('aria-pressed', String(oscuro));
       boton.setAttribute('aria-label', oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
     };
 
+    // Estado inicial del botón
     actualizarBoton();
+    // Al pulsar: cambia el tema y actualiza el botón
     boton.addEventListener('click', () => {
       this.cambiar();
       actualizarBoton();
