@@ -3,7 +3,18 @@
 
 require_once __DIR__ . '/conexion.php';
 
-// Filtros opcionales: título, género y autor; solo se aplican los que vienen rellenos.
+/**
+ * Libros que ha guardado un usuario, con su estado de lectura.
+ * Los filtros son opcionales; la condición del usuario va siempre, así que nunca se ven
+ * las listas de otra persona.
+ *
+ * @param PDO         $pdo
+ * @param int         $usuarioId Usuario de la sesión.
+ * @param string|null $busqueda  Texto a buscar en el título.
+ * @param int|null    $generoId
+ * @param string|null $autor     Texto a buscar en el autor.
+ * @return array Filas con libro_id, titulo, autor, genero, estado y fecha.
+ */
 function obtenerListaUsuario(PDO $pdo, int $usuarioId, ?string $busqueda = null, ?int $generoId = null, ?string $autor = null): array
 {
     try {
@@ -41,6 +52,15 @@ function obtenerListaUsuario(PDO $pdo, int $usuarioId, ?string $busqueda = null,
     }
 }
 
+/**
+ * Añade un libro a la lista del usuario, comprobando antes que exista y que no esté ya.
+ *
+ * @param PDO    $pdo
+ * @param int    $usuarioId
+ * @param int    $libroId
+ * @param string $estado quiero_leer, leyendo o leido.
+ * @return array ['exito' => bool, 'mensaje' => string]
+ */
 function anadirLibroLista(PDO $pdo, int $usuarioId, int $libroId, string $estado = 'quiero_leer'): array
 {
     $estadosValidos = ['quiero_leer', 'leyendo', 'leido'];
@@ -76,6 +96,16 @@ function anadirLibroLista(PDO $pdo, int $usuarioId, int $libroId, string $estado
     }
 }
 
+/**
+ * Cambia el estado de lectura de un libro de la lista.
+ * El usuario va en el WHERE: solo se puede tocar la lista propia.
+ *
+ * @param PDO    $pdo
+ * @param int    $usuarioId
+ * @param int    $libroId
+ * @param string $nuevoEstado quiero_leer, leyendo o leido.
+ * @return array ['exito' => bool, 'mensaje' => string]
+ */
 function editarEstadoLibro(PDO $pdo, int $usuarioId, int $libroId, string $nuevoEstado): array
 {
     $estadosValidos = ['quiero_leer', 'leyendo', 'leido'];
@@ -103,6 +133,14 @@ function editarEstadoLibro(PDO $pdo, int $usuarioId, int $libroId, string $nuevo
     }
 }
 
+/**
+ * Quita un libro de la lista del usuario. El libro sigue en el catálogo.
+ *
+ * @param PDO $pdo
+ * @param int $usuarioId
+ * @param int $libroId
+ * @return array ['exito' => bool, 'mensaje' => string]
+ */
 function eliminarLibroLista(PDO $pdo, int $usuarioId, int $libroId): array
 {
     try {

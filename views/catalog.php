@@ -19,7 +19,14 @@ $librosPublicados = obtenerLibrosPublicados(
     $autorFiltro !== '' ? $autorFiltro : null
 );
 
-// Los enlaces de género conservan lo escrito en título y autor
+/**
+ * Enlace a un género del catálogo que conserva lo escrito en título y autor.
+ *
+ * @param int    $generoId
+ * @param string $busqueda
+ * @param string $autor
+ * @return string
+ */
 function urlGenero(int $generoId, string $busqueda, string $autor): string
 {
     return 'catalog.php?' . http_build_query(array_filter(['q' => $busqueda, 'autor' => $autor, 'genero' => $generoId]));
@@ -38,8 +45,8 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
     <meta name="description" content="Explora los libros publicados de BookVerse y encuentra tu próxima lectura favorita.">
     <title>Catálogo de libros | BookVerse</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/styles.css?v=<?= filemtime(__DIR__ . '/../css/styles.css') ?>">
-    <link rel="stylesheet" href="../css/base/dark.css?v=<?= filemtime(__DIR__ . '/../css/base/dark.css') ?>">
+    <link rel="stylesheet" href="../assets/css/styles.css?v=<?= filemtime(__DIR__ . '/../assets/css/styles.css') ?>">
+    <link rel="stylesheet" href="../assets/css/base/dark.css?v=<?= filemtime(__DIR__ . '/../assets/css/base/dark.css') ?>">
     <script src="../assets/js/theme.js?v=<?= filemtime(__DIR__ . '/../assets/js/theme.js') ?>"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
@@ -114,7 +121,7 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
                                 <?php $media = $libro['media_valoracion'] !== null ? (float)$libro['media_valoracion'] : null; ?>
                                 <a class="book-card-link" href="book.php?id=<?= (int)$libro['id'] ?>">
                                     <article class="book-card">
-                                        <?php $portada = obtenerPortadaLibro($libro['titulo']); ?>
+                                        <?php $portada = obtenerPortadaLibro($libro['titulo'], (int)$libro['id']); ?>
                                         <?php if ($portada !== null): ?>
                                             <img class="book-cover real-cover"
                                                  src="../assets/img/<?= htmlspecialchars($portada, ENT_QUOTES, 'UTF-8') ?>"
@@ -146,6 +153,6 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
         </main>
     </section>
     <?php include '../includes/footer.php'; ?>
-    <script src="../assets/js/sonido-pag.js"></script>
+    <script src="../assets/js/sonido-pag.js?v=<?= filemtime(__DIR__ . '/../assets/js/sonido-pag.js') ?>"></script>
 </body>
 </html>

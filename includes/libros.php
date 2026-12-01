@@ -3,13 +3,32 @@
 
 require_once __DIR__ . '/conexion.php';
 
-// Devuelve el archivo de portada de un libro, o null si no tiene imagen propia.
-// La imagen se busca en assets/img/ por el titulo convertido a slug:
-// «Cien anos de soledad» -> cien-anos-de-soledad.webp
-// Para anadir una portada nueva basta con dejar el archivo ahi con ese nombre;
-// los libros sin imagen siguen usando la portada generada con CSS.
-function obtenerPortadaLibro(?string $titulo): ?string
+// Portadas subidas desde el formulario: assets/img/uploads/<id del libro>.<extensión>.
+// Se nombran por id porque no cambia al editar el título y no se repite entre libros.
+const CARPETA_PORTADAS = __DIR__ . '/../assets/img/uploads';
+const PORTADA_TIPOS = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+const PORTADA_PESO_MAXIMO = 2 * 1024 * 1024;
+
+/**
+ * Busca la imagen de portada de un libro.
+ * Primero mira si se subió una desde el formulario (assets/img/uploads/<id>.<ext>);
+ * si no, busca en assets/img/covers/ el título convertido a nombre de archivo:
+ * «Cien años de soledad» -> cien-anos-de-soledad.webp.
+ *
+ * @param string|null $titulo  Título del libro.
+ * @param int|null    $libroId Id del libro, para buscar la portada subida.
+ * @return string|null Ruta dentro de assets/img/, o null si el libro no tiene imagen.
+ */
+function obtenerPortadaLibro(?string $titulo, ?int $libroId = null): ?string
 {
+    if ($libroId !== null) {
+        foreach (PORTADA_TIPOS as $extension) {
+            if (is_file(CARPETA_PORTADAS . "/{$libroId}.{$extension}")) {
+                return "uploads/{$libroId}.{$extension}";
+            }
+        }
+    }
+
     if ($titulo === null || trim($titulo) === '') {
         return null;
     }
@@ -40,10 +59,88 @@ function obtenerPortadaLibro(?string $titulo): ?string
         return null;
     }
 
-    $archivo = $slug . '.webp';
+    $archivo = 'covers/' . $slug . '.webp';
     return is_file(dirname(__DIR__) . '/assets/img/' . $archivo) ? $archivo : null;
 }
 
+/**
+ * Comprueba la imagen enviada en el campo «portada» antes de guardar nada.
+ * El tipo se mira en el contenido del archivo con finfo y getimagesize(), no en la extensión,
+ * para que un texto renombrado a .png no cuele. La portada es opcional.
+ *
+ * @param array|null $archivo Entrada de $_FILES['portada'].
+ * @return array ['hay' => bool, 'error' => string|null, 'extension' => string|null]
+ */
+function validarPortadaSubida(?array $archivo): array
+{
+    if ($archivo === null || ($archivo['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        return ['hay' => false, 'error' => null, 'extension' => null];
+    }
+
+    if ($archivo['error'] === UPLOAD_ERR_INI_SIZE || $archivo['error'] === UPLOAD_ERR_FORM_SIZE
+        || $archivo['size'] > PORTADA_PESO_MAXIMO) {
+        return ['hay' => true, 'error' => 'La portada no puede superar los 2 MB.', 'extension' => null];
+    }
+
+    if ($archivo['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($archivo['tmp_name'])) {
+        return ['hay' => true, 'error' => 'No se pudo recibir la portada. Inténtalo de nuevo.', 'extension' => null];
+    }
+
+    $tipo = (new finfo(FILEINFO_MIME_TYPE))->file($archivo['tmp_name']);
+    if (!isset(PORTADA_TIPOS[$tipo]) || @getimagesize($archivo['tmp_name']) === false) {
+        return ['hay' => true, 'error' => 'La portada debe ser una imagen JPG, PNG o WebP.', 'extension' => null];
+    }
+
+    return ['hay' => true, 'error' => null, 'extension' => PORTADA_TIPOS[$tipo]];
+}
+
+/**
+ * Guarda la portada ya validada con el id del libro como nombre y borra la anterior.
+ *
+ * @param array  $archivo   Entrada de $_FILES['portada'].
+ * @param int    $libroId   Id del libro.
+ * @param string $extension jpg, png o webp, la que devolvió validarPortadaSubida().
+ * @return bool true si se pudo mover el archivo a su carpeta.
+ */
+function guardarPortadaLibro(array $archivo, int $libroId, string $extension): bool
+{
+    if (!is_dir(CARPETA_PORTADAS) && !mkdir(CARPETA_PORTADAS, 0755, true)) {
+        error_log("No se pudo crear la carpeta de portadas");
+        return false;
+    }
+
+    borrarPortadaLibro($libroId);
+
+    if (!move_uploaded_file($archivo['tmp_name'], CARPETA_PORTADAS . "/{$libroId}.{$extension}")) {
+        error_log("No se pudo guardar la portada del libro {$libroId}");
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * Borra la portada subida de un libro, tenga la extensión que tenga.
+ *
+ * @param int $libroId
+ * @return void
+ */
+function borrarPortadaLibro(int $libroId): void
+{
+    foreach (PORTADA_TIPOS as $extension) {
+        $ruta = CARPETA_PORTADAS . "/{$libroId}.{$extension}";
+        if (is_file($ruta)) {
+            unlink($ruta);
+        }
+    }
+}
+
+/**
+ * Lista todos los géneros ordenados por nombre, para filtros y desplegables.
+ *
+ * @param PDO $pdo
+ * @return array Filas con id y nombre; vacío si falla la consulta.
+ */
 function obtenerGeneros(PDO $pdo): array
 {
     try {
@@ -56,6 +153,13 @@ function obtenerGeneros(PDO $pdo): array
     }
 }
 
+/**
+ * Comprueba que un género exista antes de guardarlo en un libro.
+ *
+ * @param PDO $pdo
+ * @param int $generoId
+ * @return bool
+ */
 function existeGenero(PDO $pdo, int $generoId): bool
 {
     try {
@@ -68,7 +172,15 @@ function existeGenero(PDO $pdo, int $generoId): bool
     }
 }
 
-// Al editar se excluye el propio libro para que no choque con su ISBN.
+/**
+ * Comprueba si ya hay un libro con ese ISBN.
+ * Al editar se excluye el propio libro, para que no choque consigo mismo.
+ *
+ * @param PDO      $pdo
+ * @param string   $isbn
+ * @param int|null $excluirLibroId Id del libro que se está editando.
+ * @return bool
+ */
 function existeIsbn(PDO $pdo, string $isbn, ?int $excluirLibroId = null): bool
 {
     try {
@@ -86,7 +198,19 @@ function existeIsbn(PDO $pdo, string $isbn, ?int $excluirLibroId = null): bool
     }
 }
 
-// La validación del navegador se puede saltar; esta es la que cuenta.
+/**
+ * Valida los datos de un libro igual que el formulario del navegador, pero aquí es lo que cuenta.
+ * Comprueba campos vacíos, longitudes, ISBN repetido y que el género exista.
+ *
+ * @param PDO      $pdo
+ * @param string   $titulo
+ * @param string   $autor
+ * @param string   $isbn
+ * @param mixed    $generoId       Llega del formulario como texto.
+ * @param string   $descripcion
+ * @param int|null $excluirLibroId Id del libro al editar, para el control del ISBN.
+ * @return array ['valido' => bool, 'errores' => string[]] más los datos ya limpios.
+ */
 function validarDatosLibro(PDO $pdo, string $titulo, string $autor, string $isbn, $generoId, string $descripcion, ?int $excluirLibroId = null): array
 {
     $errores = [];
@@ -136,7 +260,15 @@ function validarDatosLibro(PDO $pdo, string $titulo, string $autor, string $isbn
     ];
 }
 
-// Toda propuesta entra como pendiente hasta que la apruebe un moderador.
+/**
+ * Guarda la propuesta de un lector. Siempre entra como «pendiente»: ese valor lo pone
+ * el servidor y nunca se toma del formulario.
+ *
+ * @param PDO   $pdo
+ * @param array $datos     titulo, autor, isbn, genero_id y descripcion.
+ * @param int   $usuarioId Usuario de la sesión que propone el libro.
+ * @return array ['exito' => bool, 'errores' => string[], 'libro_id' => int si se guardó]
+ */
 function proponerLibro(PDO $pdo, array $datos, int $usuarioId): array
 {
     $validacion = validarDatosLibro(
@@ -171,8 +303,9 @@ function proponerLibro(PDO $pdo, array $datos, int $usuarioId): array
         ]);
 
         return [
-            'exito'   => true,
-            'errores' => []
+            'exito'    => true,
+            'errores'  => [],
+            'libro_id' => (int)$pdo->lastInsertId()
         ];
     } catch (PDOException $e) {
         error_log("Error al proponer libro: " . $e->getMessage());
@@ -183,7 +316,16 @@ function proponerLibro(PDO $pdo, array $datos, int $usuarioId): array
     }
 }
 
-// Solo libros publicados, con su media y número de reseñas en la misma consulta.
+/**
+ * Libros publicados con su media y su número de reseñas en una sola consulta.
+ * Los filtros son opcionales y solo se añaden al SQL los que vienen rellenos.
+ *
+ * @param PDO         $pdo
+ * @param string|null $busqueda Texto a buscar en el título.
+ * @param int|null    $generoId
+ * @param string|null $autor    Texto a buscar en el autor.
+ * @return array Filas de libros; vacío si no hay resultados o falla la consulta.
+ */
 function obtenerLibrosPublicados(PDO $pdo, ?string $busqueda = null, ?int $generoId = null, ?string $autor = null): array
 {
     try {
@@ -229,6 +371,13 @@ function obtenerLibrosPublicados(PDO $pdo, ?string $busqueda = null, ?int $gener
     }
 }
 
+/**
+ * Devuelve un libro solo si está publicado: los pendientes y rechazados no tienen ficha pública.
+ *
+ * @param PDO $pdo
+ * @param int $libroId
+ * @return array|null Datos del libro con el nombre del género, o null.
+ */
 function obtenerLibroPublicadoPorId(PDO $pdo, int $libroId): ?array
 {
     try {
@@ -251,13 +400,44 @@ function obtenerLibroPublicadoPorId(PDO $pdo, int $libroId): ?array
 }
 
 
-function actualizarLibroPublicado(PDO $pdo, int $libroId, array $datos): array
+/**
+ * Devuelve un libro que el administrador puede editar: pendiente o publicado.
+ *
+ * @param PDO $pdo
+ * @param int $libroId
+ * @return array|null Datos del libro con su estado, o null.
+ */
+function obtenerLibroEditable(PDO $pdo, int $libroId): ?array
 {
-    $libroExistente = obtenerLibroPublicadoPorId($pdo, $libroId);
+    try {
+        $stmt = $pdo->prepare("SELECT id, titulo, autor, isbn, descripcion, genero_id, estado
+                               FROM libros
+                               WHERE id = :id AND estado IN ('pendiente', 'publicado')
+                               LIMIT 1");
+        $stmt->execute([':id' => $libroId]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    } catch (PDOException $e) {
+        error_log("Error al obtener el libro {$libroId} para editar: " . $e->getMessage());
+        return null;
+    }
+}
+
+/**
+ * Guarda los cambios del administrador en un libro pendiente o publicado.
+ * Vuelve a validar todo, igual que al proponer.
+ *
+ * @param PDO   $pdo
+ * @param int   $libroId
+ * @param array $datos titulo, autor, isbn, genero_id y descripcion.
+ * @return array ['exito' => bool, 'errores' => string[]]
+ */
+function actualizarLibro(PDO $pdo, int $libroId, array $datos): array
+{
+    $libroExistente = obtenerLibroEditable($pdo, $libroId);
     if ($libroExistente === null) {
         return [
             'exito'   => false,
-            'errores' => ["El libro publicado que intentas editar no existe."]
+            'errores' => ["El libro que intentas editar no existe."]
         ];
     }
 
@@ -285,7 +465,7 @@ function actualizarLibroPublicado(PDO $pdo, int $libroId, array $datos): array
                     isbn = :isbn,
                     descripcion = :descripcion,
                     genero_id = :genero_id
-                WHERE id = :id AND estado = 'publicado'";
+                WHERE id = :id AND estado IN ('pendiente', 'publicado')";
 
         $stmt = $pdo->prepare($sql);
         $stmt->execute([
@@ -310,7 +490,14 @@ function actualizarLibroPublicado(PDO $pdo, int $libroId, array $datos): array
     }
 }
 
-// Borra primero reseñas y entradas de listas; la transacción evita dejar datos a medias.
+/**
+ * Borra un libro con sus reseñas y sus entradas en listas, todo en una transacción:
+ * o se borra todo o no se borra nada. Si sale bien, borra también su portada subida.
+ *
+ * @param PDO $pdo
+ * @param int $libroId
+ * @return array ['exito' => bool, 'mensaje' => string]
+ */
 function eliminarLibroCompleto(PDO $pdo, int $libroId): array
 {
     try {
@@ -334,6 +521,8 @@ function eliminarLibroCompleto(PDO $pdo, int $libroId): array
         }
 
         $pdo->commit();
+        borrarPortadaLibro($libroId);
+
         return [
             'exito'   => true,
             'mensaje' => 'Libro eliminado correctamente junto con sus reseñas y listas.'
@@ -347,5 +536,62 @@ function eliminarLibroCompleto(PDO $pdo, int $libroId): array
             'exito'   => false,
             'mensaje' => 'No se pudo eliminar el libro debido a un error del servidor.'
         ];
+    }
+}
+
+/**
+ * Propuestas que esperan moderación, de la más antigua a la más reciente,
+ * con el nombre de quien la propuso y el del género.
+ *
+ * @param PDO $pdo
+ * @return array Filas de libros pendientes; vacío si no hay ninguno.
+ */
+function obtenerLibrosPendientes(PDO $pdo): array
+{
+    try {
+        $sql = "SELECT l.id, l.titulo, l.autor, l.isbn, l.fecha_envio,
+                       g.nombre AS genero_nombre, u.nombre AS propuesto_por
+                FROM libros l
+                INNER JOIN generos g ON l.genero_id = g.id
+                INNER JOIN usuarios u ON l.creado_por = u.id
+                WHERE l.estado = 'pendiente'
+                ORDER BY l.fecha_envio ASC, l.id ASC";
+
+        return $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        error_log("Error al obtener propuestas pendientes: " . $e->getMessage());
+        return [];
+    }
+}
+
+/**
+ * Aprueba o rechaza una propuesta. Aprobar la publica; rechazar la deja como «rechazado»
+ * sin borrarla, para que quede constancia. Solo cambia libros que siguen pendientes,
+ * así que pulsar dos veces no tiene efecto.
+ *
+ * @param PDO    $pdo
+ * @param int    $libroId
+ * @param string $decision 'aprobar' o 'rechazar'.
+ * @return array ['exito' => bool, 'mensaje' => string]
+ */
+function moderarLibro(PDO $pdo, int $libroId, string $decision): array
+{
+    $estados = ['aprobar' => 'publicado', 'rechazar' => 'rechazado'];
+    if (!isset($estados[$decision])) {
+        return ['exito' => false, 'mensaje' => 'Acción de moderación no válida.'];
+    }
+
+    try {
+        $stmt = $pdo->prepare("UPDATE libros SET estado = :estado WHERE id = :id AND estado = 'pendiente'");
+        $stmt->execute([':estado' => $estados[$decision], ':id' => $libroId]);
+
+        if ($stmt->rowCount() === 0) {
+            return ['exito' => false, 'mensaje' => 'Esa propuesta ya no está pendiente.'];
+        }
+
+        return ['exito' => true, 'mensaje' => ''];
+    } catch (PDOException $e) {
+        error_log("Error al moderar el libro {$libroId}: " . $e->getMessage());
+        return ['exito' => false, 'mensaje' => 'No se pudo guardar la decisión por un error del servidor.'];
     }
 }

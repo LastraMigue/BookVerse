@@ -104,8 +104,8 @@ $totalGuardados = count($listaCompleta);
     <meta name="description" content="Organiza tus próximas lecturas y vuelve a los libros que más te gustan en BookVerse.">
     <title>Mis listas | BookVerse</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/styles.css?v=<?= filemtime(__DIR__ . '/../css/styles.css') ?>">
-    <link rel="stylesheet" href="../css/base/dark.css?v=<?= filemtime(__DIR__ . '/../css/base/dark.css') ?>">
+    <link rel="stylesheet" href="../assets/css/styles.css?v=<?= filemtime(__DIR__ . '/../assets/css/styles.css') ?>">
+    <link rel="stylesheet" href="../assets/css/base/dark.css?v=<?= filemtime(__DIR__ . '/../assets/css/base/dark.css') ?>">
     <script src="../assets/js/theme.js?v=<?= filemtime(__DIR__ . '/../assets/js/theme.js') ?>"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script defer src="../assets/js/form-validations.js?v=<?= filemtime(__DIR__ . '/../assets/js/form-validations.js') ?>"></script>
@@ -198,7 +198,7 @@ $totalGuardados = count($listaCompleta);
                                             <div class="list-item">
                                                 <a class="list-book" href="book.php?id=<?= (int)$item['libro_id'] ?>">
                                                     <img class="cover-thumbnail"
-                                                         src="../assets/img/<?= htmlspecialchars(obtenerPortadaLibro($item['titulo']) ?? 'bv_1_libro_cerra.svg', ENT_QUOTES, 'UTF-8') ?>"
+                                                         src="../assets/img/<?= htmlspecialchars(obtenerPortadaLibro($item['titulo'], (int)$item['libro_id']) ?? 'logo.svg', ENT_QUOTES, 'UTF-8') ?>"
                                                          alt="" loading="lazy">
                                                     <span class="thumbnail-info">
                                                         <strong><?= htmlspecialchars($item['titulo'], ENT_QUOTES, 'UTF-8') ?></strong>

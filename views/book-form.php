@@ -30,11 +30,14 @@ if ($hayEditParam) {
         exit;
     }
 
-    $libroEditar = obtenerLibroPublicadoPorId($pdo, (int)$editId);
+    $libroEditar = obtenerLibroEditable($pdo, (int)$editId);
     if ($libroEditar === null) {
         header('Location: administration.php?error=libro_no_encontrado#published');
         exit;
     }
+
+    // Al guardar se vuelve a la sección del panel de la que se vino
+    $seccionVuelta = $libroEditar['estado'] === 'pendiente' ? 'pending' : 'published';
 
     $titulo = $libroEditar['titulo'];
     $autor = $libroEditar['autor'];
@@ -58,22 +61,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'descripcion' => $descripcion
     ];
 
-    if ($hayEditParam) {
-        $resultado = actualizarLibroPublicado($pdo, (int)$editId, $datosFormulario);
+    // La portada se comprueba antes de guardar el libro, para no dejar un libro a medias si la imagen no vale.
+    $portada = validarPortadaSubida($_FILES['portada'] ?? null);
+
+    if ($portada['error'] !== null) {
+        // Se muestran también los fallos del resto de campos, para corregirlo todo de una vez
+        $validacion = validarDatosLibro($pdo, $titulo, $autor, $isbn, $generoId, $descripcion, $hayEditParam ? (int)$editId : null);
+        $errores = array_merge($validacion['errores'], [$portada['error']]);
+    } elseif ($hayEditParam) {
+        $resultado = actualizarLibro($pdo, (int)$editId, $datosFormulario);
         if ($resultado['exito']) {
-            header('Location: administration.php?mensaje=libro_actualizado#published');
+            if ($portada['hay']) {
+                guardarPortadaLibro($_FILES['portada'], (int)$editId, $portada['extension']);
+            }
+            header('Location: administration.php?mensaje=libro_actualizado#' . $seccionVuelta);
             exit;
         }
+        $errores = $resultado['errores'];
     } else {
         $usuario = obtenerUsuarioAutenticado();
         $resultado = proponerLibro($pdo, $datosFormulario, (int)$usuario['id']);
         if ($resultado['exito']) {
+            if ($portada['hay']) {
+                guardarPortadaLibro($_FILES['portada'], $resultado['libro_id'], $portada['extension']);
+            }
             header('Location: catalog.php?mensaje=libro_pendiente');
             exit;
         }
+        $errores = $resultado['errores'];
     }
-
-    $errores = $resultado['errores'];
 }
 
 $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
@@ -86,8 +102,8 @@ $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
     <meta name="description" content="Propón o edita libros en BookVerse.">
     <title><?= htmlspecialchars($tituloPagina, ENT_QUOTES, 'UTF-8') ?> | BookVerse</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/styles.css?v=<?= filemtime(__DIR__ . '/../css/styles.css') ?>">
-    <link rel="stylesheet" href="../css/base/dark.css?v=<?= filemtime(__DIR__ . '/../css/base/dark.css') ?>">
+    <link rel="stylesheet" href="../assets/css/styles.css?v=<?= filemtime(__DIR__ . '/../assets/css/styles.css') ?>">
+    <link rel="stylesheet" href="../assets/css/base/dark.css?v=<?= filemtime(__DIR__ . '/../assets/css/base/dark.css') ?>">
     <script src="../assets/js/theme.js?v=<?= filemtime(__DIR__ . '/../assets/js/theme.js') ?>"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script defer src="../assets/js/form-validations.js?v=<?= filemtime(__DIR__ . '/../assets/js/form-validations.js') ?>"></script>
@@ -102,7 +118,7 @@ $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
                 'id'     => 'form-title',
                 'rotulo' => $hayEditParam ? 'Panel de administración' : 'Un moderador revisa cada propuesta',
                 'titulo' => $tituloPagina,
-                'texto'  => $hayEditParam ? 'Modifica los datos del libro publicado en el catálogo.' : 'Comparte los datos del libro que te gustaría ver en BookVerse.',
+                'texto'  => $hayEditParam ? ($libroEditar['estado'] === 'pendiente' ? 'Corrige los datos de la propuesta antes de aprobarla.' : 'Modifica los datos del libro publicado en el catálogo.') : 'Comparte los datos del libro que te gustaría ver en BookVerse.',
             ];
             include '../includes/banner.php';
             ?>
@@ -118,7 +134,7 @@ $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
                     </div>
                 <?php endif; ?>
 
-                <form class="book-form row g-4" id="proposal-form" action="book-form.php<?= $hayEditParam ? '?edit_id=' . (int)$editId : '' ?>" method="post" novalidate>
+                <form class="book-form row g-4" id="proposal-form" action="book-form.php<?= $hayEditParam ? '?edit_id=' . (int)$editId : '' ?>" method="post" enctype="multipart/form-data" novalidate>
                     <?php if ($hayEditParam): ?>
                         <input type="hidden" name="edit_id" value="<?= (int)$editId ?>">
                     <?php endif; ?>
@@ -155,13 +171,20 @@ $tituloPagina = $hayEditParam ? 'Editar libro' : 'Propón un libro';
                     </div>
                     <div class="cover-column col-12 col-lg-5">
                         <h2>Portada <span>(opcional)</span></h2>
+                        <?php $portadaActual = $hayEditParam ? obtenerPortadaLibro($titulo, (int)$editId) : null; ?>
                         <div class="cover-upload">
-                            <span class="upload-icon" aria-hidden="true">↑</span>
-                            <strong>Añade una imagen de portada</strong>
-                            <small id="cover-help">Formatos admitidos: JPG, PNG o WebP.</small>
+                            <?php if ($portadaActual !== null): ?>
+                                <img class="cover-current" src="../assets/img/<?= htmlspecialchars($portadaActual, ENT_QUOTES, 'UTF-8') ?>" alt="Portada actual de <?= htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8') ?>" width="96" height="144">
+                                <strong>Portada actual</strong>
+                            <?php else: ?>
+                                <span class="upload-icon" aria-hidden="true">↑</span>
+                                <strong>Añade una imagen de portada</strong>
+                            <?php endif; ?>
+                            <small id="cover-help">JPG, PNG o WebP, de hasta 2 MB.</small>
                             <input class="cover-input visually-hidden" id="cover" name="portada" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="cover-help">
-                            <label class="btn btn-line btn-sm" for="cover">Seleccionar imagen</label>
-                            <em>No es necesario adjuntar una portada para guardar el libro.</em>
+                            <label class="btn btn-line btn-sm" for="cover"><?= $portadaActual !== null ? 'Cambiar imagen' : 'Seleccionar imagen' ?></label>
+                            <span class="cover-file-name" id="cover-file-name" aria-live="polite"></span>
+                            <em><?= $hayEditParam ? 'Si no eliges ninguna, el libro mantiene su portada.' : 'No es necesario adjuntar una portada para guardar el libro.' ?></em>
                         </div>
                         <div class="box box-soft">
                             <strong>Un buen consejo</strong>

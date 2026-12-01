@@ -106,8 +106,8 @@ if ($libro !== null) {
     <meta name="description" content="Consulta detalles, sinopsis y reseñas de libros publicados en BookVerse.">
     <title><?= $libro ? htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') . ' | BookVerse' : 'Libro no disponible | BookVerse' ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/styles.css?v=<?= filemtime(__DIR__ . '/../css/styles.css') ?>">
-    <link rel="stylesheet" href="../css/base/dark.css?v=<?= filemtime(__DIR__ . '/../css/base/dark.css') ?>">
+    <link rel="stylesheet" href="../assets/css/styles.css?v=<?= filemtime(__DIR__ . '/../assets/css/styles.css') ?>">
+    <link rel="stylesheet" href="../assets/css/base/dark.css?v=<?= filemtime(__DIR__ . '/../assets/css/base/dark.css') ?>">
     <script src="../assets/js/theme.js?v=<?= filemtime(__DIR__ . '/../assets/js/theme.js') ?>"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script defer src="../assets/js/form-validations.js?v=<?= filemtime(__DIR__ . '/../assets/js/form-validations.js') ?>"></script>
@@ -155,7 +155,7 @@ if ($libro !== null) {
                                 <div class="book-summary">
                                     <div class="detail-cover">
                                         <img class="illustrated-cover"
-                                             src="../assets/img/<?= htmlspecialchars(obtenerPortadaLibro($libro['titulo']) ?? 'bv_1_libro_cerra.svg', ENT_QUOTES, 'UTF-8') ?>"
+                                             src="../assets/img/<?= htmlspecialchars(obtenerPortadaLibro($libro['titulo'], (int)$libro['id']) ?? 'logo.svg', ENT_QUOTES, 'UTF-8') ?>"
                                              alt="Portada de <?= htmlspecialchars($libro['titulo'], ENT_QUOTES, 'UTF-8') ?>">
                                     </div>
                                     <div class="summary-info">
