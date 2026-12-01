@@ -70,7 +70,7 @@ $urlRedirect = filter_input(INPUT_GET, 'redirect', FILTER_SANITIZE_URL);
     <link rel="stylesheet" href="../assets/css/base/dark.css?v=<?= filemtime(__DIR__ . '/../assets/css/base/dark.css') ?>">
     <script src="../assets/js/theme.js?v=<?= filemtime(__DIR__ . '/../assets/js/theme.js') ?>"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script defer src="../assets/js/form-validations.js?v=<?= filemtime(__DIR__ . '/../assets/js/form-validations.js') ?>"></script>
+    <script type="module" src="../assets/js/form-validations.js?v=<?= filemtime(__DIR__ . '/../assets/js/form-validations.js') ?>"></script>
 </head>
 <body class="auth-page">
     <?php include '../includes/navbar.php'; ?>
@@ -112,10 +112,10 @@ $urlRedirect = filter_input(INPUT_GET, 'redirect', FILTER_SANITIZE_URL);
                 <?php endif; ?>
 
                 <label class="form-label" for="email">Correo electrónico</label>
-                <input class="form-control" id="email" name="email" type="email" autocomplete="email" placeholder="tu@correo.com" value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>" required>
+                <input class="form-control" id="email" name="email" type="email" autocomplete="email" maxlength="150" placeholder="tu@correo.com" value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>" required>
 
                 <label class="form-label" for="password">Contraseña</label>
-                <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" placeholder="Escribe tu contraseña" required>
+                <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" maxlength="72" placeholder="Escribe tu contraseña" required>
 
                 <button class="btn btn-main" type="submit">Entrar</button>
             </form>

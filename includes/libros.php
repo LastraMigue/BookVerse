@@ -33,31 +33,12 @@ function obtenerPortadaLibro(?string $titulo, ?int $libroId = null): ?string
         return null;
     }
 
-    // Tabla propia en vez de iconv: en Windows la transliteracion de iconv
-    // devuelve cosas como «Dr'acula» y el nombre del archivo no coincidiria.
-    $acentos = [
-        'á'=>'a','à'=>'a','ä'=>'a','â'=>'a','ã'=>'a','å'=>'a',
-        'é'=>'e','è'=>'e','ë'=>'e','ê'=>'e',
-        'í'=>'i','ì'=>'i','ï'=>'i','î'=>'i',
-        'ó'=>'o','ò'=>'o','ö'=>'o','ô'=>'o','õ'=>'o',
-        'ú'=>'u','ù'=>'u','ü'=>'u','û'=>'u',
-        'ñ'=>'n','ç'=>'c',
-        'Á'=>'a','À'=>'a','Ä'=>'a','Â'=>'a','Ã'=>'a','Å'=>'a',
-        'É'=>'e','È'=>'e','Ë'=>'e','Ê'=>'e',
-        'Í'=>'i','Ì'=>'i','Ï'=>'i','Î'=>'i',
-        'Ó'=>'o','Ò'=>'o','Ö'=>'o','Ô'=>'o','Õ'=>'o',
-        'Ú'=>'u','Ù'=>'u','Ü'=>'u','Û'=>'u',
-        'Ñ'=>'n','Ç'=>'c',
-    ];
-
-    $slug = strtr($titulo, $acentos);
-    $slug = function_exists('mb_strtolower') ? mb_strtolower($slug, 'UTF-8') : strtolower($slug);
-    $slug = preg_replace('/[^a-z0-9]+/', '-', $slug);
-    $slug = trim((string)$slug, '-');
-
-    if ($slug === '') {
-        return null;
-    }
+    // Minúsculas, sin tildes, espacios por guiones y fuera los signos de puntuación
+    $slug = mb_strtolower(trim($titulo), 'UTF-8');
+    $slug = str_replace(['á', 'é', 'í', 'ó', 'ú', 'ü', 'ñ', 'à', 'è', 'ì', 'ò', 'ù', 'ç'],
+                        ['a', 'e', 'i', 'o', 'u', 'u', 'n', 'a', 'e', 'i', 'o', 'u', 'c'], $slug);
+    $slug = str_replace(' ', '-', $slug);
+    $slug = str_replace(['.', ',', ':', ';', '¿', '?', '¡', '!', "'", '"', '(', ')'], '', $slug);
 
     $archivo = 'covers/' . $slug . '.webp';
     return is_file(dirname(__DIR__) . '/assets/img/' . $archivo) ? $archivo : null;
@@ -65,7 +46,7 @@ function obtenerPortadaLibro(?string $titulo, ?int $libroId = null): ?string
 
 /**
  * Comprueba la imagen enviada en el campo «portada» antes de guardar nada.
- * El tipo se mira en el contenido del archivo con finfo y getimagesize(), no en la extensión,
+ * El tipo se mira en el contenido del archivo con mime_content_type(), no en la extensión,
  * para que un texto renombrado a .png no cuele. La portada es opcional.
  *
  * @param array|null $archivo Entrada de $_FILES['portada'].
@@ -86,8 +67,8 @@ function validarPortadaSubida(?array $archivo): array
         return ['hay' => true, 'error' => 'No se pudo recibir la portada. Inténtalo de nuevo.', 'extension' => null];
     }
 
-    $tipo = (new finfo(FILEINFO_MIME_TYPE))->file($archivo['tmp_name']);
-    if (!isset(PORTADA_TIPOS[$tipo]) || @getimagesize($archivo['tmp_name']) === false) {
+    $tipo = mime_content_type($archivo['tmp_name']);
+    if (!isset(PORTADA_TIPOS[$tipo])) {
         return ['hay' => true, 'error' => 'La portada debe ser una imagen JPG, PNG o WebP.', 'extension' => null];
     }
 
@@ -223,14 +204,14 @@ function validarDatosLibro(PDO $pdo, string $titulo, string $autor, string $isbn
 
     if ($tituloLimpio === '') {
         $errores[] = "El título del libro es obligatorio.";
-    } elseif (mb_strlen($tituloLimpio) > 255) {
-        $errores[] = "El título no puede superar los 255 caracteres.";
+    } elseif (mb_strlen($tituloLimpio) > 100) {
+        $errores[] = "El título no puede superar los 100 caracteres.";
     }
 
     if ($autorLimpio === '') {
         $errores[] = "El autor o autora es obligatorio.";
-    } elseif (mb_strlen($autorLimpio) > 150) {
-        $errores[] = "El nombre del autor no puede superar los 150 caracteres.";
+    } elseif (mb_strlen($autorLimpio) > 60) {
+        $errores[] = "El nombre del autor no puede superar los 60 caracteres.";
     }
 
     if ($isbnLimpio === '') {
@@ -247,6 +228,8 @@ function validarDatosLibro(PDO $pdo, string $titulo, string $autor, string $isbn
 
     if ($descripcionLimpia === '') {
         $errores[] = "La descripción del libro es obligatoria.";
+    } elseif (mb_strlen($descripcionLimpia) > 1500) {
+        $errores[] = "La descripción no puede superar los 1500 caracteres.";
     }
 
     return [

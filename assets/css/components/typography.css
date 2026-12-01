@@ -97,3 +97,36 @@
         margin: 0 auto;
     }
 }
+
+/* Textos que escriben los usuarios (títulos, autores, nombres, reseñas): una palabra muy larga
+   sin espacios se parte en vez de salirse de la tarjeta */
+.breadcrumbs,
+.summary-info h1,
+.summary-info small,
+.book-info h3,
+.book-author,
+.book-description,
+.synopsis p,
+.generated-cover strong,
+.generated-cover small,
+.reviews article strong,
+.reviews article p,
+.moderation-info h3,
+.moderation-info p {
+    overflow-wrap: anywhere;
+}
+
+/* En el catálogo la descripción se corta a tres líneas para que todas las tarjetas midan parecido */
+.book-description {
+    max-height: calc(1.55em * 3);
+    overflow: hidden;
+}
+
+/* El nombre del saludo de la barra nunca empuja los botones: si no cabe, termina en «…» */
+.greeting strong {
+    display: inline-block;
+    max-width: 14ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+}

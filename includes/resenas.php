@@ -121,6 +121,8 @@ function validarDatosResena($valoracion, $texto): array
         $errores[] = "El comentario de la reseña es obligatorio.";
     } elseif (mb_strlen($textoLimpio) < 5) {
         $errores[] = "El comentario debe tener al menos 5 caracteres.";
+    } elseif (mb_strlen($textoLimpio) > 1000) {
+        $errores[] = "El comentario no puede superar los 1000 caracteres.";
     }
 
     return [
@@ -253,8 +255,10 @@ function eliminarResenaPropia(PDO $pdo, int $resenaId, int $usuarioId): array
  */
 function escaparResenasParaVista(array $resenas): array
 {
-    return array_map(function ($r) {
-        return [
+    $escapadas = [];
+
+    foreach ($resenas as $r) {
+        $escapadas[] = [
             'id'               => (int)$r['id'],
             'libro_id'         => (int)$r['libro_id'],
             'usuario_id'       => (int)$r['usuario_id'],
@@ -264,7 +268,9 @@ function escaparResenasParaVista(array $resenas): array
             'texto_formateado' => nl2br(htmlspecialchars((string)($r['texto'] ?? ''), ENT_QUOTES, 'UTF-8')),
             'fecha'            => htmlspecialchars((string)($r['fecha'] ?? ''), ENT_QUOTES, 'UTF-8')
         ];
-    }, $resenas);
+    }
+
+    return $escapadas;
 }
 
 /**
@@ -294,8 +300,12 @@ function renderizarEstrellasVisuales(?float $media): string
     if ($media === null || $media <= 0) {
         return "☆☆☆☆☆";
     }
-    $redondeado = (int)round($media);
-    $estrellasLlenas = min(5, max(0, $redondeado));
-    $estrellasVacias = 5 - $estrellasLlenas;
-    return str_repeat("★", $estrellasLlenas) . str_repeat("☆", $estrellasVacias);
+    $llenas = (int)round($media);
+    $estrellas = '';
+
+    for ($i = 1; $i <= 5; $i++) {
+        $estrellas .= $i <= $llenas ? '★' : '☆';
+    }
+
+    return $estrellas;
 }

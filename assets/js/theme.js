@@ -1,35 +1,47 @@
 /**
- * @file Tema claro u oscuro de BookVerse.
+ * @file Modo claro y oscuro de BookVerse.
  *
- * Se carga en el <head> sin defer para aplicar el tema antes de que se pinte la página y que no
- * haya un parpadeo de blanco a oscuro. La elección se guarda en una cookie; si no hay ninguna,
- * se usa el tema del sistema operativo.
+ * Usa el patrón Singleton: solo existe un gestor del tema en toda la página y se consigue con
+ * GestorTema.getInstance(). La elección se guarda en una cookie para las próximas visitas.
  *
- * Patrón módulo: todo queda dentro de la función y solo se expone el objeto Tema.
+ * Este archivo no es un módulo a propósito: va en el <head> sin defer para poner el tema antes
+ * de que se pinte la página (si no, se vería un momento en claro). Los módulos siempre esperan
+ * a que el HTML esté leído, así que llegarían tarde.
  */
+class GestorTema {
+  /** La única instancia. */
+  static instancia;
 
-/**
- * @namespace Tema
- */
-const Tema = (function () {
-  const NOMBRE_COOKIE = 'bookverse_tema';
-  const DIAS_GUARDADO = 365;
-  const TEMAS_VALIDOS = ['light', 'dark'];
-  const raiz = document.documentElement;
+  constructor() {
+    this.nombreCookie = 'bookverse_tema';
+    this.diasGuardado = 365;
+    this.tema = this.leerCookie() || 'light';
+    this.aplicar(this.tema);
+  }
 
   /**
-   * Lee una cookie por su nombre. document.cookie devuelve todas juntas («a=1; b=2»),
-   * así que se separan y se recorren hasta dar con la que buscamos.
-   * @param {string} nombre
-   * @returns {string|null} Su valor, o null si no existe.
+   * Devuelve siempre el mismo gestor; la primera vez lo crea.
+   * @returns {GestorTema}
    */
-  function leerCookie(nombre) {
+  static getInstance() {
+    if (!GestorTema.instancia) {
+      GestorTema.instancia = new GestorTema();
+    }
+    return GestorTema.instancia;
+  }
+
+  /**
+   * Lee el tema guardado. document.cookie devuelve todas las cookies juntas («a=1; b=2»),
+   * así que las separamos y las recorremos hasta encontrar la nuestra.
+   * @returns {('light'|'dark'|null)} null si no hay cookie o tiene un valor raro.
+   */
+  leerCookie() {
     const cookies = document.cookie.split('; ');
 
     for (let i = 0; i < cookies.length; i++) {
       const [clave, valor] = cookies[i].split('=');
-      if (clave === nombre) {
-        return decodeURIComponent(valor);
+      if (clave === this.nombreCookie && (valor === 'light' || valor === 'dark')) {
+        return valor;
       }
     }
 
@@ -37,85 +49,63 @@ const Tema = (function () {
   }
 
   /**
-   * Guarda una cookie para toda la web. max-age va en segundos, por eso se convierten los días;
-   * SameSite=Lax evita que el navegador la mande en peticiones que vengan de otras webs.
-   * @param {string} nombre
-   * @param {string} valor
-   * @param {number} dias Cuánto tiempo se guarda.
-   * @returns {void}
-   */
-  function guardarCookie(nombre, valor, dias) {
-    const segundos = Number(dias) * 24 * 60 * 60;
-    document.cookie = `${nombre}=${encodeURIComponent(valor)}; max-age=${segundos}; path=/; SameSite=Lax`;
-  }
-
-  /**
-   * Tema elegido antes por el usuario. Si la cookie tiene un valor raro (alguien la ha tocado
-   * a mano), se ignora.
-   * @returns {('light'|'dark'|null)}
-   */
-  function temaGuardado() {
-    const valor = leerCookie(NOMBRE_COOKIE);
-    return TEMAS_VALIDOS.includes(valor) ? valor : null;
-  }
-
-  /**
-   * Aplica un tema escribiendo data-theme en <html>, que es lo que mira dark.css.
-   * data-bs-theme hace que Bootstrap también use sus colores oscuros (modal, alertas, campos).
+   * Guarda el tema durante un año. max-age va en segundos, por eso pasamos los días a segundos.
+   * SameSite=Lax hace que el navegador no la mande desde otras webs.
    * @param {('light'|'dark')} tema
-   * @returns {void}
    */
-  function aplicar(tema) {
-    raiz.dataset.theme = tema;
-    raiz.dataset.bsTheme = tema;
+  guardarCookie(tema) {
+    const segundos = Number(this.diasGuardado) * 24 * 60 * 60;
+    document.cookie = `${this.nombreCookie}=${tema}; max-age=${segundos}; path=/; SameSite=Lax`;
   }
 
   /**
-   * @memberof Tema
-   * @returns {('light'|'dark')} El tema que se está viendo ahora.
+   * Escribe data-theme en <html>, que es lo que mira dark.css. data-bs-theme hace que Bootstrap
+   * también cambie sus colores (ventana de reseña, alertas, campos).
+   * @param {('light'|'dark')} tema
    */
-  function actual() {
-    return raiz.dataset.theme;
+  aplicar(tema) {
+    document.documentElement.dataset.theme = tema;
+    document.documentElement.dataset.bsTheme = tema;
+  }
+
+  /** @returns {('light'|'dark')} El tema que se está viendo. */
+  actual() {
+    return this.tema;
   }
 
   /**
-   * Pasa al tema contrario y lo guarda en la cookie para las próximas visitas.
-   * @memberof Tema
+   * Pasa al tema contrario y lo guarda.
    * @returns {('light'|'dark')} El tema nuevo.
    */
-  function cambiar() {
-    const nuevoTema = actual() === 'dark' ? 'light' : 'dark';
-    aplicar(nuevoTema);
-    guardarCookie(NOMBRE_COOKIE, nuevoTema, DIAS_GUARDADO);
-    return nuevoTema;
+  cambiar() {
+    this.tema = this.tema === 'dark' ? 'light' : 'dark';
+    this.aplicar(this.tema);
+    this.guardarCookie(this.tema);
+    return this.tema;
   }
 
   /**
-   * Conecta el botón de sol y luna de la cabecera. aria-pressed y aria-label se actualizan
-   * para que un lector de pantalla sepa en qué modo está y qué hará el botón.
-   * @returns {void}
+   * Conecta el botón de sol y luna de la cabecera. aria-pressed y aria-label cambian para que
+   * un lector de pantalla sepa en qué modo está.
    */
-  function prepararBoton() {
+  prepararBoton() {
     const boton = document.querySelector('.theme-toggle');
     if (!boton) return;
 
-    function actualizarBoton() {
-      const oscuro = actual() === 'dark';
+    const actualizarBoton = () => {
+      const oscuro = this.tema === 'dark';
       boton.setAttribute('aria-pressed', String(oscuro));
       boton.setAttribute('aria-label', oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
-    }
+    };
 
     actualizarBoton();
     boton.addEventListener('click', () => {
-      cambiar();
+      this.cambiar();
       actualizarBoton();
     });
   }
+}
 
-  // Se aplica nada más cargar el script; el botón se conecta cuando ya existe en la página
-  const temaSistema = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  aplicar(temaGuardado() || temaSistema);
-  document.addEventListener('DOMContentLoaded', prepararBoton);
-
-  return { actual, cambiar };
-})();
+// El tema se aplica ya; el botón se conecta cuando existe en la página
+const Tema = GestorTema.getInstance();
+document.addEventListener('DOMContentLoaded', () => Tema.prepararBoton());
