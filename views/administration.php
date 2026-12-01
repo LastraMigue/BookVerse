@@ -2,6 +2,7 @@
 // Sesión, conexión y funciones de libros
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/libros.php';
+require_once __DIR__ . '/../includes/banner.php';
 
 // Solo el administrador puede entrar
 exigirAdmin();
@@ -104,8 +105,8 @@ function fechaCorta(string $fecha): string
     <section class="shell">
         <main class="panel">
             <?php
-            // Datos del banner: cifras de pendientes y publicados
-            $banner = [
+            // Pinta el banner: cifras de pendientes y publicados
+            renderizarBanner([
                 'id'     => 'moderation-title',
                 'rotulo' => 'Revisión de contenido',
                 'titulo' => 'Panel de moderación',
@@ -114,9 +115,7 @@ function fechaCorta(string $fecha): string
                     [count($librosPendientes), 'pendientes'],
                     [count($librosPublicados), 'publicados'],
                 ],
-            ];
-            // Pinta el banner
-            include '../includes/banner.php';
+            ]);
             ?>
 
             <div class="panel-body">

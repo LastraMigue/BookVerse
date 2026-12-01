@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/libros.php';
 require_once __DIR__ . '/../includes/resenas.php';
+require_once __DIR__ . '/../includes/banner.php';
 
 // El administrador no usa el catálogo: lo manda a moderación
 verificarAccesoPaginaPublica();
@@ -80,8 +81,8 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
     <section class="shell">
         <main class="panel">
             <?php
-            // Datos del banner: título, texto y cifras
-            $banner = [
+            // Pinta el banner: título, texto y cifras
+            renderizarBanner([
                 'id'     => 'catalog-title',
                 'rotulo' => 'Catálogo',
                 'titulo' => 'Libros publicados',
@@ -90,9 +91,7 @@ if (isset($_GET['mensaje']) && $_GET['mensaje'] === 'libro_pendiente') {
                     [count($librosPublicados), count($librosPublicados) === 1 ? 'libro' : 'libros'],
                     [count($generos), 'géneros'],
                 ],
-            ];
-            // Pinta el banner con esos datos
-            include '../includes/banner.php';
+            ]);
             ?>
 
             <?php // Aviso verde tras proponer un libro ?>

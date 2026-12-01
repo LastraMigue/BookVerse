@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/lista.php';
 require_once __DIR__ . '/../includes/libros.php';
+require_once __DIR__ . '/../includes/banner.php';
 
 // Sin sesión no se puede entrar: al login, volviendo aquí después
 exigirSesion(obtenerBaseUrl() . '/views/my-lists.php');
@@ -144,8 +145,8 @@ $totalGuardados = count($listaCompleta);
     <section class="shell">
         <main class="panel">
             <?php
-            // Datos del banner: cifras por estado y botón al catálogo
-            $banner = [
+            // Pinta el banner: cifras por estado y botón al catálogo
+            renderizarBanner([
                 'id'     => 'lists-title',
                 'rotulo' => 'Tu espacio lector',
                 'titulo' => 'Mis listas',
@@ -156,9 +157,7 @@ $totalGuardados = count($listaCompleta);
                     [$totalesPorEstado['leido'] ?? 0, 'leídos'],
                 ],
                 'accion' => ['catalog.php', 'Buscar libros en el catálogo'],
-            ];
-            // Pinta el banner
-            include '../includes/banner.php';
+            ]);
             ?>
 
             <div class="panel-body">

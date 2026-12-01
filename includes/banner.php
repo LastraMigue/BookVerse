@@ -1,6 +1,16 @@
 <?php
-// Bloque oscuro con el título de la página y el gif. La vista rellena $banner antes de incluirlo:
-// id, rotulo, titulo, texto (opcional), datos (opcional: [[número, texto], ...]) y accion (opcional: [href, texto]).
+// Bloque oscuro con el título de la página y el gif. Cada vista lo pinta llamando a renderizarBanner().
+
+/**
+ * Pinta el banner de una página.
+ *
+ * @param array $banner Datos del banner:
+ *                      id, rotulo, titulo, texto (opcional),
+ *                      datos (opcional: [[número, texto], ...]) y accion (opcional: [href, texto]).
+ * @return void
+ */
+function renderizarBanner(array $banner): void
+{
 ?>
 <section class="banner page-banner" aria-labelledby="<?= htmlspecialchars((string)$banner['id'], ENT_QUOTES, 'UTF-8') ?>">
     <div>
@@ -28,3 +38,5 @@
     <?php // GIF animado decorativo (alt vacío: no aporta información) ?>
     <img class="banner-gif" src="../assets/media/bookverse.gif" alt="" width="640" height="480">
 </section>
+<?php
+}
